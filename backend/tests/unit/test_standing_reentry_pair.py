@@ -1,4 +1,4 @@
-"""SC181, SC182 and SC184 preserve stopped intervals and original observations.
+"""SC181, SC182, SC184 and SC185 preserve stopped intervals and observations.
 
 The database and trusted host separately check the expired first tasks.
 """
@@ -80,7 +80,7 @@ def _advance(previous: Cycle, rig: Rig) -> Cycle:
     prior = previous.admission
     old = prior.binding
     number = old.cycle + 1
-    assert number in (9, 10)
+    assert number in (9, 10, 11)
     stopped = previous.opening.model_copy(update={"stopped": True})
     reader = MagicMock()
     c = reader.return_value.__enter__.return_value
@@ -101,7 +101,8 @@ def _advance(previous: Cycle, rig: Rig) -> Cycle:
         intake=(approval, prior.plan.supplement),
         pair_previous=(old.registration, stopped),
         pair_seventh=old.pair_previous if number == 9 else old.pair_seventh,
-        pair_eighth=old.pair_previous if number == 10 else None,
+        pair_eighth=old.pair_previous if number == 10 else old.pair_eighth,
+        pair_ninth=old.pair_previous if number == 11 else None,
     )
     target = replace(
         prior.target,
@@ -117,7 +118,8 @@ def _advance(previous: Cycle, rig: Rig) -> Cycle:
         target=target,
         prior=recovered,
         seventh=prior.prior if number == 9 else prior.seventh,
-        eighth=prior.prior if number == 10 else None,
+        eighth=prior.prior if number == 10 else prior.eighth,
+        ninth=prior.prior if number == 11 else None,
     )
     return replace(
         previous,
@@ -142,7 +144,7 @@ def _batch(home: Path, gap: int = 615, *, number: int = 8) -> Batch:
         return Batch(home, timedelta(seconds=gap), rebound=True)
 
 
-@pytest.mark.parametrize("number", [8, 9, 10])
+@pytest.mark.parametrize("number", [8, 9, 10, 11])
 def test_enrolment_and_independent_readback(tmp_path: Path, number: int) -> None:
     batch = _batch(tmp_path, number=number)
     cycle, r = batch.base, batch.rig
@@ -315,19 +317,108 @@ def test_tenth_requires_separate_stopped_eighth_and_ninth(tmp_path: Path) -> Non
     r.clean()
 
 
-def test_tenth_inventory_restart_preserves_the_two_digit_cycle(tmp_path: Path) -> None:
+def test_eleventh_keeps_ninth_and_tenth_distinct(tmp_path: Path) -> None:
+    batch = _batch(tmp_path, number=11)
+    cycle, r = batch.base, batch.rig
+    item, stopped = cycle.admission, cycle.previous
+    b = item.binding
+    assert item.prior and item.ninth and item.eighth
+    assert b.pair_previous and b.pair_ninth and b.pair_eighth
+    tenth = item.prior.monitor.watch.binding
+    ninth = item.ninth.monitor.watch.binding
+    assert b.pair_previous == (tenth.registration, stopped)
+    assert b.pair_ninth == tenth.pair_previous
+    assert b.pair_eighth == tenth.pair_eighth == ninth.pair_previous
+    first = item.plan.amendment
+    seen = {first.registration, b.registration}
+    frames = (
+        b.pair_second,
+        b.pair_third,
+        b.pair_fourth,
+        b.pair_fifth,
+        b.pair_sixth,
+        b.pair_seventh,
+        b.pair_eighth,
+        b.pair_ninth,
+        b.pair_previous,
+    )
+    for n, pair in enumerate(frames, 2):
+        assert pair is not None
+        key, cut = pair
+        assert key not in seen
+        seen.add(key)
+        assert cut.cycle == n and cut.stopped and not cut.withdrawn
+        assert cut.history == first.previous.history and cut.reserved == (22, 5_836_800)
+    adapter = TypeAdapter(Installation)
+    assert b"pair_ninth" not in adapter.dump_json(tenth, warnings="error")
+    frame = adapter.dump_json(b, warnings="error")
+    assert b"pair_ninth" in frame and str(b.pair_ninth[0]).encode() not in frame
+    assert commitment(b) != commitment(tenth)
+    extra = stopped.model_copy(
+        update={"history": (*stopped.history, debit(10, 1, True, "name"))}
+    )
+    for invalid in (
+        replace(tenth, pair_ninth=b.pair_ninth),
+        replace(b, cycle=12),
+        replace(b, pair_ninth=None),
+        replace(b, pair_previous=None),
+        replace(b, pair_previous=(tenth.registration, extra)),
+        replace(b, pair_previous=b.pair_ninth, pair_ninth=b.pair_previous),
+        replace(b, pair_eighth=b.pair_ninth, pair_ninth=b.pair_eighth),
+        replace(b, registration=tenth.registration),
+        replace(b, registration=b.pair_ninth[0]),
+        replace(b, intake=tenth.intake),
+    ):
+        with pytest.raises(Unsettled):
+            invalid.check()
+    for bad in (
+        replace(item, ninth=None),
+        replace(item, ninth=item.prior, prior=item.ninth),
+        replace(item, ninth=item.eighth, eighth=item.ninth),
+        replace(item, binding=replace(b, pair_ninth=(uuid4(), b.pair_ninth[1]))),
+        replace(item, binding=replace(b, pair_previous=(uuid4(), stopped))),
+    ):
+        with pytest.raises(Denied):
+            bad.check(stopped, r.journal, bad.pin(), r.at)
+    assert r.journal.debits() == 0
+    r.clean()
+
+
+@pytest.mark.parametrize("extra_us", [0, 1])
+def test_eleventh_hundred_minute_limit(tmp_path: Path, extra_us: int) -> None:
+    batch = _batch(tmp_path, number=11)
+    cycle, r = batch.base, batch.rig
+    item, stopped = cycle.admission, cycle.previous
+    b = item.binding
+    end = b.window.starts + timedelta(minutes=100, microseconds=extra_us)
+    window = b.window.model_copy(update={"ends": end})
+    binding = _binding(b, window)
+    target = replace(item.target, scope=window.permission, boot=binding.boot, until=end)
+    candidate = replace(item, binding=binding, target=target)
+    pin = candidate.pin()
+    if extra_us:
+        with pytest.raises(Denied):
+            candidate.check(stopped, r.journal, pin, r.at)
+    else:
+        assert candidate.check(stopped, r.journal, pin, r.at) == 68
+    assert r.journal.debits() == 0
+    r.clean()
+
+
+@pytest.mark.parametrize("number", [10, 11])
+def test_two_digit_inventory_restart(tmp_path: Path, number: int) -> None:
     from test_standing_inventory import JOB, OBSERVED, payload, provision
 
     from tools.standing_inventory import Unobserved
 
     fetch = MagicMock(side_effect=payload)
     journal = replace(provision(tmp_path), fetch=fetch)
-    target = replace(OBSERVED, cycle=10)
+    target = replace(OBSERVED, cycle=number)
     first = journal.sample(target, "name", JOB, "before")
     restarted = replace(journal)
     assert restarted.recorded(target, "name", JOB, "before") == first
     assert restarted.sample(target, "name", JOB, "after").sequence == 2
-    for n in (9, 11):
+    for n in (number - 1, number + 1):
         with pytest.raises(Unobserved):
             restarted.sample(
                 replace(target, cycle=n), "profile", digest("next"), "before"
@@ -335,7 +426,7 @@ def test_tenth_inventory_restart_preserves_the_two_digit_cycle(tmp_path: Path) -
     assert restarted.debits() == 2 and fetch.call_count == 4
 
 
-@pytest.mark.parametrize("number", [8, 9, 10])
+@pytest.mark.parametrize("number", [8, 9, 10, 11])
 @pytest.mark.parametrize("gap", [600, 601])
 def test_takeover_rechecks_both_choices(tmp_path: Path, gap: int, number: int) -> None:
     batch = _batch(tmp_path, gap, number=number)

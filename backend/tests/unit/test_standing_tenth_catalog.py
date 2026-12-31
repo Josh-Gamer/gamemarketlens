@@ -119,9 +119,7 @@ def test_readback_preserves_charges_and_fences_the_tenth_history() -> None:
     with pytest.raises(ValidationError):
         read(10, True, *head, debit(10, 1, True, "profile"))
     with pytest.raises(ValidationError):
-        read(11, True, *head)
-    with pytest.raises(ValidationError):
-        debit(11, 1, True, "name")
+        read(10, True, *head, debit(11, 1, True, "name"))
 
 
 def test_only_current_zero_version_guards_move() -> None:

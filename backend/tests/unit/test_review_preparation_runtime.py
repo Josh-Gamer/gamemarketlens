@@ -19,6 +19,7 @@ from game_market_intel.storage.postgresql import (
     position_zero_catalog,
     review_preparation_catalog,
     standing_continuation_catalog,
+    standing_eleventh_catalog,
     standing_final_catalog,
     standing_followon_catalog,
     standing_reentry_catalog,
@@ -78,6 +79,10 @@ CATALOGS = {
     "gml-security-v184-standing-tenth": (
         standing_tenth_catalog,
         position_zero_catalog,
+    ),
+    "gml-security-v185-standing-eleventh": (
+        standing_eleventh_catalog,
+        standing_tenth_catalog,
     ),
 }
 

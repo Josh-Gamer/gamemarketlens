@@ -866,6 +866,8 @@ def test_observation_validity_revision() -> None:
         ("r6pz0214", "gmi_standing_return"),
         ("r6pz0214", "gmi_standing_tenth"),
         ("r6tn0215", "gmi_position_zero"),
+        ("r6tn0215", "gmi_standing_eleventh"),
+        ("r6el0216", "gmi_standing_tenth"),
     ],
 )
 def test_standing_and_retirement_grants_cannot_substitute(
@@ -924,6 +926,7 @@ def test_standing_and_retirement_grants_cannot_substitute(
         (acceptance.standing_reentry, acceptance.standing_return),
         (acceptance.standing_return, acceptance.position_zero),
         (acceptance.position_zero, acceptance.standing_tenth),
+        (acceptance.standing_tenth, acceptance.standing_eleventh),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -1001,9 +1004,11 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_standing_return(migration)
         elif after is acceptance.position_zero:
             acceptance.verify_position_zero(migration)
-        else:
-            assert after is acceptance.standing_tenth
+        elif after is acceptance.standing_tenth:
             acceptance.verify_standing_tenth(migration)
+        else:
+            assert after is acceptance.standing_eleventh
+            acceptance.verify_standing_eleventh(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1256,6 +1261,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.standing_return,
         acceptance.position_zero,
         acceptance.standing_tenth,
+        acceptance.standing_eleventh,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

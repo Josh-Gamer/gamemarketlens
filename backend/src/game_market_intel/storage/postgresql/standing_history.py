@@ -44,7 +44,7 @@ class Unsettled(Exception):
 
 
 class Entry(Frozen):
-    cycle: StrictInt = Field(ge=1, le=10)
+    cycle: StrictInt = Field(ge=1, le=11)
     ordinal: StrictInt = Field(ge=1, le=17)
     observation: Hash
     lane: Lane
@@ -113,7 +113,7 @@ class Interval(Frozen):
 
     approval: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     supplement: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
-    cycle: StrictInt = Field(ge=1, le=10)
+    cycle: StrictInt = Field(ge=1, le=11)
     deadline: datetime
     ends: datetime
     withdrawn: StrictBool

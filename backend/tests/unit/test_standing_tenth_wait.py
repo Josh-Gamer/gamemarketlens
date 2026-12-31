@@ -26,7 +26,7 @@ from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_handoff import ChoiceRelay, ServiceRound
 from game_market_intel.api.bff_standing_name import name_fence, owner_pin
 from game_market_intel.api.bff_standing_wait import Handoff
-from game_market_intel.api.bff_tenth_wait import SC184, TenthWait
+from game_market_intel.api.bff_tenth_wait import SC184, SC185, TenthWait
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.research_reports.joint_contract import JointStop
@@ -115,9 +115,9 @@ def test_original_session_hint_before_heartbeat_and_no_authority() -> None:
         assert read(first) is None
 
 
-def _install(run: Run, ordinal: int) -> ChoiceRelay:
+def _install(run: Run, ordinal: int, contract: str) -> ChoiceRelay:
     b = _service(run.owner, run.session.session, run.trial, run.now, run.host.build)
-    run.host.contract = SC184
+    run.host.contract = contract
     relay = ChoiceRelay(
         b, stopped=Future(), now=lambda: run.now, current=lambda: run.allowed
     )
@@ -131,12 +131,13 @@ def _install(run: Run, ordinal: int) -> ChoiceRelay:
     return relay
 
 
+@pytest.mark.parametrize("contract", [SC184, SC185])
 @pytest.mark.parametrize("slot", [1, 3])
 def test_wait_requires_original_host_login_slot_and_intent(
-    monkeypatch: pytest.MonkeyPatch, slot: int
+    monkeypatch: pytest.MonkeyPatch, slot: int, contract: str
 ) -> None:
     run = Run(monkeypatch)
-    relay = _install(run, slot)
+    relay = _install(run, slot, contract)
     name = run.original
     with authorization_scope(run.session):
         assert run.connection.tenth_wait(run.owner, name)
@@ -155,19 +156,25 @@ def test_wait_requires_original_host_login_slot_and_intent(
             relay.tenth_name(uuid4(), _pin(name))
         run.host.contract = "gml-security-v183-position-zero"
         assert not run.connection.tenth_wait(run.owner, name)
-        run.host.contract = SC184
+        run.host.contract = contract
+        relay._slot = slot + 1
+        with pytest.raises(Unconfirmed):
+            run.connection.tenth_wait(run.owner, name)
+        relay._slot = slot
         relay.close()
         with pytest.raises(Unconfirmed):
             run.connection.tenth_wait(run.owner, name)
     run.neither()
 
 
+@pytest.mark.parametrize("contract", [SC184, SC185])
 @pytest.mark.parametrize(
     ("slot", "elapsed", "earlier", "expected"),
     [(1, 5, 210, 125), (3, 125, 210, 180), (1, 125, 161, 161), (3, 156, 210, None)],
 )
 def test_post_offer_source_budget(
     monkeypatch: pytest.MonkeyPatch,
+    contract: str,
     slot: int,
     elapsed: int,
     earlier: int,
@@ -177,7 +184,7 @@ def test_post_offer_source_budget(
     from game_market_intel.identity.game_matches import GameIdentityMatchService
 
     run = Run(monkeypatch)
-    _install(run, slot)
+    _install(run, slot, contract)
     start = run.now
     run.session = replace(run.session, deadline=start + timedelta(seconds=earlier))
     clock = 1000.0

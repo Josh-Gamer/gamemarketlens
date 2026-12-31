@@ -196,6 +196,7 @@ def admit_test_account_catalog(connection: Connection) -> None:
         "SELECT 'gml-security-v182-standing-return'::text",
         "SELECT 'gml-security-v183-position-zero'::text",
         "SELECT 'gml-security-v184-standing-tenth'::text",
+        "SELECT 'gml-security-v185-standing-eleventh'::text",
         "SELECT 'gml-security-v34-report-custody'::text",
         "SELECT 'gml-security-v30-bound-completion'::text",
     }:

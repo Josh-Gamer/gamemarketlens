@@ -27,7 +27,8 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 
 from .bff_session_runtime import canonical_origin
 
-_CURRENT = ("r6tn0215", "gml-security-v184-standing-tenth")
+_CURRENT = ("r6el0216", "gml-security-v185-standing-eleventh")
+_PREVIOUS = ("r6tn0215", "gml-security-v184-standing-tenth")
 _HISTORICAL = ("r6pz0214", "gml-security-v183-position-zero")
 _ORDER = tuple(
     (
@@ -90,7 +91,7 @@ def read_key(registration: Mapping[str, object]) -> str:
         "registration",
     )
     _require(
-        (r["revision"], r["contract"]) in (_CURRENT, _HISTORICAL)
+        (r["revision"], r["contract"]) in (_CURRENT, _PREVIOUS, _HISTORICAL)
         and r["track"] == "protected"
         and r["limits"] == "v4"
         and type(r["position"]) is int

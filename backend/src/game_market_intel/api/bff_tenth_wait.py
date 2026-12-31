@@ -8,6 +8,9 @@ from uuid import UUID
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 
 SC184 = "gml-security-v184-standing-tenth"
+SC185 = "gml-security-v185-standing-eleventh"
+# The wait still requires the configured session and the next name intent.
+WAIT_PROFILES = (SC184, SC185)
 FORMAT = "standing-choice-z10-v1"
 WAIT_SECONDS = 180
 

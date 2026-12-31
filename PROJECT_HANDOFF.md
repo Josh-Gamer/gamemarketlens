@@ -142,13 +142,17 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   stopped after a single expired first task (15587). The interface and
   service were restored. Preserve the original [renewal](docs/product/source-support.md#standing-renewal)
   and all nine registrations. The [SC184 upgrade](docs/project/runtime-baseline.md#sc184-production-adoption)
-  used the maintenance approval in 15888. The single tenth interval and
-  fresh receiver still require admission. Before registration check the
-  complete path through independent readback and notification. Decision
-  15984 permits a 180-second outer wait for the two approved name slots
-  only. Preserve the shared 120-second source budget and all earlier
-  deadlines. Isolation checks (15887, 15982–15983) grant no additional
-  supplier allowance.
+  used the maintenance approval in 15888 (15959). The tenth registration
+  committed. After service restoration (16250), independent reads confirmed
+  the stop and six empty downstream ledgers (16255). Keep the unresolved
+  read ticket. Isolation reproduced a stale ninth-round check (16266).
+  The original failing line remains unknown. Preserve all ten intervals.
+  Decision 16267 allows one eleventh interval and one new receiver for
+  the same two targets, subject to admission and a cumulative 1,100
+  minutes. Verify the full history through post-registration readback
+  before use. SC185 is a candidate. Retain the 180-second outer wait
+  for the two approved name slots (15984), the shared 120-second source
+  budget, all earlier deadlines and the existing supplier limits.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters

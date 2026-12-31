@@ -167,7 +167,7 @@ class ChoiceRelay:
     @property
     def needs_qualification(self) -> bool:
         if isinstance(self._binding, Installation):
-            return self._binding.cycle in (4, 5, 6, 7, 8, 9, 10)
+            return self._binding.cycle in (4, 5, 6, 7, 8, 9, 10, 11)
         return self._binding.qualification
 
     def waiting_allowed(self) -> bool:

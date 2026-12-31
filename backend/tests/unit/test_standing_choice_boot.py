@@ -33,11 +33,16 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+@pytest.mark.parametrize(
+    "contract",
+    ["gml-security-v184-standing-tenth", "gml-security-v185-standing-eleventh"],
+)
 @pytest.mark.parametrize("tenth", [False, True])
 def test_installed_binding(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
+    contract: str,
     tenth: bool,
 ) -> None:
     from game_market_intel.research_reports.model_recovery import (
@@ -116,7 +121,7 @@ def test_installed_binding(
         keys = JointKeySource(
             {RELEASE: b.build, IGDB_KEYS[0]: "fake", IGDB_KEYS[1]: "synthetic"}
         )
-        contract = "gml-security-v184-standing-tenth" if tenth else INTAKE_PROFILES[-1]
+        assert contract in INTAKE_PROFILES
         args = ({contract}, b.trial, keys, engine, dsn, controller)
         if tenth:
             with pytest.raises(Unconfirmed):

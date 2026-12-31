@@ -60,6 +60,7 @@ def isolated_pins(catalog: ModuleType) -> tuple[str, str, int]:
     """Use only the inert profile in an offline installation or baseline."""
     from game_market_intel.storage.postgresql import (
         position_zero_catalog,
+        standing_eleventh_catalog,
         standing_tenth_catalog,
     )
 
@@ -67,6 +68,8 @@ def isolated_pins(catalog: ModuleType) -> tuple[str, str, int]:
         return position_zero_catalog.DISABLED
     if catalog is standing_tenth_catalog:
         return standing_tenth_catalog.DISABLED
+    if catalog is standing_eleventh_catalog:
+        return standing_eleventh_catalog.DISABLED
     return catalog.FULL_SHA256, catalog.COMPACT_SHA256, catalog.FULL_BYTES
 
 

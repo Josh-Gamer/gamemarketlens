@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 198
+    assert len(profiles) == 199
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -318,6 +318,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert standing_tenth in profiles and application_capabilities(
         standing_tenth
     ) == application_capabilities(position_zero)
+    standing_eleventh = "gml-security-v185-standing-eleventh"
+    assert standing_eleventh in profiles and application_capabilities(
+        standing_eleventh
+    ) == application_capabilities(standing_tenth)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -438,6 +442,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         ninth,
         position_zero,
         standing_tenth,
+        standing_eleventh,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1405,6 +1410,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
         "gml-security-v184-standing-tenth",
+        "gml-security-v185-standing-eleventh",
     ):
         created = host.host_if_adopted(
             config,
@@ -1515,6 +1521,9 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "r6tn0215",
         "gml-security-v184-standing-tenth ",
         "gml-security-v185-standing-tenth",
+        "r6el0216",
+        "gml-security-v185-standing-eleventh ",
+        "gml-security-v186-standing-eleventh",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

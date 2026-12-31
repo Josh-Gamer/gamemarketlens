@@ -34,6 +34,8 @@ if TYPE_CHECKING:
         ReviewPreparationWrite,
         StandingContinuationUpgrade,
         StandingContinuationWrite,
+        StandingEleventhUpgrade,
+        StandingEleventhWrite,
         StandingFinalUpgrade,
         StandingFinalWrite,
         StandingReentryUpgrade,
@@ -63,6 +65,7 @@ if TYPE_CHECKING:
         | StandingReturnWrite
         | PositionZeroWrite
         | StandingTenthWrite
+        | StandingEleventhWrite
     )
     type _HistoryPlan = (
         ReviewPreparationUpgrade
@@ -75,6 +78,7 @@ if TYPE_CHECKING:
         | StandingReturnUpgrade
         | PositionZeroUpgrade
         | StandingTenthUpgrade
+        | StandingEleventhUpgrade
     )
 
 
@@ -196,6 +200,7 @@ class Scope:
             standing_catalog,
             standing_continuation_catalog,
             standing_delivery_catalog,
+            standing_eleventh_catalog,
             standing_extension_catalog,
             standing_final_catalog,
             standing_followon_catalog,
@@ -444,6 +449,10 @@ class Scope:
                 position_zero_catalog.REVISION,
                 position_zero_catalog.CONTRACT,
             ): standing_tenth_catalog.REVISION,
+            (
+                standing_tenth_catalog.REVISION,
+                standing_tenth_catalog.CONTRACT,
+            ): standing_eleventh_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -1057,6 +1066,10 @@ class Authority:
     def standing_tenth_bound(self) -> bool:
         return self._upgrade_data == "standing_tenth"
 
+    @property
+    def standing_eleventh_bound(self) -> bool:
+        return self._upgrade_data == "standing_eleventh"
+
     @contextmanager
     def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
         from tools.database_migration import ReviewPreparationWrite
@@ -1150,6 +1163,15 @@ class Authority:
             yield
 
     @contextmanager
+    def _standing_eleventh(self, change: StandingEleventhWrite) -> Iterator[None]:
+        from tools.database_migration import StandingEleventhWrite
+
+        if type(change) is not StandingEleventhWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
     def _install_history(self, change: _HistoryWrite) -> Iterator[None]:
         """Consume one revision-specific installation, even on rollback."""
         from tools.database_migration import (
@@ -1161,6 +1183,8 @@ class Authority:
             ReviewPreparationWrite,
             StandingContinuationUpgrade,
             StandingContinuationWrite,
+            StandingEleventhUpgrade,
+            StandingEleventhWrite,
             StandingFinalUpgrade,
             StandingFinalWrite,
             StandingReentryUpgrade,
@@ -1225,6 +1249,11 @@ class Authority:
             and type(change.plan) is StandingTenthUpgrade
         ):
             action = "standing_tenth"
+        elif (
+            type(change) is StandingEleventhWrite
+            and type(change.plan) is StandingEleventhUpgrade
+        ):
+            action = "standing_eleventh"
         else:
             raise Denied
         if (
@@ -1280,6 +1309,9 @@ class Authority:
 
     def standing_tenth_checked(self, ticket: UUID) -> bool:
         return self.standing_tenth_bound and self._preparation_checked == ticket
+
+    def standing_eleventh_checked(self, ticket: UUID) -> bool:
+        return self.standing_eleventh_bound and self._preparation_checked == ticket
 
     def observe_review_preparation(
         self,
@@ -1391,6 +1423,17 @@ class Authority:
             raise Denied
         return self._observe_history(c, target, until, plan)
 
+    def observe_standing_eleventh(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: StandingEleventhUpgrade,
+    ) -> str:
+        if not self.standing_eleventh_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
     def _observe_history(
         self,
         c: Connection,
@@ -1406,6 +1449,7 @@ class Authority:
             position_zero_upgrade,
             review_preparation_upgrade,
             standing_continuation_upgrade,
+            standing_eleventh_upgrade,
             standing_final_upgrade,
             standing_reentry_upgrade,
             standing_resume_upgrade,
@@ -1418,6 +1462,7 @@ class Authority:
             PositionZeroUpgrade,
             ReviewPreparationUpgrade,
             StandingContinuationUpgrade,
+            StandingEleventhUpgrade,
             StandingFinalUpgrade,
             StandingReentryUpgrade,
             StandingResumeUpgrade,
@@ -1451,6 +1496,8 @@ class Authority:
             verify_readback = position_zero_upgrade.verify_readback
         elif type(plan) is StandingTenthUpgrade and self.standing_tenth_bound:
             verify_readback = standing_tenth_upgrade.verify_readback
+        elif type(plan) is StandingEleventhUpgrade and self.standing_eleventh_bound:
+            verify_readback = standing_eleventh_upgrade.verify_readback
         else:
             raise Denied
         ticket, step = self.in_flight(target, Role.OWNER, until)
@@ -1614,6 +1661,16 @@ class Authority:
             and self._preparation_read == expected
         )
 
+    def observed_standing_eleventh(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return (
+            self.standing_eleventh_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
+
     @contextmanager
     def _assessment(
         self, target: Target, ticket: UUID, until: datetime
@@ -1762,6 +1819,7 @@ class Authority:
                 position_zero_catalog,
                 review_preparation_catalog,
                 standing_continuation_catalog,
+                standing_eleventh_catalog,
                 standing_final_catalog,
                 standing_reentry_catalog,
                 standing_resume_catalog,
@@ -1815,6 +1873,10 @@ class Authority:
                         successor == standing_tenth_catalog.REVISION
                         and not self.standing_tenth_checked(ticket)
                     )
+                    or (
+                        successor == standing_eleventh_catalog.REVISION
+                        and not self.standing_eleventh_checked(ticket)
+                    )
                 ):
                     raise Denied
         if action == "assess" and outcome is Outcome.ACK:
@@ -1846,6 +1908,7 @@ class Authority:
                 or self.standing_return_bound
                 or self.position_zero_bound
                 or self.standing_tenth_bound
+                or self.standing_eleventh_bound
             )
             and action in PREPARATION_CHECKS
             and outcome is Outcome.OK

@@ -97,7 +97,7 @@ class Target:
             not all(_pin(p) for p in (self.decision, self.scope, self.boot))
             or len({self.decision, self.scope, self.boot}) != 3
             or type(self.cycle) is not int
-            or self.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10)
+            or self.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
             or not re.fullmatch("srv-[a-z0-9]{10,60}", self.service)
             or not re.fullmatch("dep-[a-z0-9]{10,60}", self.deployment)
             or not re.fullmatch("[a-f0-9]{40}", self.build)
@@ -306,8 +306,8 @@ class Inventory:
             if anchor:
                 cycle, witness, instance = anchor
                 if (
-                    cycle not in ("2", "3", "4", "5", "6", "7", "8", "9", "10")
-                    or cycle in ("4", "5", "6", "7", "8", "9", "10")
+                    cycle not in ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11")
+                    or cycle in ("4", "5", "6", "7", "8", "9", "10", "11")
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
                     or not _pin(instance)
@@ -353,6 +353,9 @@ class Inventory:
             raise Unobserved()
         if target.cycle < max(anchors, default=2):
             raise Unobserved()
+        # Match _history before claiming another pair or charging any reads.
+        if target.cycle >= 4 and any(n != target.cycle for n in anchors):
+            raise Unobserved()
         previous = anchors.get(target.cycle)
         if previous is not None and previous[0] != target.witness():
             raise Unobserved()
@@ -381,6 +384,7 @@ class Inventory:
         sixth: Target | None = None,
         seventh: Target | None = None,
         eighth: Target | None = None,
+        ninth: Target | None = None,
     ) -> int:
         """Return GETs left before this plan. Inspect one local cut only.
 
@@ -389,7 +393,7 @@ class Inventory:
         opening cut stays charged and cannot close under the new target.
         """
         try:
-            earlier = (second, third, fourth, fifth, sixth, seventh, eighth)
+            earlier = (second, third, fourth, fifth, sixth, seventh, eighth, ninth)
             if (
                 type(target) is not Target
                 or target.decision != self.decision

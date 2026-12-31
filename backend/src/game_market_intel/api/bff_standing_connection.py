@@ -25,7 +25,7 @@ from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job
 from game_market_intel.api.bff_standing_wait import Handoff, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
-from game_market_intel.api.bff_tenth_wait import SC184
+from game_market_intel.api.bff_tenth_wait import WAIT_PROFILES
 from game_market_intel.api.bff_trial_identity import _CAPS
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity import transport as igdb
@@ -159,7 +159,7 @@ class StandingConnection:
 
         relay = self.controller.choice_relay
         host = self.controller.controller
-        if relay is None or host.contract != SC184:
+        if relay is None or host.contract not in WAIT_PROFILES:
             return False
         proof = current_authorization()
         if (
@@ -470,12 +470,15 @@ def standing_boot(
         raise Unconfirmed()
     _limits()
     bff_lookup_keeper.check_admission(authenticated)
+    (contract,) = profiles
     relay = None
     if controller.receiver is not None:
         from .bff_standing_handoff import ServiceRound
 
         wait = controller.receiver.wait
-        if not controller.intake or (wait is not None and profiles != {SC184}):
+        if not controller.intake or (
+            wait is not None and contract not in WAIT_PROFILES
+        ):
             raise Unconfirmed()
         relay = controller.receiver.bind(
             ServiceRound(
@@ -492,7 +495,6 @@ def standing_boot(
         if controller.receiver.wait is not None:
             event["wait_receiver"] = controller.receiver.wait.receipt(receipt)
     print(json.dumps(event), flush=True)
-    (contract,) = profiles
     host = Host(trial, build, keys, engine, authenticated, contract=contract)
     return StandingConnection(
         Discovery(
