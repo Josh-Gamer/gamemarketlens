@@ -25,7 +25,7 @@ from game_market_intel.identity.transport import GAMES_RESPONSE_BYTES
 from game_market_intel.publication.assets import MAX_IMAGE_BYTES
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
-from game_market_intel.storage.postgresql.standing_history import Interval
+from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE, Interval
 
 from . import bff_standing_client_audit as client
 from .bff_lookup_exchange import result_pin
@@ -531,7 +531,7 @@ def _read(
         and type(t.cycle) is int
         and (
             t.cycle in (1, 2, 3)
-            or t.cycle in (4, 5, 6, 7, 8, 9, 10, 11)
+            or 4 <= t.cycle <= MAX_CYCLE
             and w.uses == ("name", "profile")
             and w.turns == 4
             and w.period_seconds == 600

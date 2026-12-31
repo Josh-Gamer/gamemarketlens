@@ -154,6 +154,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_return_catalog,
             standing_successor_catalog,
             standing_tenth_catalog,
+            standing_twelfth_catalog,
             third_recovery_catalog,
             transfer_catalog,
         )
@@ -616,6 +617,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 standing_eleventh_catalog.COMPACT_SHA256,
             )
         if before.pins == (
+            standing_eleventh_catalog.REVISION,
+            standing_eleventh_catalog.CONTRACT,
+            standing_eleventh_catalog.FULL_SHA256,
+            standing_eleventh_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                standing_twelfth_catalog.REVISION,
+                standing_twelfth_catalog.CONTRACT,
+                standing_twelfth_catalog.FULL_SHA256,
+                standing_twelfth_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
             lookup_retry_catalog.REVISION,
             lookup_retry_catalog.CONTRACT,
             lookup_retry_catalog.FULL_SHA256,
@@ -842,6 +855,7 @@ class Upgrade:
             standing_return_catalog,
             standing_successor_catalog,
             standing_tenth_catalog,
+            standing_twelfth_catalog,
         )
 
         scope = authority.scope
@@ -868,6 +882,8 @@ class Upgrade:
             != (self.after.revision == standing_tenth_catalog.REVISION)
             or (type(self) is StandingEleventhUpgrade)
             != (self.after.revision == standing_eleventh_catalog.REVISION)
+            or (type(self) is StandingTwelfthUpgrade)
+            != (self.after.revision == standing_twelfth_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -912,7 +928,15 @@ class HostedUpgrade(Upgrade):
             raise Denied
         startup = self.after.pins
         origin = self.before.pins
-        if type(self) is StandingEleventhUpgrade:
+        if type(self) is StandingTwelfthUpgrade:
+            from game_market_intel.storage.postgresql import (
+                standing_eleventh_catalog,
+                standing_twelfth_catalog,
+            )
+
+            origin = (*origin[:2], *standing_eleventh_catalog.DISABLED[:2])
+            startup = (*startup[:2], *standing_twelfth_catalog.DISABLED[:2])
+        elif type(self) is StandingEleventhUpgrade:
             from game_market_intel.storage.postgresql import (
                 standing_eleventh_catalog,
                 standing_tenth_catalog,
@@ -991,6 +1015,7 @@ STANDING_RETURN = "gmi_standing_return"
 POSITION_ZERO = "gmi_position_zero"
 STANDING_TENTH = "gmi_standing_tenth"
 STANDING_ELEVENTH = "gmi_standing_eleventh"
+STANDING_TWELFTH = "gmi_standing_twelfth"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -1043,6 +1068,7 @@ def _require_panel_writer(config: Config) -> None:
         POSITION_ZERO,
         STANDING_TENTH,
         STANDING_ELEVENTH,
+        STANDING_TWELFTH,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -2023,6 +2049,7 @@ class _HistoryUpgrade(HostedUpgrade):
             standing_return_catalog,
             standing_successor_catalog,
             standing_tenth_catalog,
+            standing_twelfth_catalog,
         )
         from game_market_intel.storage.postgresql.review_preparation_upgrade import (
             History,
@@ -2061,6 +2088,9 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is StandingEleventhUpgrade:
             before = standing_tenth_catalog.REVISION
             after = standing_eleventh_catalog.REVISION
+        elif type(self) is StandingTwelfthUpgrade:
+            before = standing_eleventh_catalog.REVISION
+            after = standing_twelfth_catalog.REVISION
         else:
             raise Denied
         if (
@@ -2111,6 +2141,7 @@ class _HistoryUpgrade(HostedUpgrade):
             | PositionZeroWrite
             | StandingTenthWrite
             | StandingEleventhWrite
+            | StandingTwelfthWrite
         )
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
@@ -2166,6 +2197,10 @@ class _HistoryUpgrade(HostedUpgrade):
                 self, authority, target, ticket, until, c, tx
             )
             bound = authority._standing_eleventh(change)
+        elif type(self) is StandingTwelfthUpgrade:
+            key = STANDING_TWELFTH
+            change = StandingTwelfthWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._standing_twelfth(change)
         else:
             raise Denied
         with bound:
@@ -2435,6 +2470,28 @@ class StandingEleventhUpgrade(_HistoryUpgrade):
         return authority.observe_standing_eleventh(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class StandingTwelfthUpgrade(_HistoryUpgrade):
+    """Install SC186 without activating a receiver or spending its allowance."""
+
+    def apply_standing_twelfth(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not StandingTwelfthUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_standing_twelfth(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_standing_twelfth(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
@@ -2451,6 +2508,7 @@ class _HistoryWrite:
         | PositionZeroUpgrade
         | StandingTenthUpgrade
         | StandingEleventhUpgrade
+        | StandingTwelfthUpgrade
     )
     authority: Authority
     target: Target
@@ -2498,6 +2556,8 @@ class _HistoryWrite:
             expected_plan = StandingTenthUpgrade
         elif type(self) is StandingEleventhWrite:
             expected_plan = StandingEleventhUpgrade
+        elif type(self) is StandingTwelfthWrite:
+            expected_plan = StandingTwelfthUpgrade
         else:
             raise Denied
         if (
@@ -2535,6 +2595,7 @@ class _HistoryWrite:
             standing_return_upgrade,
             standing_successor_upgrade,
             standing_tenth_upgrade,
+            standing_twelfth_upgrade,
         )
 
         c = self.connection
@@ -2571,6 +2632,8 @@ class _HistoryWrite:
             standing_eleventh_upgrade.require_installed(
                 c, self.plan.history, self.until
             )
+        elif type(self) is StandingTwelfthWrite:
+            standing_twelfth_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2629,6 +2692,11 @@ class StandingTenthWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class StandingEleventhWrite(_HistoryWrite):
     plan: StandingEleventhUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class StandingTwelfthWrite(_HistoryWrite):
+    plan: StandingTwelfthUpgrade
 
 
 @dataclass(frozen=True)
@@ -2737,6 +2805,13 @@ class StandingEleventhObservation(Observation):
 
 
 @dataclass(frozen=True)
+class StandingTwelfthObservation(Observation):
+    """One SC186 readback bound to the current Owner ticket."""
+
+    standing_twelfth_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
 class RetirementObservation(Observation):
     """Verified journal projection and complete rows, including actual times."""
 
@@ -2842,6 +2917,7 @@ class Coordinator:
                 PositionZeroUpgrade,
                 StandingTenthUpgrade,
                 StandingEleventhUpgrade,
+                StandingTwelfthUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -2899,6 +2975,7 @@ class Coordinator:
                         PositionZeroUpgrade,
                         StandingTenthUpgrade,
                         StandingEleventhUpgrade,
+                        StandingTwelfthUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -3216,6 +3293,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is StandingTwelfthUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not StandingTwelfthObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_standing_twelfth(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.standing_twelfth_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -3345,6 +3438,12 @@ class Coordinator:
                     or (
                         kind is StandingEleventhUpgrade
                         and not self._auth.standing_eleventh_checked(ticket)
+                    )
+                    or self._auth.standing_twelfth_bound
+                    != (kind is StandingTwelfthUpgrade)
+                    or (
+                        kind is StandingTwelfthUpgrade
+                        and not self._auth.standing_twelfth_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

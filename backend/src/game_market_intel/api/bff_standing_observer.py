@@ -19,6 +19,7 @@ from sqlalchemy import Connection, text
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import (
+    MAX_CYCLE,
     Interval,
     Lane,
     Unsettled,
@@ -147,10 +148,17 @@ class Installation:
         PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
     ] = None
 
+    # Round twelve retains the empty tenth cut beside the stopped eleventh.
+    pair_tenth: Annotated[
+        tuple[UUID, Interval] | None,
+        Field(exclude_if=lambda v: v is None),
+        PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
+    ] = None
+
     @property
-    def pair_cycle(self) -> bool:
-        pair = self.pair_previous
-        earlier = (
+    def earlier_pairs(self) -> tuple[tuple[UUID, Interval] | None, ...]:
+        """Slots before the direct predecessor, in original cycle order."""
+        return (
             self.pair_second,
             self.pair_third,
             self.pair_fourth,
@@ -159,8 +167,14 @@ class Installation:
             self.pair_seventh,
             self.pair_eighth,
             self.pair_ninth,
+            self.pair_tenth,
         )
-        if self.cycle in (4, 5, 6, 7, 8, 9, 10, 11):
+
+    @property
+    def pair_cycle(self) -> bool:
+        pair = self.pair_previous
+        earlier = self.earlier_pairs
+        if self.cycle in range(4, MAX_CYCLE + 1):
             if pair is None or any(
                 (cut is not None) != (n < self.cycle - 1)
                 for n, cut in enumerate(earlier, 2)
@@ -259,7 +273,7 @@ class Installation:
             or not all(type(x) is UUID and x.int for x in keys)
             or self.registration.version != 4
             or type(self.cycle) is not int
-            or self.cycle not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+            or not 1 <= self.cycle <= MAX_CYCLE
             or type(self.client_delivery) is not bool
             or type(self.companion_delivery) is not bool
             or self.companion_delivery
@@ -276,16 +290,9 @@ class Installation:
             )
             or w.profile_target is not None
             or (
-                self.cycle in (4, 5, 6, 7, 8, 9, 10, 11)
+                self.cycle >= 4
                 or self.pair_previous is not None
-                or self.pair_second is not None
-                or self.pair_third is not None
-                or self.pair_fourth is not None
-                or self.pair_fifth is not None
-                or self.pair_sixth is not None
-                or self.pair_seventh is not None
-                or self.pair_eighth is not None
-                or self.pair_ninth is not None
+                or any(cut is not None for cut in self.earlier_pairs)
             )
             and not self.pair_cycle
             or not w.starts < w.ends <= self.ends

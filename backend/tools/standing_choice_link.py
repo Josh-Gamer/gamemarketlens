@@ -17,7 +17,11 @@ from uuid import UUID
 from game_market_intel.api import bff_choice_wire as wire
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.api.bff_standing_handoff import SelectionEvent
-from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
+from game_market_intel.storage.postgresql.standing_history import (
+    MAX_CYCLE,
+    Interval,
+    Unsettled,
+)
 
 from . import standing_tasks
 from .standing_choice import WitnessedChoice
@@ -203,7 +207,7 @@ class Custody:
         self._parent._check(cycle, self._holder, view)
         grant = checks.eligibility(slot)
         if grant is None or (
-            b.cycle in (4, 5, 6, 7, 8, 9, 10, 11)
+            b.cycle in range(4, MAX_CYCLE + 1)
             and not isinstance(grant, standing_tasks.Proposal)
         ):
             raise Unsettled()

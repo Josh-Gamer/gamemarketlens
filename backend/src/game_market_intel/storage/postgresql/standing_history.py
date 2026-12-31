@@ -22,6 +22,7 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.storage.postgresql.standing_observation import UNITS
 
 type Lane = Literal["name", "profile", "identity", "prepared", "web", "pdf"]
+MAX_CYCLE = 12
 _LIMIT = {lane: (normal, http, size) for lane, _, normal, _, http, size in UNITS}
 _READ = text("SELECT gmi.provider_interval_receipt(:command,:scope,:decision)")
 _ZERO = "0" * 64
@@ -44,7 +45,7 @@ class Unsettled(Exception):
 
 
 class Entry(Frozen):
-    cycle: StrictInt = Field(ge=1, le=11)
+    cycle: StrictInt = Field(ge=1, le=MAX_CYCLE)
     ordinal: StrictInt = Field(ge=1, le=17)
     observation: Hash
     lane: Lane
@@ -113,7 +114,7 @@ class Interval(Frozen):
 
     approval: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
     supplement: Hash | None = Field(default=None, exclude_if=lambda v: v is None)
-    cycle: StrictInt = Field(ge=1, le=11)
+    cycle: StrictInt = Field(ge=1, le=MAX_CYCLE)
     deadline: datetime
     ends: datetime
     withdrawn: StrictBool

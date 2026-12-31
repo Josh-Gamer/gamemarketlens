@@ -35,7 +35,11 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize(
     "contract",
-    ["gml-security-v184-standing-tenth", "gml-security-v185-standing-eleventh"],
+    [
+        "gml-security-v184-standing-tenth",
+        "gml-security-v185-standing-eleventh",
+        "gml-security-v186-standing-twelfth",
+    ],
 )
 @pytest.mark.parametrize("tenth", [False, True])
 def test_installed_binding(

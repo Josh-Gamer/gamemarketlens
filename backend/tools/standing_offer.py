@@ -37,6 +37,7 @@ from game_market_intel.services.experiment_turn import Assignment
 from game_market_intel.services.lookup_snapshot import Manifest, Order
 from game_market_intel.services.provider_liability import JointRisk
 from game_market_intel.services.research_risk import Exposure
+from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE
 
 from . import standing_tasks
 from .standing_control import verify_cut
@@ -244,8 +245,8 @@ class Composer:
         if (
             b.intake is None
             or event.work is not None
-            or b.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
-            or b.cycle in (4, 5, 6, 7, 8, 9, 10, 11)
+            or b.cycle not in range(2, MAX_CYCLE + 1)
+            or b.cycle >= 4
             and not b.pair_cycle
         ):
             raise Unobserved()

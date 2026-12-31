@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 199
+    assert len(profiles) == 200
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -322,6 +322,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert standing_eleventh in profiles and application_capabilities(
         standing_eleventh
     ) == application_capabilities(standing_tenth)
+    standing_twelfth = "gml-security-v186-standing-twelfth"
+    assert standing_twelfth in profiles and application_capabilities(
+        standing_twelfth
+    ) == application_capabilities(standing_eleventh)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -443,6 +447,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         position_zero,
         standing_tenth,
         standing_eleventh,
+        standing_twelfth,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1411,6 +1416,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         "gml-security-v183-position-zero",
         "gml-security-v184-standing-tenth",
         "gml-security-v185-standing-eleventh",
+        "gml-security-v186-standing-twelfth",
     ):
         created = host.host_if_adopted(
             config,
@@ -1524,6 +1530,9 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "r6el0216",
         "gml-security-v185-standing-eleventh ",
         "gml-security-v186-standing-eleventh",
+        "r6tw0217",
+        "gml-security-v186-standing-twelfth ",
+        "gml-security-v187-standing-twelfth",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

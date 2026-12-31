@@ -1,4 +1,4 @@
-"""SC181, SC182, SC184 and SC185 preserve stopped intervals and observations.
+"""SC181, SC182 and SC184–186 preserve stopped intervals and observations.
 
 The database and trusted host separately check the expired first tasks.
 """
@@ -7,7 +7,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 import test_standing_profile_choices as pairs
@@ -21,7 +21,7 @@ from test_standing_schedule import Rig
 
 from game_market_intel.api.bff_choice_wire import commitment
 from game_market_intel.api.bff_standing_observer import Installation
-from game_market_intel.storage.postgresql.standing_history import Unsettled
+from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
 from tools.standing_enrolment import Prior
@@ -80,7 +80,7 @@ def _advance(previous: Cycle, rig: Rig) -> Cycle:
     prior = previous.admission
     old = prior.binding
     number = old.cycle + 1
-    assert number in (9, 10, 11)
+    assert number in (9, 10, 11, 12)
     stopped = previous.opening.model_copy(update={"stopped": True})
     reader = MagicMock()
     c = reader.return_value.__enter__.return_value
@@ -102,7 +102,8 @@ def _advance(previous: Cycle, rig: Rig) -> Cycle:
         pair_previous=(old.registration, stopped),
         pair_seventh=old.pair_previous if number == 9 else old.pair_seventh,
         pair_eighth=old.pair_previous if number == 10 else old.pair_eighth,
-        pair_ninth=old.pair_previous if number == 11 else None,
+        pair_ninth=old.pair_previous if number == 11 else old.pair_ninth,
+        pair_tenth=old.pair_previous if number == 12 else None,
     )
     target = replace(
         prior.target,
@@ -119,7 +120,8 @@ def _advance(previous: Cycle, rig: Rig) -> Cycle:
         prior=recovered,
         seventh=prior.prior if number == 9 else prior.seventh,
         eighth=prior.prior if number == 10 else prior.eighth,
-        ninth=prior.prior if number == 11 else None,
+        ninth=prior.prior if number == 11 else prior.ninth,
+        tenth=prior.prior if number == 12 else None,
     )
     return replace(
         previous,
@@ -144,7 +146,7 @@ def _batch(home: Path, gap: int = 615, *, number: int = 8) -> Batch:
         return Batch(home, timedelta(seconds=gap), rebound=True)
 
 
-@pytest.mark.parametrize("number", [8, 9, 10, 11])
+@pytest.mark.parametrize("number", [8, 9, 10, 11, 12])
 def test_enrolment_and_independent_readback(tmp_path: Path, number: int) -> None:
     batch = _batch(tmp_path, number=number)
     cycle, r = batch.base, batch.rig
@@ -384,9 +386,72 @@ def test_eleventh_keeps_ninth_and_tenth_distinct(tmp_path: Path) -> None:
     r.clean()
 
 
+def test_twelfth_rechecks_each_stopped_registration(tmp_path: Path) -> None:
+    batch = _batch(tmp_path, number=12)
+    cycle, r = batch.base, batch.rig
+    item, stopped = cycle.admission, cycle.previous
+    b = item.binding
+    assert item.prior and item.tenth and item.ninth
+    assert b.pair_previous and b.pair_tenth and b.pair_ninth
+    eleventh = item.prior.monitor.watch.binding
+    tenth = item.tenth.monitor.watch.binding
+    assert b.pair_previous == (eleventh.registration, stopped)
+    assert b.pair_tenth == eleventh.pair_previous
+    assert b.pair_ninth == eleventh.pair_ninth == tenth.pair_previous
+    assert [p[1].cycle for p in b.earlier_pairs if p] == list(range(2, 11))
+    assert item.prior.proofs(stopped, b) == ()
+    adapter = TypeAdapter(Installation)
+    assert b"pair_tenth" not in adapter.dump_json(eleventh, warnings="error")
+    frame = adapter.dump_json(b, warnings="error")
+    assert b"pair_tenth" in frame and str(tenth.registration).encode() not in frame
+    assert commitment(b) != commitment(eleventh)
+    for invalid in (
+        replace(eleventh, pair_tenth=b.pair_tenth),
+        replace(b, cycle=13),
+        replace(b, pair_tenth=None),
+        replace(b, pair_tenth=b.pair_previous, pair_previous=b.pair_tenth),
+        replace(b, pair_ninth=b.pair_tenth, pair_tenth=b.pair_ninth),
+        replace(b, registration=tenth.registration),
+        replace(b, intake=eleventh.intake),
+    ):
+        with pytest.raises(Unsettled):
+            invalid.check()
+
+    # Valid shapes, different registrations. Independently check every slot.
+    def rebind(pair: tuple[UUID, Interval] | None) -> tuple[UUID, Interval]:
+        assert pair
+        return uuid4(), pair[1]
+
+    for rebound in (
+        replace(b, pair_second=rebind(b.pair_second)),
+        replace(b, pair_third=rebind(b.pair_third)),
+        replace(b, pair_fourth=rebind(b.pair_fourth)),
+        replace(b, pair_fifth=rebind(b.pair_fifth)),
+        replace(b, pair_sixth=rebind(b.pair_sixth)),
+        replace(b, pair_seventh=rebind(b.pair_seventh)),
+        replace(b, pair_eighth=rebind(b.pair_eighth)),
+        replace(b, pair_ninth=rebind(b.pair_ninth)),
+        replace(b, pair_tenth=rebind(b.pair_tenth)),
+        replace(b, pair_previous=rebind(b.pair_previous)),
+    ):
+        rebound.check()
+        with pytest.raises(Denied):
+            item.prior.proofs(stopped, rebound)
+    for bad in (
+        replace(item, tenth=None),
+        replace(item, tenth=item.prior, prior=item.tenth),
+        replace(item, ninth=item.tenth, tenth=item.ninth),
+    ):
+        with pytest.raises(Denied):
+            bad.check(stopped, r.journal, bad.pin(), r.at)
+    assert r.journal.debits() == 0
+    r.clean()
+
+
+@pytest.mark.parametrize("number", [11, 12])
 @pytest.mark.parametrize("extra_us", [0, 1])
-def test_eleventh_hundred_minute_limit(tmp_path: Path, extra_us: int) -> None:
-    batch = _batch(tmp_path, number=11)
+def test_hundred_minute_limit(tmp_path: Path, number: int, extra_us: int) -> None:
+    batch = _batch(tmp_path, number=number)
     cycle, r = batch.base, batch.rig
     item, stopped = cycle.admission, cycle.previous
     b = item.binding
@@ -405,7 +470,7 @@ def test_eleventh_hundred_minute_limit(tmp_path: Path, extra_us: int) -> None:
     r.clean()
 
 
-@pytest.mark.parametrize("number", [10, 11])
+@pytest.mark.parametrize("number", [10, 11, 12])
 def test_two_digit_inventory_restart(tmp_path: Path, number: int) -> None:
     from test_standing_inventory import JOB, OBSERVED, payload, provision
 
@@ -426,7 +491,7 @@ def test_two_digit_inventory_restart(tmp_path: Path, number: int) -> None:
     assert restarted.debits() == 2 and fetch.call_count == 4
 
 
-@pytest.mark.parametrize("number", [8, 9, 10, 11])
+@pytest.mark.parametrize("number", [8, 9, 10, 11, 12])
 @pytest.mark.parametrize("gap", [600, 601])
 def test_takeover_rechecks_both_choices(tmp_path: Path, gap: int, number: int) -> None:
     batch = _batch(tmp_path, gap, number=number)

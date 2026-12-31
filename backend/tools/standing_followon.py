@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from game_market_intel.storage.postgresql.standing_history import Interval
+from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE, Interval
 from tools.database_diagnostics import Denied
 from tools.database_intake_rule import Amendment
 from tools.database_plan import digest
@@ -227,6 +227,7 @@ class FollowOn:
         seventh: Interval | None = None,
         eighth: Interval | None = None,
         ninth: Interval | None = None,
+        tenth: Interval | None = None,
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -235,10 +236,10 @@ class FollowOn:
         first = self.amendment.previous
         earliest = max(first.ends, record.recorded)
         limit = min(self.until_at, self.ceiling)
-        earlier = (second, third, fourth, fifth, sixth, seventh, eighth, ninth)
+        earlier = (second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth)
         if (
             type(cycle) is not int
-            or cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+            or not 2 <= cycle <= MAX_CYCLE
             or any(
                 (cut is not None) != (n < cycle - 1) for n, cut in enumerate(earlier, 2)
             )
@@ -246,7 +247,7 @@ class FollowOn:
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
             or deadline - starts > timedelta(hours=3)
-            or (cycle == 11 and deadline - starts > timedelta(minutes=100))
+            or (cycle in (11, 12) and deadline - starts > timedelta(minutes=100))
             or any(row.expires > deadline for row in previous.history)
         ):
             raise Denied
@@ -323,6 +324,7 @@ class FollowOn:
         seventh: Interval | None = None,
         eighth: Interval | None = None,
         ninth: Interval | None = None,
+        tenth: Interval | None = None,
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -342,6 +344,7 @@ class FollowOn:
             seventh=seventh,
             eighth=eighth,
             ninth=ninth,
+            tenth=tenth,
         )
         _interval(installed)
         if (

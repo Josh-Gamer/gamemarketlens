@@ -1,4 +1,4 @@
-"""Synthetic SC185 wire and the historical SC183/184 SQL read-key contract."""
+"""Synthetic SC186 wire and the historical SC183–185 SQL read-key contract."""
 
 import json
 import pickle
@@ -29,8 +29,8 @@ def _pin(n: int) -> str:
 
 def _registration() -> dict[str, object]:
     return dict(
-        revision="r6el0216",
-        contract="gml-security-v185-standing-eleventh",
+        revision="r6tw0217",
+        contract="gml-security-v186-standing-twelfth",
         approval=_pin(1),
         release="a" * 40,
         deployment=_pin(2),
@@ -117,13 +117,15 @@ def test_read_key_preserves_sql_field_order_and_old_history_only() -> None:
     reg = _registration()
     for row in (
         reg,
+        dict(reg, revision="r6el0216", contract="gml-security-v185-standing-eleventh"),
         dict(reg, revision="r6tn0215", contract="gml-security-v184-standing-tenth"),
         dict(reg, revision=_OLD[0], contract=_OLD[1]),
     ):
         flat = "zero-issued-v1/" + "/".join(map(str, row.values()))
         assert zero.read_key(row) == sha256(flat.encode()).hexdigest()
-    with pytest.raises(Unconfirmed, match="binding"):
-        replace(_Pair().binding, registration=row)
+        if row is not reg:
+            with pytest.raises(Unconfirmed, match="binding"):
+                replace(_Pair().binding, registration=row)
     with pytest.raises(Unconfirmed):
         zero.read_key(dict(reversed(reg.items())))
 

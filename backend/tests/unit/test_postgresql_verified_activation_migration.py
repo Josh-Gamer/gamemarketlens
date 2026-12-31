@@ -53,8 +53,8 @@ def test_revision_is_the_single_linear_g16l_head_and_history_is_immutable() -> N
     }
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
     script = ScriptDirectory.from_config(config)
-    assert tuple(script.get_heads()) == ("r6el0216",)
-    assert len(tuple(script.walk_revisions())) == 215
+    assert tuple(script.get_heads()) == ("r6tw0217",)
+    assert len(tuple(script.walk_revisions())) == 216
     for filename, expected in HISTORICAL_HASHES.items():
         assert (
             hashlib.sha256((VERSIONS / filename).read_bytes()).hexdigest() == expected

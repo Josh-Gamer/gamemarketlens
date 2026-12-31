@@ -64,6 +64,7 @@ from game_market_intel.storage.postgresql import report_family_catalog as report
         "position_zero",
         "standing_tenth",
         "standing_eleventh",
+        "standing_twelfth",
     ],
 )
 def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) -> None:
@@ -118,6 +119,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         standing_return_catalog,
         standing_successor_catalog,
         standing_tenth_catalog,
+        standing_twelfth_catalog,
         third_recovery_catalog,
         transfer_catalog,
         verified_reading_catalog,
@@ -177,6 +179,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "position_zero": position_zero_catalog,
         "standing_tenth": standing_tenth_catalog,
         "standing_eleventh": standing_eleventh_catalog,
+        "standing_twelfth": standing_twelfth_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "admit_catalog") as exact:
@@ -213,6 +216,7 @@ def test_current_password_profiles_stop_after_exact_catalog_check(profile: str) 
         "position_zero",
         "standing_tenth",
         "standing_eleventh",
+        "standing_twelfth",
     ],
 )
 def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
@@ -239,6 +243,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         standing_return_catalog,
         standing_successor_catalog,
         standing_tenth_catalog,
+        standing_twelfth_catalog,
     )
 
     target = {
@@ -264,6 +269,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "position_zero": position_zero_catalog,
         "standing_tenth": standing_tenth_catalog,
         "standing_eleventh": standing_eleventh_catalog,
+        "standing_twelfth": standing_twelfth_catalog,
     }[profile]
     connection = MagicMock()
     with patch.object(target, "snapshot") as snapshot:
@@ -309,6 +315,7 @@ def test_password_snapshot_uses_the_expanded_inventory(profile: str) -> None:
         "position_zero",
         "standing_tenth",
         "standing_eleventh",
+        "standing_twelfth",
     ],
 )
 def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
@@ -350,6 +357,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         standing_return_catalog,
         standing_successor_catalog,
         standing_tenth_catalog,
+        standing_twelfth_catalog,
         third_recovery_catalog,
         wait_verification_catalog,
     )
@@ -388,6 +396,7 @@ def test_recovery_catalogs_cannot_substitute(profile: str) -> None:
         "position_zero": position_zero_catalog,
         "standing_tenth": standing_tenth_catalog,
         "standing_eleventh": standing_eleventh_catalog,
+        "standing_twelfth": standing_twelfth_catalog,
     }
     selected = profiles[profile]
     other = (

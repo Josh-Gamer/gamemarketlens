@@ -18,7 +18,11 @@ from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor
 from game_market_intel.api.bff_standing_observer import Installation
 from game_market_intel.api.bff_standing_watch import PriorDelivery
-from game_market_intel.storage.postgresql.standing_history import Entry, Interval
+from game_market_intel.storage.postgresql.standing_history import (
+    MAX_CYCLE,
+    Entry,
+    Interval,
+)
 from tools import standing_checkpoint, standing_tasks
 from tools.database_diagnostics import Denied
 from tools.database_plan import digest
@@ -109,8 +113,8 @@ class Prior:
             b = watch.binding
             _context(b, target)
             if (
-                b.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10)
-                or b.cycle in (3, 4, 5, 6, 7, 8, 9, 10)
+                not 2 <= b.cycle < MAX_CYCLE
+                or b.cycle >= 3
                 and (
                     b.pair_previous is None
                     or previous.history != b.pair_previous[1].history
@@ -207,78 +211,19 @@ class Prior:
         watch = self.monitor.watch
         b = watch.binding
         _context(b, self.target)
+        # Slot zero holds cycle two. The successor adds b's predecessor
+        # immediately after the unchanged prefix of earlier registrations.
+        slot = b.cycle - 3
         if (
-            b.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10)
+            not 2 <= b.cycle < MAX_CYCLE
             or previous.cycle != b.cycle
             or binding.cycle != b.cycle + 1
-            or b.cycle == 3
+            or b.cycle >= 3
             and (
                 binding.pair_previous is None
                 or b.pair_previous is None
-                or b.pair_previous != binding.pair_second
-            )
-            or b.cycle == 4
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_third
-                or b.pair_second != binding.pair_second
-            )
-            or b.cycle == 5
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_fourth
-                or b.pair_third != binding.pair_third
-                or b.pair_second != binding.pair_second
-            )
-            or b.cycle == 6
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_fifth
-                or b.pair_fourth != binding.pair_fourth
-                or b.pair_third != binding.pair_third
-                or b.pair_second != binding.pair_second
-            )
-            or b.cycle == 7
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_sixth
-                or b.pair_fifth != binding.pair_fifth
-                or b.pair_fourth != binding.pair_fourth
-                or b.pair_third != binding.pair_third
-                or b.pair_second != binding.pair_second
-            )
-            or b.cycle == 8
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_seventh
-                or b.pair_sixth != binding.pair_sixth
-                or b.pair_fifth != binding.pair_fifth
-                or b.pair_fourth != binding.pair_fourth
-                or b.pair_third != binding.pair_third
-                or b.pair_second != binding.pair_second
-            )
-            or b.cycle == 9
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_eighth
-                or b.pair_seventh != binding.pair_seventh
-                or b.pair_sixth != binding.pair_sixth
-                or b.pair_fifth != binding.pair_fifth
-                or b.pair_fourth != binding.pair_fourth
-                or b.pair_third != binding.pair_third
-                or b.pair_second != binding.pair_second
-            )
-            or b.cycle == 10
-            and (
-                binding.pair_previous is None
-                or b.pair_previous != binding.pair_ninth
-                or b.pair_eighth != binding.pair_eighth
-                or b.pair_seventh != binding.pair_seventh
-                or b.pair_sixth != binding.pair_sixth
-                or b.pair_fifth != binding.pair_fifth
-                or b.pair_fourth != binding.pair_fourth
-                or b.pair_third != binding.pair_third
-                or b.pair_second != binding.pair_second
+                or binding.earlier_pairs[slot] != b.pair_previous
+                or binding.earlier_pairs[:slot] != b.earlier_pairs[:slot]
             )
             or not previous.stopped
             or previous.withdrawn
@@ -436,6 +381,7 @@ class Admission:
     seventh: Prior | None = None
     eighth: Prior | None = None
     ninth: Prior | None = None
+    tenth: Prior | None = None
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -485,6 +431,7 @@ class Admission:
             ("standing-return-pair-v1", self.seventh),
             ("standing-tenth-pair-v1", self.eighth),
             ("standing-eleventh-pair-v1", self.ninth),
+            ("standing-twelfth-pair-v1", self.tenth),
         ):
             if old is not None:
                 context = _context(old.monitor.watch.binding, old.target)
@@ -505,6 +452,17 @@ class Admission:
         plan, _ = self._grant()
         first = plan.amendment
         w = b.window
+        earlier = (
+            self.second,
+            self.third,
+            self.fourth,
+            self.fifth,
+            self.sixth,
+            self.seventh,
+            self.eighth,
+            self.ninth,
+            self.tenth,
+        )
         if (
             type(b) is not Installation
             or type(self.target) is not Target
@@ -520,15 +478,11 @@ class Admission:
                 first.gap,
                 first.decision,
             )
-            or (self.prior is not None) != (b.cycle in (3, 4, 5, 6, 7, 8, 9, 10, 11))
-            or (self.second is not None) != (b.cycle in (4, 5, 6, 7, 8, 9, 10, 11))
-            or (self.third is not None) != (b.cycle in (5, 6, 7, 8, 9, 10, 11))
-            or (self.fourth is not None) != (b.cycle in (6, 7, 8, 9, 10, 11))
-            or (self.fifth is not None) != (b.cycle in (7, 8, 9, 10, 11))
-            or (self.sixth is not None) != (b.cycle in (8, 9, 10, 11))
-            or (self.seventh is not None) != (b.cycle in (9, 10, 11))
-            or (self.eighth is not None) != (b.cycle in (10, 11))
-            or (self.ninth is not None) != (b.cycle == 11)
+            or (self.prior is not None) != (3 <= b.cycle <= MAX_CYCLE)
+            or any(
+                (old is not None) != (n < b.cycle - 1)
+                for n, old in enumerate(earlier, 2)
+            )
             or w.pin
             != reviewed_scope_pin(
                 b.trial,
@@ -547,7 +501,7 @@ class Admission:
         # A replacement four-task receiver must keep the original first cut.
         # The trusted host separately reconciles unobserved tasks and debits.
         if (
-            b.cycle in (3, 4, 5, 6, 7, 8, 9, 10, 11)
+            3 <= b.cycle <= MAX_CYCLE
             and set(w.uses) == {"name", "profile"}
             and w.turns == 4
             and (
@@ -574,16 +528,6 @@ class Admission:
                 raise Denied
             # Reconcile every unobserved interval against its own immediate successor.
             # The final link uses the independently read predecessor in proofs().
-            earlier = (
-                (self.second, b.pair_second),
-                (self.third, b.pair_third),
-                (self.fourth, b.pair_fourth),
-                (self.fifth, b.pair_fifth),
-                (self.sixth, b.pair_sixth),
-                (self.seventh, b.pair_seventh),
-                (self.eighth, b.pair_eighth),
-                (self.ninth, b.pair_ninth),
-            )
             later = self.prior.monitor.watch.binding
             if (
                 self.prior.target.service != self.target.service
@@ -594,7 +538,9 @@ class Admission:
             scopes = {first.original, w.permission, later.window.permission}
             boots = {b.boot, later.boot}
             earliest = max(first.previous.ends, self.followon[1].recorded)
-            for old, expected in reversed(earlier):
+            for old, expected in zip(
+                reversed(earlier), reversed(b.earlier_pairs), strict=True
+            ):
                 if old is None:
                     continue
                 prior = old.monitor.watch.binding
@@ -691,6 +637,7 @@ class Admission:
                 seventh=b.pair_seventh[1] if b.pair_seventh else None,
                 eighth=b.pair_eighth[1] if b.pair_eighth else None,
                 ninth=b.pair_ninth[1] if b.pair_ninth else None,
+                tenth=b.pair_tenth[1] if b.pair_tenth else None,
             )
             return journal.preflight(
                 self.target,
@@ -703,6 +650,7 @@ class Admission:
                 seventh=self.seventh.target if self.seventh else None,
                 eighth=self.eighth.target if self.eighth else None,
                 ninth=self.ninth.target if self.ninth else None,
+                tenth=self.tenth.target if self.tenth else None,
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -734,6 +682,7 @@ class Admission:
             seventh=b.pair_seventh[1] if b.pair_seventh else None,
             eighth=b.pair_eighth[1] if b.pair_eighth else None,
             ninth=b.pair_ninth[1] if b.pair_ninth else None,
+            tenth=b.pair_tenth[1] if b.pair_tenth else None,
         )
 
     def enrol(

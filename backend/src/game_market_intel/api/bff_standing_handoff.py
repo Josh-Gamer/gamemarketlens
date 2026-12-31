@@ -20,6 +20,7 @@ from uuid import UUID
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_turn import Unconfirmed
+from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE
 
 from .bff_choice_qualification import CheckedRow
 from .bff_provider_window import Window
@@ -167,7 +168,7 @@ class ChoiceRelay:
     @property
     def needs_qualification(self) -> bool:
         if isinstance(self._binding, Installation):
-            return self._binding.cycle in (4, 5, 6, 7, 8, 9, 10, 11)
+            return self._binding.cycle in range(4, MAX_CYCLE + 1)
         return self._binding.qualification
 
     def waiting_allowed(self) -> bool:

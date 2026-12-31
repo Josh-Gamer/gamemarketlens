@@ -4,6 +4,21 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC185 production adoption
+
+**December 31, 2026, UTC.** [CI 1456](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52918161862)
+passed on `bbb0a0f1876a3298df29c7c4fa41954d6a688c7a`. Under decision
+16267, intake and claiming paused at 361. The [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_eleventh_upgrade.py)
+from `r6tn0215` to `r6el0216` ran once. The next read reached the
+rollback margin. A shared session setting then kept the old timeout
+(16898, 17060). With the approved 90-second Owner read limit in effect,
+conservation passed and the same release resumed. Reading the local
+platform receipt failed. After independent reconciliation, the controller
+used the original receipt without repeating the restart. At 07:56 UTC,
+readback confirmed Web and Worker ready, intake and claiming restored
+at 362, three matching confirmations, no new charges and six preserved
+exposures (17074, 17081–17085). Position zero remained unused.
+
 ### SC184 production adoption
 
 **December 31, 2026, UTC.** [CI 1453](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52900775033)

@@ -18,6 +18,7 @@ from urllib.parse import urlencode
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE
 
 type Phase = Literal["before", "after"]
 type Lane = Literal["name", "identity", "profile", "prepared", "web", "pdf"]
@@ -33,6 +34,7 @@ _ALLOWED = (
 )
 _DEPLOYS = "deploys?" + urlencode({"status": _ALLOWED, "limit": 2}, doseq=True)
 _MAX_PAIRS = 34
+_ANCHOR_CYCLES = frozenset(str(n) for n in range(2, MAX_CYCLE + 1))
 
 
 class Unobserved(Exception):
@@ -97,7 +99,7 @@ class Target:
             not all(_pin(p) for p in (self.decision, self.scope, self.boot))
             or len({self.decision, self.scope, self.boot}) != 3
             or type(self.cycle) is not int
-            or self.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11)
+            or not 2 <= self.cycle <= MAX_CYCLE
             or not re.fullmatch("srv-[a-z0-9]{10,60}", self.service)
             or not re.fullmatch("dep-[a-z0-9]{10,60}", self.deployment)
             or not re.fullmatch("[a-f0-9]{40}", self.build)
@@ -306,8 +308,8 @@ class Inventory:
             if anchor:
                 cycle, witness, instance = anchor
                 if (
-                    cycle not in ("2", "3", "4", "5", "6", "7", "8", "9", "10", "11")
-                    or cycle in ("4", "5", "6", "7", "8", "9", "10", "11")
+                    cycle not in _ANCHOR_CYCLES
+                    or int(cycle) >= 4
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
                     or not _pin(instance)
@@ -385,6 +387,7 @@ class Inventory:
         seventh: Target | None = None,
         eighth: Target | None = None,
         ninth: Target | None = None,
+        tenth: Target | None = None,
     ) -> int:
         """Return GETs left before this plan. Inspect one local cut only.
 
@@ -393,7 +396,17 @@ class Inventory:
         opening cut stays charged and cannot close under the new target.
         """
         try:
-            earlier = (second, third, fourth, fifth, sixth, seventh, eighth, ninth)
+            earlier = (
+                second,
+                third,
+                fourth,
+                fifth,
+                sixth,
+                seventh,
+                eighth,
+                ninth,
+                tenth,
+            )
             if (
                 type(target) is not Target
                 or target.decision != self.decision

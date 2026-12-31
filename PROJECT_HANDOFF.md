@@ -147,10 +147,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   the stop and six empty downstream ledgers (16255). Keep the unresolved
   read ticket. Isolation reproduced a stale ninth-round check (16266).
   The original failing line remains unknown. Preserve all ten intervals.
-  Decision 16267 allows one eleventh interval and one new receiver for
-  the same two targets, subject to admission and a cumulative 1,100
-  minutes. Verify the full history through post-registration readback
-  before use. SC185 is a candidate. Retain the 180-second outer wait
+  [SC185](docs/project/runtime-baseline.md#sc185-production-adoption)
+  restored intake (17085). The eleventh registration committed. Its
+  local handoff exceeded 128 KiB before search. Independent readback
+  confirmed the stop and six empty ledgers (17125). Retain the full
+  1,100-minute history. Decision 17126 covers a single twelfth interval,
+  one new receiver for the same two targets and a cumulative 1,200
+  minutes. SC186 is a candidate. Verify both handoff sizes before
+  registration (17127). Retain the 180-second outer wait
   for the two approved name slots (15984), the shared 120-second source
   budget, all earlier deadlines and the existing supplier limits.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
@@ -748,8 +752,16 @@ calls, manual recovery and interfaces that block unrelated work.
   structures, state transitions and version compatibility in tests, CI,
   deployment and applicable preflight. Compare state machine property
   tests against known incidents for missing transitions and repeat charges.
-  Locate missing arguments, wrong defaults and missed updates. Stop
-  affected work before external calls, charges or a formal review.
+  Locate missing arguments, wrong defaults and missed updates. Replay
+  SC185 (16426, 17032) against an independent decision and ledger.
+  Share named constants across callers. Derive runtime budgets from
+  the effective grant and actual inputs. Keep approved values and
+  boundary cases independent of the implementation under test.
+  Check the prior round count and duration separately from the new
+  ceiling in Python, SQL, preflight, registration, readback and takeover.
+  Compare the host's time estimate with the service's outer wait and
+  shared source budget. Stop affected work before external calls,
+  charges or a formal review.
 - **End-to-end regression tests (§§4A.15–16).** Turn confirmed failures
   into repeatable tests, including the SC151 case under §4A.9 below.
   Share setup and use production builders for synthetic fixtures.
@@ -834,6 +846,13 @@ Verify versions and both inner and outer digests against independently pinned
 bytes. Bind controllers outside the repository to the exact release, review
 and test receipts. Reuse one versioned controller source and check the
 assembled entry against its actual imports, including fallback diagnostics.
+Replay the stale batch references in 16986 on both the original and
+replacement Worker through readiness. Include the eleventh interval's
+handoff failure (17125). As history grows, measure the actual serialized
+size and time left for both workers before registration. Exercise the
+Windows child process, fragmented transfer, binding reconstruction,
+size rejection and takeover. A launcher stub cannot establish readiness.
+Reuse the SC185 consistency and access cases under §§4A.6 and 4A.9.
 Distinguish local verification from CI coverage and
 deployed behavior. Recheck affected paths when any binding changes.
 Apply the versioned rules in section 4A.6 to the harness and the delivered
@@ -1326,7 +1345,8 @@ with permission checks for changes and revocation. Before unattended
 renewal verify preapproval, identity, role, revocation, version, usage,
 balance and independent deadlines. Never broaden scope, raise budgets,
 reset consumption, revive tickets or extend material access or custody.
-Use SC177 through SC181 as regression cases. If the same authorization
+Use SC177 through SC181 and the SC185 cases in §§4A.6 and 4A.15 to measure recovery
+under the same workload. If the same authorization
 explicitly covers successors, register the next round and issue one fresh
 temporary identity under policy without another owner prompt. First
 confirm that the previous executor has lost authority and that no work
@@ -1340,6 +1360,10 @@ Stop only affected work.
 Use one time budget across database connections and transactions, sources,
 models, queue and Worker claims and renewals, independent approval, sealing,
 Web and PDF. Keep each workflow's parameters, rights and fees separate.
+Replay 17060 and 17070. Check effective timeouts after connection setup
+and session initialization. A shared 70-second default must not overwrite
+the approved 90-second read limit. Test unchanged write and role limits,
+earlier deadlines and the margin for rollback and recovery.
 For a single-use operation, recheck the earliest deadline immediately before
 claiming it. Reserve time for work, independent readback and cleanup. Test
 the exact boundary and time spent preparing the claim. Before a claim,
@@ -1516,6 +1540,11 @@ independent readback. Mark unobserved steps unknown. Diagnostics alone
 cannot authorize retries. Preserve the first sanitized exception type,
 stage and nearest safe source location across process boundaries. Report
 missing events, child exit, timeout and cleanup failures separately.
+Replay 17074 and 17119 without assuming the cause of the original file
+error. Publish complete receipts before reading them. On proven temporary
+contention, bound reads of the same receipt by the original deadline.
+Recheck its identity, content digest and authority. Reconcile ambiguity
+without repeating the business action.
 Use 13054 to distinguish a filtered record from an event never emitted
 or a capture that ended early. Test each process boundary, loss of the
 supervisor and independent readback of the last durable event. Validate
@@ -1534,12 +1563,19 @@ replay, duplicate charges and erroneous releases.
 5357 (SQLSTATE `25P03`, cause of the idle interval unconfirmed) and
 10415 (client transaction margin reached after successful connection).
 Compare grouped reads within each snapshot against the original checks.
+Use 17085 to separate observed cursor counts from measured network trips,
+database execution and local processing. Mark intervals that cannot be
+separated. Compare full snapshot time and round trips before and after
+batching without reusing a prior snapshot.
 Preserve independent snapshots, audit coverage and rollback time. Test
 legitimate access changes and unauthorized drift against the same prior
 image (11888). Replay the SC182 preflight and independent reconciliation
 (15234, 15244). The old check allowed at most one password recheck.
-Three were confirmed, including one after its fixed cutoff. Vary both
-count and timing. Verify each change against the effective grant,
+Three were confirmed, including one after its fixed cutoff. Replay
+SC185 (16660, 16665) with a frozen historical image and independently
+verified later activity. Check every affected table and binding so that
+a valid change passes and a substitution with the same totals fails.
+Vary both count and timing. Verify each change against the effective grant,
 independent accounting and current snapshot. Never turn observed counts
 or dates into policy. Reject expiry, revocation, unexplained changes and
 drift after reconciliation. Identify each change's effect on admission.

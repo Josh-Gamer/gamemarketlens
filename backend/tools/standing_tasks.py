@@ -37,7 +37,11 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 from game_market_intel.storage.postgresql.research_trial_configuration import (
     TrialSourceUse,
 )
-from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
+from game_market_intel.storage.postgresql.standing_history import (
+    MAX_CYCLE,
+    Interval,
+    Unsettled,
+)
 
 from .standing_choice import WitnessedChoice
 
@@ -439,7 +443,7 @@ class ProfileChoices:
             # The final pair needs its independently checked template, including
             # the original row, task and service-witnessed qualification.
             cycle = self.watch.binding.cycle
-            if cycle in (4, 5, 6, 7, 8, 9, 10, 11) and not isinstance(grant, Proposal):
+            if cycle in range(4, MAX_CYCLE + 1) and not isinstance(grant, Proposal):
                 return False
             selected = self.client(name, profile)
             if selected is None:
