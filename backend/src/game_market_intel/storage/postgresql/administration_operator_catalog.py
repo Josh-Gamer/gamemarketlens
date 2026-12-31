@@ -225,6 +225,7 @@ def admit_operator_administration_catalog(
     standing_eleventh: bool = False,
     standing_twelfth: bool = False,
     standing_successions: bool = False,
+    standing_expired: bool = False,
 ) -> None:
     catalog: ModuleType
     if (
@@ -390,6 +391,7 @@ def admit_operator_administration_catalog(
                 standing_eleventh,
                 standing_twelfth,
                 standing_successions,
+                standing_expired,
             )
         )
         > 1
@@ -560,6 +562,11 @@ def admit_operator_administration_catalog(
 
         catalog = standing_successions_catalog
         expected = standing_successions_catalog.measurements(connection).full
+    elif standing_expired:
+        from game_market_intel.storage.postgresql import standing_expired_catalog
+
+        catalog = standing_expired_catalog
+        expected = standing_expired_catalog.measurements(connection).full
     elif citation_recovery:
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

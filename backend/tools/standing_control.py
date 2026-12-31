@@ -23,8 +23,30 @@ from game_market_intel.services.experiment_quiescence import Observation, Popula
 from game_market_intel.storage.postgresql.standing_history import Interval
 
 from . import standing_tasks
+from .database_diagnostics import Denied
 from .standing_inventory import Evidence, Phase, Target, Unobserved, _pin
 from .standing_render import Reader
+
+_RESERVES = ("access_ticket_reserve", "access_tx_reserve")
+_READ_ERRORS = (Denied, TimeoutError, Unobserved)
+
+
+def _access_cause(error: BaseException) -> tuple[str, str] | None:
+    """Keep only a marked read guard and its own type, never wrapper text."""
+    first = None
+    current: BaseException | None = error
+    for _ in range(6):
+        if current is None:
+            return first
+        if any(type(current) is cls for cls in _READ_ERRORS):
+            fields = vars(current)
+            code = fields.get("code", fields.get("gml_rule"))
+            rule = fields.get("gml_rule", code)
+            if type(code) is str and type(rule) is str and code == rule in _RESERVES:
+                first = code, type(current).__name__
+        # Ignore implicit context. Only inspect the built-in cause slot.
+        current = vars(BaseException)["__cause__"].__get__(current)
+    return first if current is None else None
 
 
 def verify_cut(
@@ -159,21 +181,37 @@ class Controller:
             )
             intent.key(b)
             at = self.monitor.watch.now()
-            if (
-                task.received is None
-                and task.submitted <= at < task.deadline
-                and view.next_slot(intent.lane, at) == n
-                and self.authorized(intent, view) is True
-            ):
+            if task.received is not None:
+                raise Unobserved()
+            if at < task.submitted:
+                reason = "clock"
+            elif at >= task.deadline:
+                reason = "task_deadline"
+            elif view.next_slot(intent.lane, at) != n:
+                raise Unobserved()
+            elif self.authorized(intent, view) is not True:
+                reason = "authority"
+            else:
                 lease = b.window.lease_end(sampled or at)
                 start_before = min(task.deadline, lease) - timedelta(
                     seconds=IGDB_SOURCE_SECONDS
                 )
-                if at <= self.monitor.watch.now() < start_before:
+                checked = self.monitor.watch.now()
+                if at <= checked < start_before:
                     return intent, start_before
-        except Exception:
-            pass
-        raise Unobserved()
+                if checked < at:
+                    reason = "clock"
+                elif task.deadline <= lease:
+                    reason = "task_deadline"
+                else:
+                    reason = "lease_deadline"
+            cause: tuple[str, str] | None = (reason, "Unobserved")
+        except Exception as error:
+            cause = _access_cause(error)
+        stopped = Unobserved()
+        if cause is not None:
+            vars(stopped)["_queue_cause"] = cause
+        raise stopped
 
     def _task(self, intent: Intent, work: Work, receipt: Checked | None = None) -> None:
         b = self.monitor.watch.binding

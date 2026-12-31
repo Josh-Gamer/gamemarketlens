@@ -164,12 +164,21 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   18757). Preserve both unresolved Operator reads from each round.
   The fourteenth opening read reached the Operator time guard before
   readiness. Service and interface settings were restored (18751).
-  All 1,400 approved minutes are allocated. Do not reclaim unused time
-  or repeat a registration. Require fresh authority and independent
-  reconciliation for each successor.
-  Retain the 180-second outer wait
-  for the two approved name slots (15984), the shared 120-second source
-  budget, all earlier deadlines and the existing supplier limits.
+  Rounds fifteen and sixteen stopped with six empty ledgers (18959,
+  19159). Independent readback confirmed round seventeen stopped with
+  one expired first name task and no downstream activity (19274).
+  Preserve both unresolved reads (19269) and all 1,700 allocated minutes.
+  Do not reclaim unused time or repeat a registration.
+  Decision 19275 covers round eighteen only, one fresh receiver identity
+  for the same two pairs and a cumulative ceiling of 1,800 minutes.
+  The limited compatibility migration and short maintenance are authorized.
+  Migration, enrolment and unattended acceptance remain pending. Verify
+  authority and reconcile independently before enrolment.
+  Decision 19273 gives newly issued read-only tickets on this IGDB path
+  up to 180 seconds each. Keep existing tickets, transaction and write
+  limits, strictly more than 12 seconds in reserve and all earlier cutoffs.
+  Separately retain the 180-second outer wait for each approved name
+  slot (15984), its shared 120-second source budget and supplier limits.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -403,22 +412,26 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     used decision 9925. Keep it empty and disabled. Preserve the
     closed association and the failed pre-role inspection (9948).
     The [SC183 installation](docs/project/runtime-baseline.md#sc183-production-adoption)
-    used decision 10201. Decision 10196 remains unused. Decision 15888
-    permits the signed, short-lived exchange in 15778. Before issue,
-    bind the restricted service to the original authenticated session,
-    the independent reader and the deployed version. Check current
-    rights, history and the one-use receipt path. Clear the exchange
-    on completion, loss of authority or expiry within ten minutes.
-    The SC184 assembly and terminal checks (16081–16085) used synthetic
-    inputs. The eight source indexes do not establish independent
-    execution bindings. If separate records are incomplete, 18600 allows
-    the original custodian one local check of non-content fields for
-    generations 3 and 5–11. Require field isolation and independent
-    originals. Never read vote text, research content or credentials.
-    Clear the in-memory handoff after verification. Live measurement
-    and end-to-end custody remain open. Under 10204,
-    verify the original plan, three unique positions, continuous skip
-    references and zero new charges before excluding the inherited
+    used decision 10201. The position 0 measurement (10196) remains
+    unused. Under 15888 bind the signed exchange (15778) to the restricted
+    service, original authenticated session, independent reader and deployed
+    version. Before issue check rights, history and the one-use receipt path.
+    Clear the exchange on completion, loss of authority or expiry within
+    ten minutes. The SC184 assembly and terminal checks (16081–16085) used
+    synthetic inputs. Live measurement and end-to-end custody remain open.
+    The eight indexes alone cannot establish execution bindings. Two
+    separate metadata checks for generations 3 and 5–11 remain unused.
+    If records are incomplete, 18600 allows the original custodian one
+    local check of isolated fields against independent originals. Only
+    if that inventory is inadequate, 18806 allows one restricted Owner
+    read-only ticket after independent verification of historical snapshot
+    metadata digests, field isolation and dual review. Compare whole-table
+    digests inside the database on one consistent snapshot. Return only
+    approved commitments to controlled memory and clear after verification.
+    Both checks exclude votes, research content, credentials and previews.
+    No retry or dispatch.
+    Under 10204 verify the original plan, three unique positions, continuous
+    skip references and zero new charges before excluding the inherited
     cell. Only for the withdrawn, unexecuted fourth registration,
     10284 allows the protected registration, plan, two markers,
     admission, cancellation, zero activity and successor link in
@@ -869,8 +882,15 @@ Verify versions and both inner and outer digests against independently pinned
 bytes. Bind controllers outside the repository to the exact release, review
 and test receipts. Reuse one versioned controller source and check the
 assembled entry against its actual imports, including fallback diagnostics.
-Replay obsolete batch references (16986) and oversized handoffs (17125).
-Before registration measure both serialized payloads and time left as
+Replay the stale batch (16986) and round sixteen's delayed import of an
+obsolete configuration (19163–19165). Exercise the actual audit and
+comparison before registration. Require the same verified configuration
+instance throughout. For round seventeen (19256, 19260–19261), derive
+prior launches from independently verified, ordered history. Verify
+each digest, startup binding and stop. Distinguish an omitted record,
+wrong order, service mismatch and reused receiver identity.
+Replay the oversized handoff (17125). Before registration measure both
+serialized payloads and time left as
 history grows. Test fragmented transfer, size rejection and takeover
 in the final Windows package. Start separate child processes for the
 first receiver and the fourth-task replacement (17845, 18160). Each
@@ -1392,10 +1412,18 @@ Web and PDF. Keep each workflow's parameters, rights and fees separate.
 Replay 17060, 17070 and 17843–17845. Check client and database settings
 after setup, rollback and reuse. Verify the applicable Owner read limit
 (90 seconds in this case), the other roles' 70 seconds and unchanged
-write limits. Measure each ticket from issue through rollback and close,
-including earlier deadlines and recovery margins. Check that the issuer
-and verifier agree across units. A callback return alone cannot prove
-completion.
+write limits. Check that issuer and verifier agree across units. Measure
+each ticket from issue through rollback and close, including earlier
+deadlines and recovery margins. A callback alone cannot prove completion.
+Replay the round seventeen timing (19269, 19322) with both readers active
+before READY. Separate preparation, handshake, waiting and each transaction.
+Delay issue where possible. Waiting after rollback still consumes the
+ticket. Require reconciliation, confirmed rollback, an idle connection
+and renewed authority before any replacement ticket. Keep the task deadline.
+Before READY check both readers can cover recheck, handoff and cleanup.
+Test delayed submission and exact boundaries. Record the limiting clock
+and remaining time on success and failure without inferring which reader
+stopped first from the order of log messages.
 For a single-use operation, recheck the earliest deadline immediately before
 claiming it. Reserve time for work, independent readback and cleanup. Test
 the exact boundary and time spent preparing the claim. Before a claim,
@@ -1593,8 +1621,12 @@ one condition per failure in combined checks of version, deadlines,
 search path, identity and permissions. Rename the module, move the lines
 and wrap the exception (18640–18646). In both primary and fallback paths
 preserve the first failure's rule ID, type, round and stage from child
-through parent to the supervisor's filtered receipt. Source positions
-supply context only.
+through parent to the supervisor's filtered receipt. Treat source
+positions as context only. For the package cases in §4A.15, preserve
+the missing module error through a generic wrapper and distinguish each
+prior launch failure. At queue recheck retain the precise ticket,
+transaction, task or lease guard alongside the stage. A later identity
+cleanup cannot replace it. Keep unverified causes unknown.
 Extend the 7833 output tests to statistics, redaction and `Trace.finish()`
 on success, first failure, commit confirmation, cleanup and independent
 readback. Replay the missing supervisor statistics (17298, 17615) and

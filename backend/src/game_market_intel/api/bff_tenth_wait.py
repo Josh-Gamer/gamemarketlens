@@ -11,8 +11,9 @@ SC184 = "gml-security-v184-standing-tenth"
 SC185 = "gml-security-v185-standing-eleventh"
 SC186 = "gml-security-v186-standing-twelfth"
 SC187 = "gml-security-v187-standing-successions"
+SC188 = "gml-security-v188-standing-expired"
 # The wait still requires the configured session and the next name intent.
-WAIT_PROFILES = (SC184, SC185, SC186, SC187)
+WAIT_PROFILES = (SC184, SC185, SC186, SC187, SC188)
 FORMAT = "standing-choice-z10-v1"
 WAIT_SECONDS = 180
 

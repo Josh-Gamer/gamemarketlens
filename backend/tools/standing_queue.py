@@ -24,7 +24,14 @@ from game_market_intel.storage.postgresql.standing_history import Unsettled
 from . import standing_tasks
 from .standing_checkpoint import _read as read_checkpoint
 from .standing_checkpoint import restore
-from .standing_control import Controller, Intent, Verified
+from .standing_control import (
+    _READ_ERRORS,
+    _RESERVES,
+    Controller,
+    Intent,
+    Verified,
+    _access_cause,
+)
 from .standing_inventory import Unobserved
 from .standing_session import EventTask, ReceiverFailure, ReceiverStopped
 
@@ -70,10 +77,43 @@ def queue_failure(error: BaseException) -> tuple[str, str] | None:
     return None
 
 
+def _checked_cause(stage: str, value: object) -> tuple[str, str] | None:
+    if (
+        type(value) is tuple
+        and len(value) == 2
+        and all(type(label) is str for label in value)
+    ):
+        code, kind = value
+        if code in _RESERVES and any(kind == cls.__name__ for cls in _READ_ERRORS):
+            return code, kind
+        if (
+            stage == "recheck"
+            and kind == "Unobserved"
+            and code in ("task_deadline", "lease_deadline", "authority", "clock")
+        ):
+            return code, kind
+    return None
+
+
+def queue_cause(error: BaseException) -> tuple[str, str] | None:
+    """Return the first verified guard and its own type beside the queue stage."""
+    pair = queue_failure(error)
+    if pair is None:
+        return None
+    if type(error) is ReceiverStopped:
+        first = error.first_failure
+        if type(first) is ReceiverFailure:
+            return _checked_cause(pair[0], first.queue_cause)
+    elif type(error) is Unobserved:
+        return _checked_cause(pair[0], vars(error).get("_queue_cause"))
+    return None
+
+
 @dataclass(slots=True)
 class _Read:
     stage: str = "target"
     first: tuple[str, str] | None = None
+    cause: tuple[str, str] | None = None
 
     def mark(self, error: Exception) -> None:
         if self.first is None:
@@ -86,6 +126,10 @@ class _Read:
             else:
                 reason = "unexpected"
             self.first = self.stage, reason
+            if self.stage == "recheck" and type(error) is Unobserved:
+                self.cause = _checked_cause(self.stage, vars(error).get("_queue_cause"))
+            if self.cause is None:
+                self.cause = _access_cause(error)
 
     @contextmanager
     def body(self) -> Iterator[None]:
@@ -112,6 +156,8 @@ def receive(control: Controller, previous: Verified | None) -> EventTask | Idle:
         trace.mark(error)
     stopped = Unobserved()
     vars(stopped)["_queue_failure"] = trace.first
+    if trace.cause is not None:
+        vars(stopped)["_queue_cause"] = trace.cause
     raise stopped
 
 

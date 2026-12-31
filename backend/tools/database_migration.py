@@ -71,6 +71,9 @@ if TYPE_CHECKING:
     from game_market_intel.storage.postgresql.review_preparation_upgrade import (
         History as PreparationHistory,
     )
+    from game_market_intel.storage.postgresql.standing_expired_upgrade import (
+        History as ExpiredHistory,
+    )
     from game_market_intel.storage.postgresql.standing_followon_upgrade import (
         History as StandingHistory,
     )
@@ -147,6 +150,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_continuation_catalog,
             standing_delivery_catalog,
             standing_eleventh_catalog,
+            standing_expired_catalog,
             standing_extension_catalog,
             standing_final_catalog,
             standing_followon_catalog,
@@ -643,6 +647,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 standing_successions_catalog.COMPACT_SHA256,
             )
         if before.pins == (
+            standing_successions_catalog.REVISION,
+            standing_successions_catalog.CONTRACT,
+            standing_successions_catalog.FULL_SHA256,
+            standing_successions_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                standing_expired_catalog.REVISION,
+                standing_expired_catalog.CONTRACT,
+                standing_expired_catalog.FULL_SHA256,
+                standing_expired_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
             lookup_retry_catalog.REVISION,
             lookup_retry_catalog.CONTRACT,
             lookup_retry_catalog.FULL_SHA256,
@@ -863,6 +879,7 @@ class Upgrade:
             review_preparation_catalog,
             standing_continuation_catalog,
             standing_eleventh_catalog,
+            standing_expired_catalog,
             standing_final_catalog,
             standing_reentry_catalog,
             standing_resume_catalog,
@@ -901,6 +918,8 @@ class Upgrade:
             != (self.after.revision == standing_twelfth_catalog.REVISION)
             or (type(self) is StandingSuccessionsUpgrade)
             != (self.after.revision == standing_successions_catalog.REVISION)
+            or (type(self) is StandingExpiredUpgrade)
+            != (self.after.revision == standing_expired_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -945,7 +964,15 @@ class HostedUpgrade(Upgrade):
             raise Denied
         startup = self.after.pins
         origin = self.before.pins
-        if type(self) is StandingSuccessionsUpgrade:
+        if type(self) is StandingExpiredUpgrade:
+            from game_market_intel.storage.postgresql import (
+                standing_expired_catalog,
+                standing_successions_catalog,
+            )
+
+            origin = (*origin[:2], *standing_successions_catalog.DISABLED[:2])
+            startup = (*startup[:2], *standing_expired_catalog.DISABLED[:2])
+        elif type(self) is StandingSuccessionsUpgrade:
             from game_market_intel.storage.postgresql import (
                 standing_successions_catalog,
                 standing_twelfth_catalog,
@@ -1042,6 +1069,7 @@ STANDING_TENTH = "gmi_standing_tenth"
 STANDING_ELEVENTH = "gmi_standing_eleventh"
 STANDING_TWELFTH = "gmi_standing_twelfth"
 STANDING_SUCCESSIONS = "gmi_standing_successions"
+STANDING_EXPIRED = "gmi_standing_expired"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -1096,6 +1124,7 @@ def _require_panel_writer(config: Config) -> None:
         STANDING_ELEVENTH,
         STANDING_TWELFTH,
         STANDING_SUCCESSIONS,
+        STANDING_EXPIRED,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -2069,6 +2098,8 @@ class _HistoryUpgrade(HostedUpgrade):
             review_preparation_catalog,
             standing_continuation_catalog,
             standing_eleventh_catalog,
+            standing_expired_catalog,
+            standing_expired_upgrade,
             standing_final_catalog,
             standing_followon_catalog,
             standing_reentry_catalog,
@@ -2122,13 +2153,21 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is StandingSuccessionsUpgrade:
             before = standing_twelfth_catalog.REVISION
             after = standing_successions_catalog.REVISION
+        elif type(self) is StandingExpiredUpgrade:
+            before = standing_successions_catalog.REVISION
+            after = standing_expired_catalog.REVISION
         else:
             raise Denied
+        witness = (
+            standing_expired_upgrade.History
+            if type(self) is StandingExpiredUpgrade
+            else History
+        )
         if (
             not authority.scope.controlled_upgrade
             or self.before.revision != before
             or self.after.revision != after
-            or type(self.history) is not History
+            or type(self.history) is not witness
         ):
             raise Denied
         try:
@@ -2174,6 +2213,7 @@ class _HistoryUpgrade(HostedUpgrade):
             | StandingEleventhWrite
             | StandingTwelfthWrite
             | StandingSuccessionsWrite
+            | StandingExpiredWrite
         )
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
@@ -2239,6 +2279,10 @@ class _HistoryUpgrade(HostedUpgrade):
                 self, authority, target, ticket, until, c, tx
             )
             bound = authority._standing_successions(change)
+        elif type(self) is StandingExpiredUpgrade:
+            key = STANDING_EXPIRED
+            change = StandingExpiredWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._standing_expired(change)
         else:
             raise Denied
         with bound:
@@ -2552,6 +2596,30 @@ class StandingSuccessionsUpgrade(_HistoryUpgrade):
         return authority.observe_standing_successions(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class StandingExpiredUpgrade(_HistoryUpgrade):
+    """Preserve stopped successors and expired first tasks without admitting work."""
+
+    history: ExpiredHistory = field(repr=False)
+
+    def apply_standing_expired(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not StandingExpiredUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_standing_expired(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_standing_expired(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
@@ -2570,6 +2638,7 @@ class _HistoryWrite:
         | StandingEleventhUpgrade
         | StandingTwelfthUpgrade
         | StandingSuccessionsUpgrade
+        | StandingExpiredUpgrade
     )
     authority: Authority
     target: Target
@@ -2621,6 +2690,8 @@ class _HistoryWrite:
             expected_plan = StandingTwelfthUpgrade
         elif type(self) is StandingSuccessionsWrite:
             expected_plan = StandingSuccessionsUpgrade
+        elif type(self) is StandingExpiredWrite:
+            expected_plan = StandingExpiredUpgrade
         else:
             raise Denied
         if (
@@ -2652,6 +2723,7 @@ class _HistoryWrite:
             review_preparation_upgrade,
             standing_continuation_upgrade,
             standing_eleventh_upgrade,
+            standing_expired_upgrade,
             standing_final_upgrade,
             standing_reentry_upgrade,
             standing_resume_upgrade,
@@ -2702,6 +2774,8 @@ class _HistoryWrite:
             standing_successions_upgrade.require_installed(
                 c, self.plan.history, self.until
             )
+        elif type(self) is StandingExpiredWrite:
+            standing_expired_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2770,6 +2844,11 @@ class StandingTwelfthWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class StandingSuccessionsWrite(_HistoryWrite):
     plan: StandingSuccessionsUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class StandingExpiredWrite(_HistoryWrite):
+    plan: StandingExpiredUpgrade
 
 
 @dataclass(frozen=True)
@@ -2892,6 +2971,13 @@ class StandingSuccessionsObservation(Observation):
 
 
 @dataclass(frozen=True)
+class StandingExpiredObservation(Observation):
+    """SC188 preserved history bound to one independent Owner snapshot."""
+
+    standing_expired_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
 class RetirementObservation(Observation):
     """Verified journal projection and complete rows, including actual times."""
 
@@ -2999,6 +3085,7 @@ class Coordinator:
                 StandingEleventhUpgrade,
                 StandingTwelfthUpgrade,
                 StandingSuccessionsUpgrade,
+                StandingExpiredUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -3057,6 +3144,7 @@ class Coordinator:
                         StandingTenthUpgrade,
                         StandingEleventhUpgrade,
                         StandingTwelfthUpgrade,
+                        StandingExpiredUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -3413,6 +3501,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is StandingExpiredUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not StandingExpiredObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_standing_expired(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.standing_expired_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -3554,6 +3658,12 @@ class Coordinator:
                     or (
                         kind is StandingSuccessionsUpgrade
                         and not self._auth.standing_successions_checked(ticket)
+                    )
+                    or self._auth.standing_expired_bound
+                    != (kind is StandingExpiredUpgrade)
+                    or (
+                        kind is StandingExpiredUpgrade
+                        and not self._auth.standing_expired_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

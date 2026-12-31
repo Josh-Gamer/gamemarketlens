@@ -27,9 +27,10 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 
 from .bff_session_runtime import canonical_origin
 
-_CURRENT = ("r6su0218", "gml-security-v187-standing-successions")
+_CURRENT = ("r6ex0219", "gml-security-v188-standing-expired")
 _READABLE = (
     _CURRENT,
+    ("r6su0218", "gml-security-v187-standing-successions"),
     ("r6tw0217", "gml-security-v186-standing-twelfth"),
     ("r6el0216", "gml-security-v185-standing-eleventh"),
     ("r6tn0215", "gml-security-v184-standing-tenth"),

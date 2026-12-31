@@ -211,6 +211,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v185-standing-eleventh",
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
+        "gml-security-v188-standing-expired",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

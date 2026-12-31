@@ -79,6 +79,7 @@ CLIENT_PROFILES: tuple[str, ...] = (
     "gml-security-v185-standing-eleventh",
     "gml-security-v186-standing-twelfth",
     "gml-security-v187-standing-successions",
+    "gml-security-v188-standing-expired",
 )
 
 # A deployment must explicitly adopt the matching PostgreSQL functions.
