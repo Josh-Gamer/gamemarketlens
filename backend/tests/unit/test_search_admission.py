@@ -255,10 +255,14 @@ def test_refused_or_unconfirmed_claim_cannot_launch_wikidata_or_igdb() -> None:
     transport = Mock()
     session = AsyncMock()
     session.__aenter__.return_value = Mock(), transport
-    research.identity.return_value = session
+    research._transport.return_value = transport
+    research._discovery.return_value = session
     query = GameIdentityMatchResolveRequest(game_name="Unreviewed")
     with pytest.raises(JointStop, match="identity_admission"):
         asyncio.run(BffTrialResearch._search_owned(research, uuid4(), query))
+    research._transport.assert_called_once()
+    research._discovery.assert_called_once()
+    assert research._discovery.call_args.args[0] is transport
     research.serial_search.admit.assert_called_once()
     research.wikidata_identity.search_entities.assert_not_called()
     session.__aenter__.return_value[0].resolve.assert_not_called()

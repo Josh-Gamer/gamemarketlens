@@ -282,7 +282,8 @@ def test_rejected_admission_never_starts_either_provider(
     resolver = Mock()
     session = AsyncMock()
     session.__aenter__.return_value = resolver, transport
-    client.identity.return_value = session
+    client._transport.return_value = transport
+    client._discovery.return_value = session
     entered = Mock()
     fork = AsyncMock(side_effect=AssertionError("unexpected fork"))
     monkeypatch.setattr(GameIdentityMatchService, "resolve", fork)
@@ -312,6 +313,9 @@ def test_rejected_admission_never_starts_either_provider(
             BffTrialResearch._search_owned(client, h.proof.owner, fixtures._REQUEST)
         )
     entered.assert_called_once_with()
+    client._transport.assert_called_once()
+    client._discovery.assert_called_once()
+    assert client._discovery.call_args.args[0] is transport
     client.serial_search.admit.assert_called_once()
     fork.assert_not_awaited()
     resolver.resolve.assert_not_called()

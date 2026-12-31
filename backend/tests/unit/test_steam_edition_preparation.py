@@ -5,12 +5,11 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from game_market_intel.api import bff_trial_runtime as runtime_module
-from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.research_reports.joint_contract import JointScope, JointStop
@@ -27,11 +26,11 @@ from tools.verification.metadata_research_sources import MetadataTransport
 if TYPE_CHECKING:
     import test_research_trial_policy as policy
     import test_steam_edition as edition
-    from test_research_trial_transport import Admission
+    from test_research_trial_transport import Admission, identity_runtime
 else:
     from tests.unit import test_research_trial_policy as policy
     from tests.unit import test_steam_edition as edition
-    from tests.unit.test_research_trial_transport import Admission
+    from tests.unit.test_research_trial_transport import Admission, identity_runtime
 
 
 class Transport(MetadataTransport):
@@ -108,10 +107,7 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
         return (), 0, (), None
 
     monkeypatch.setattr(runtime_module, "discover_bindings", discover)
-    value = SimpleNamespace(
-        require_owner=lambda owner: None,
-        reviewed_search=None,
-        serial_search=None,
+    runtime = identity_runtime(
         configuration=ResearchTrialConfiguration(
             version="private-research-v2",
             trial_id=policy.TRIAL,
@@ -138,19 +134,15 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
         observation=None,
         source_gate=SourceAcquisitionGate(),
     )
-    runtime = cast(BffTrialResearch, value)
-    value.identity = lambda owner, **kwargs: BffTrialResearch.identity(
-        runtime, owner, **kwargs
-    )
     selected = TrialSelection(
         igdb_id=1950, selected_title="Clockwork Orchard", language="en"
     )
     if case == "cleanup":
         with pytest.raises(JointStop, match="dispatch_unknown"):
-            asyncio.run(BffTrialResearch.prepare(runtime, policy.OWNER, selected))
+            asyncio.run(runtime.prepare(policy.OWNER, selected))
         assert saved == []
         return
-    result = asyncio.run(BffTrialResearch.prepare(runtime, policy.OWNER, selected))
+    result = asyncio.run(runtime.prepare(policy.OWNER, selected))
     assert isinstance(result.selection, SelectedIgdbResearchReportRequest)
     assert result.selection.igdb_id == 1950
     assert result.selection.selected_title == "Clockwork Orchard"

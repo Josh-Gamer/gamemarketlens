@@ -5,13 +5,12 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 import httpx
 import pytest
 from pydantic import SecretStr
 
-from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.research_reports.joint_contract import (
@@ -39,13 +38,13 @@ if TYPE_CHECKING:
     import test_private_source_failures as service
     import test_research_trial_policy as policy
     import test_wikidata_critic_binding as critic
-    from test_research_trial_transport import Admission
+    from test_research_trial_transport import Admission, identity_runtime
 else:
     from tests.unit import test_edition_base as edition
     from tests.unit import test_private_source_failures as service
     from tests.unit import test_research_trial_policy as policy
     from tests.unit import test_wikidata_critic_binding as critic
-    from tests.unit.test_research_trial_transport import Admission
+    from tests.unit.test_research_trial_transport import Admission, identity_runtime
 
 
 class Fixtures(JointFixtures):
@@ -130,10 +129,7 @@ def prepare_scope(
         synthetic=True,
         transport_factory=fixtures.transport,
     )
-    value = SimpleNamespace(
-        require_owner=lambda owner: None,
-        reviewed_search=None,
-        serial_search=None,
+    runtime = identity_runtime(
         configuration=ResearchTrialConfiguration(
             version="private-research-v2",
             trial_id=policy.TRIAL,
@@ -161,13 +157,8 @@ def prepare_scope(
         observation=None,
         source_gate=SourceAcquisitionGate(),
     )
-    runtime = cast(BffTrialResearch, value)
-    value.identity = lambda owner, **kwargs: BffTrialResearch.identity(
-        runtime, owner, **kwargs
-    )
     result = asyncio.run(
-        BffTrialResearch.prepare(
-            runtime,
+        runtime.prepare(
             policy.OWNER,
             TrialSelection(igdb_id=200, selected_title=transport.title, language="en"),
         )

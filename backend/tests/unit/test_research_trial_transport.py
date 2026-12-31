@@ -9,8 +9,26 @@ import httpx
 import pytest
 
 from game_market_intel.api.bff_trial_bindings import TrialBindingTransport
+from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
+
+
+def identity_runtime(**dependencies: Any) -> BffTrialResearch:
+    """Use the real identity and preparation paths with offline collaborators."""
+    unused = dict.fromkeys(
+        (
+            "history",
+            "settings",
+            "cost",
+            "sources",
+            "client",
+            "supplements",
+            "resources",
+            "wikidata_identity",
+        )
+    )
+    return BffTrialResearch(**{**unused, **dependencies})
 
 
 class Admission:

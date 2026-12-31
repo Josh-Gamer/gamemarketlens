@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from game_market_intel.api.bff_research_observation import BffResearchObservation
-from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.identity.game_matches import GameIdentityMatchService
 from game_market_intel.identity.models import NameIdentityRequest
@@ -37,12 +36,12 @@ if TYPE_CHECKING:
     import test_game_identity as igdb
     import test_game_identity_matches as matches
     import test_research_trial_policy as trial
-    from test_research_trial_transport import Admission
+    from test_research_trial_transport import Admission, identity_runtime
 else:
     from tests.unit import test_game_identity as igdb
     from tests.unit import test_game_identity_matches as matches
     from tests.unit import test_research_trial_policy as trial
-    from tests.unit.test_research_trial_transport import Admission
+    from tests.unit.test_research_trial_transport import Admission, identity_runtime
 
 
 class RecordingIgdb:
@@ -299,25 +298,21 @@ def test_private_identity_emits_only_projection_stage_and_still_revokes() -> Non
     game["release_dates"] = igdb._release_dates(33)
     transport.games_response = igdb._json_response([game])
     admission = Admission()
-    runtime = cast(
-        BffTrialResearch,
-        SimpleNamespace(
-            require_owner=lambda owner: None,
-            configuration=SimpleNamespace(version="private-research-v2"),
-            admission=admission,
-            identity_transport=transport,
-            keys=SimpleNamespace(
-                configured=lambda source: True, igdb=lambda: igdb._CREDENTIALS
-            ),
-            monotonic=time.monotonic,
-            clock=lambda: trial.NOW,
-            observation=BffResearchObservation(receipts.append),
-            source_gate=SourceAcquisitionGate(),
+    runtime = identity_runtime(
+        configuration=SimpleNamespace(version="private-research-v2"),
+        admission=admission,
+        identity_transport=transport,
+        keys=SimpleNamespace(
+            configured=lambda source: True, igdb=lambda: igdb._CREDENTIALS
         ),
+        monotonic=time.monotonic,
+        clock=lambda: trial.NOW,
+        observation=BffResearchObservation(receipts.append),
+        source_gate=SourceAcquisitionGate(),
     )
 
     async def run() -> None:
-        async with BffTrialResearch.identity(runtime, trial.OWNER) as (service, _):
+        async with runtime.identity(trial.OWNER) as (service, _):
             with pytest.raises(IdentityServiceError, match="invalid identity response"):
                 await service.resolve(
                     NameIdentityRequest(mode="name", game_name="合成燈籠")
