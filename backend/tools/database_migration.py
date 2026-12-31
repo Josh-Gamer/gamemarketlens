@@ -49,6 +49,7 @@ from tools.database_plan import (
 )
 from tools.database_reconciliation import Reconciliation
 from tools.database_session import Target
+from tools.database_succession_return import SuccessionReturn
 from tools.database_suspension import (
     ConnectRecovery,
     RecoveryEvidence,
@@ -3056,14 +3057,17 @@ class Coordinator:
                         StandingTenthUpgrade,
                         StandingEleventhUpgrade,
                         StandingTwelfthUpgrade,
-                        StandingSuccessionsUpgrade,
                     )
                     and reconciliation is not None
                 )
                 or (
-                    type(plan) is StandingFollowOnUpgrade
-                    and reconciliation is not None
-                    and type(reconciliation) is not FollowOnReturn
+                    reconciliation is not None
+                    and (
+                        (type(plan) is StandingFollowOnUpgrade)
+                        != (type(reconciliation) is FollowOnReturn)
+                        or (type(plan) is StandingSuccessionsUpgrade)
+                        != (type(reconciliation) is SuccessionReturn)
+                    )
                 )
                 or plan.plan != adapter_pin(adapter)
                 or not checksum(plan.paused_controls)
@@ -3091,6 +3095,7 @@ class Coordinator:
                     ReleaseRecovery,
                     ConnectRecovery,
                     FollowOnReturn,
+                    SuccessionReturn,
                     PanelReturn,
                     PanelQuiescenceReturn,
                 )
@@ -3101,10 +3106,12 @@ class Coordinator:
                 if type(plan) is not PanelBlocksUpgrade:
                     raise Denied
                 reconciliation.require_transfer(authority._journal, plan)
-            if type(reconciliation) is FollowOnReturn:
+            if isinstance(reconciliation, (FollowOnReturn, SuccessionReturn)):
                 journal = authority._journal
                 if (
-                    type(plan) is not StandingFollowOnUpgrade
+                    not isinstance(
+                        plan, (StandingFollowOnUpgrade, StandingSuccessionsUpgrade)
+                    )
                     or journal is None
                     or reconciliation.history != digest(asdict(plan.history))
                 ):

@@ -21,6 +21,7 @@ from tools.database_panel_return import PanelReturn
 from tools.database_plan import Scope, checksum, digest
 from tools.database_prewrite import Miss
 from tools.database_reconciliation import Reconciliation, _read
+from tools.database_succession_return import SuccessionReturn
 
 
 @dataclass(frozen=True)
@@ -454,4 +455,5 @@ RecoveryEvidence = (
     | PanelReturn
     | PanelQuiescenceReturn
     | FollowOnReturn
+    | SuccessionReturn
 )

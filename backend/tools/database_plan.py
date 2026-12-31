@@ -1314,10 +1314,21 @@ class Authority:
             action = "standing_successions"
         else:
             raise Denied
+        if self._reconciliation is not None:
+            from dataclasses import asdict
+
+            from tools.database_succession_return import SuccessionReturn
+
+            if (
+                type(change) is not StandingSuccessionsWrite
+                or type(self._reconciliation) is not SuccessionReturn
+                or not self._claimed
+                or change.plan.recovery != digest(asdict(self._reconciliation))
+            ):
+                raise Denied
         if (
             change.authority is not self
             or change.used
-            or self._reconciliation is not None
             or self.scope.successor != change.plan.after.revision
         ):
             raise Denied
