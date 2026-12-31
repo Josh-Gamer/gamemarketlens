@@ -171,10 +171,80 @@ def test_presence_first_failure_survives_cleanup(
 
 
 @pytest.mark.parametrize(
+    "boundary",
+    [
+        "identity_closed",
+        "identity_stopped",
+        "identity_approval",
+        "identity_binding",
+        "identity_erased",
+        "identity_rollback",
+        "identity_expired",
+        "identity_elapsed",
+    ],
+)
+def test_presence_after_headers_preserves_first_guard(
+    pair: Pair, monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    clock = [100.0]
+    monkeypatch.setattr(local, "monotonic", lambda: clock[0])
+    conn = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", conn)
+    link = conn.return_value
+    reply = link.getresponse.return_value.__enter__.return_value
+    reply.status = 200
+    link.close.side_effect = RuntimeError("cleanup")
+    client = pair.start(local.post_once)
+
+    def header(name: str, default: str | None = None) -> str | None:
+        if name == "Age":
+            clock[0] += 1.5
+            if boundary == "identity_closed":
+                client.close()
+            elif boundary == "identity_stopped":
+                pair.stopped.set_result(None)
+            elif boundary == "identity_approval":
+                pair.live = False
+            elif boundary == "identity_binding":
+                monkeypatch.setattr(wire, "commitment", lambda _: "0" * 64)
+            elif boundary == "identity_erased":
+
+                def approve(config: local.Configuration) -> bool:
+                    client.close()
+                    return config == pair.config
+
+                monkeypatch.setattr(client, "_approved", approve)
+            elif boundary == "identity_rollback":
+                pair.batch.rig.at -= timedelta(microseconds=1)
+            elif boundary == "identity_expired":
+                pair.batch.rig.at = pair.config.until
+            elif boundary == "identity_elapsed":
+                clock[0] = 100.0 + (pair.config.until - pair.now()).total_seconds()
+        return {"Content-Length": "64", "Content-Type": wire.MIME}.get(name, default)
+
+    reply.getheader.side_effect = header
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    first = client.failure
+    assert first is not None and first.status == 200
+    assert (first.stage, first.reason, first.write) == ("body", "unsettled", "returned")
+    assert first.boundary == boundary and first.identity_us == round(clock[0] * 1e6)
+    assert first.elapsed_us == round((clock[0] - 100) * 1e6)
+    assert client.closed
+    with pytest.raises(Unsettled):
+        client.heartbeat(lambda: True)
+    assert client.failure is first
+    link.request.assert_called_once()
+    reply.read.assert_not_called()
+
+
+@pytest.mark.parametrize(
     "condition", ["live", "before_write", "after_transport", "late", "lost"]
 )
 def test_presence_budget_includes_ledger_and_network(
-    pair: Pair, monkeypatch: pytest.MonkeyPatch, condition: str
+    pair: Pair,
+    monkeypatch: pytest.MonkeyPatch,
+    condition: str,
 ) -> None:
     clock = [100.0]
     monkeypatch.setattr(local, "monotonic", lambda: clock[0])

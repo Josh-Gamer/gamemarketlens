@@ -83,6 +83,7 @@ class ChoiceFailure:
     boundary: str | None = None
     proposed: int | None = None
     milestones: tuple[int, ...] = ()
+    identity_us: int | None = None
 
 
 @dataclass(slots=True, repr=False)
@@ -158,6 +159,11 @@ class _Attempt:
                     self.boundary,
                     self.proposed if self.sequence is None else None,
                     self.milestones,
+                    round(self.decision * 1_000_000)
+                    if self.decision is not None
+                    and self.boundary is not None
+                    and self.boundary.startswith("identity_")
+                    else None,
                 )
             )
 
@@ -431,25 +437,37 @@ class ChoiceClient:
         with self._lock:
             return self._key is None
 
-    def _current(self) -> datetime:
+    def _current(self, trace: _Attempt | None = None) -> datetime:
+        def deny(boundary: str) -> Never:
+            if trace is not None:
+                trace.boundary = boundary
+                with suppress(Exception):
+                    trace.decision = monotonic()
+            raise Unsettled()
+
         self._parent()
         cfg = self._config
-        if (
-            self.closed
-            or self._stopped.done()
-            or self._approved(cfg) is not True
-            or wire.commitment(cfg.binding) != self._pin
-        ):
-            raise Unsettled()
+        # A stop also closes the key. Report the observed signal without
+        # inferring why an earlier close happened.
+        if self.closed:
+            deny("identity_stopped" if self._stopped.done() else "identity_closed")
+        if self._stopped.done():
+            deny("identity_stopped")
+        if self._approved(cfg) is not True:
+            deny("identity_approval")
+        if wire.commitment(cfg.binding) != self._pin:
+            deny("identity_binding")
         at = self._now()
         require_utc(at)
         with self._lock:
-            if (
-                self._key is None
-                or not self._last <= at < cfg.until
-                or monotonic() >= self._end
-            ):
-                raise Unsettled()
+            if self._key is None:
+                deny("identity_erased")
+            if at < self._last:
+                deny("identity_rollback")
+            if at >= cfg.until:
+                deny("identity_expired")
+            if monotonic() >= self._end:
+                deny("identity_elapsed")
             self._last = at
         return at
 
@@ -539,7 +557,7 @@ class ChoiceClient:
 
             def socket_budget() -> float:
                 trace.boundary = "identity"
-                now = self._current()
+                now = self._current(trace)
                 at = monotonic()
                 left = min(stop - at, (cutoff - now).total_seconds())
                 trace.left = left
