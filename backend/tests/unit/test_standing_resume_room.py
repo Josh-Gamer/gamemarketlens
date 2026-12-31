@@ -24,6 +24,7 @@ from game_market_intel.services.experiment_turn import Unconfirmed
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     ],
 )
 @pytest.mark.parametrize("profile", [False, True])

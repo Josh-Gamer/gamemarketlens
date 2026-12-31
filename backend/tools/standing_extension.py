@@ -186,6 +186,7 @@ class Extension:
         fifth: Interval | None = None,
         sixth: Interval | None = None,
         seventh: Interval | None = None,
+        eighth: Interval | None = None,
     ) -> tuple[tuple[int, int], tuple[int, int]]:
         """Reconcile the proposed scope against the stopped predecessor.
 
@@ -193,7 +194,8 @@ class Extension:
         independent deployment GET usage or authorize the next task.
         """
         if any(
-            cut is not None for cut in (second, third, fourth, fifth, sixth, seventh)
+            cut is not None
+            for cut in (second, third, fourth, fifth, sixth, seventh, eighth)
         ):
             raise Denied
         self.readback(record, now)
@@ -280,6 +282,7 @@ class Extension:
         fifth: Interval | None = None,
         sixth: Interval | None = None,
         seventh: Interval | None = None,
+        eighth: Interval | None = None,
     ) -> tuple[tuple[int, int], tuple[int, int]]:
         """Recheck at the fresh readback time, then compare the actual interval.
 
@@ -301,6 +304,7 @@ class Extension:
             fifth=fifth,
             sixth=sixth,
             seventh=seventh,
+            eighth=eighth,
         )
         _interval(installed)
         if (

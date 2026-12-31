@@ -234,6 +234,7 @@ def admit_administration_principal(
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -293,6 +294,7 @@ def admit_administration_principal(
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
@@ -347,6 +349,7 @@ def admit_administration_principal(
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -504,6 +507,7 @@ def admit_administration_principal(
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -632,6 +636,7 @@ def admit_administration_principal(
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

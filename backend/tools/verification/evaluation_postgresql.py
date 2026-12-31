@@ -136,6 +136,9 @@ from game_market_intel.storage.postgresql import (
     standing_successor_catalog as standing_successor,
 )
 from game_market_intel.storage.postgresql import (
+    standing_tenth_catalog as standing_tenth,
+)
+from game_market_intel.storage.postgresql import (
     third_recovery_catalog as third_recovery,
 )
 from game_market_intel.storage.postgresql import transfer_catalog as transfer
@@ -200,6 +203,7 @@ __all__ = [
     "standing_reentry",
     "standing_return",
     "position_zero",
+    "standing_tenth",
     "continuation",
     "disposition",
     "intake",
@@ -260,6 +264,7 @@ __all__ = [
     "verify_standing_reentry",
     "verify_standing_return",
     "verify_position_zero",
+    "verify_standing_tenth",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -276,8 +281,8 @@ def _check(connection: Connection, contract: ModuleType) -> None:
     full = contract.snapshot(connection)
     compact = contract.snapshot(connection, compact=True)
     verify_parity(connection, full, compact)
-    if contract is position_zero:
-        expected = position_zero.measurements(connection)
+    if contract is position_zero or contract is standing_tenth:
+        expected = contract.measurements(connection)
         assert catalog_fingerprint(full) == expected.full
         assert catalog_fingerprint(compact) == expected.compact
     else:
@@ -522,6 +527,10 @@ def verify_position_zero(migration: Engine) -> None:
     _exercise(migration, standing_return, position_zero)
 
 
+def verify_standing_tenth(migration: Engine) -> None:
+    _exercise(migration, position_zero, standing_tenth)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -622,6 +631,7 @@ def _exercise(
             (standing_resume, standing_reentry),
             (standing_reentry, standing_return),
             (standing_return, position_zero),
+            (position_zero, standing_tenth),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

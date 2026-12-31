@@ -58,10 +58,15 @@ def _counts(raw: object, limits: CatalogLimits) -> CatalogLimits:
 
 def isolated_pins(catalog: ModuleType) -> tuple[str, str, int]:
     """Use only the inert profile in an offline installation or baseline."""
-    from game_market_intel.storage.postgresql import position_zero_catalog
+    from game_market_intel.storage.postgresql import (
+        position_zero_catalog,
+        standing_tenth_catalog,
+    )
 
     if catalog is position_zero_catalog:
         return position_zero_catalog.DISABLED
+    if catalog is standing_tenth_catalog:
+        return standing_tenth_catalog.DISABLED
     return catalog.FULL_SHA256, catalog.COMPACT_SHA256, catalog.FULL_BYTES
 
 

@@ -109,8 +109,8 @@ class Prior:
             b = watch.binding
             _context(b, target)
             if (
-                b.cycle not in (2, 3, 4, 5, 6, 7, 8)
-                or b.cycle in (3, 4, 5, 6, 7, 8)
+                b.cycle not in (2, 3, 4, 5, 6, 7, 8, 9)
+                or b.cycle in (3, 4, 5, 6, 7, 8, 9)
                 and (
                     b.pair_previous is None
                     or previous.history != b.pair_previous[1].history
@@ -208,7 +208,7 @@ class Prior:
         b = watch.binding
         _context(b, self.target)
         if (
-            b.cycle not in (2, 3, 4, 5, 6, 7, 8)
+            b.cycle not in (2, 3, 4, 5, 6, 7, 8, 9)
             or previous.cycle != b.cycle
             or binding.cycle != b.cycle + 1
             or b.cycle == 3
@@ -251,6 +251,17 @@ class Prior:
             and (
                 binding.pair_previous is None
                 or b.pair_previous != binding.pair_seventh
+                or b.pair_sixth != binding.pair_sixth
+                or b.pair_fifth != binding.pair_fifth
+                or b.pair_fourth != binding.pair_fourth
+                or b.pair_third != binding.pair_third
+                or b.pair_second != binding.pair_second
+            )
+            or b.cycle == 9
+            and (
+                binding.pair_previous is None
+                or b.pair_previous != binding.pair_eighth
+                or b.pair_seventh != binding.pair_seventh
                 or b.pair_sixth != binding.pair_sixth
                 or b.pair_fifth != binding.pair_fifth
                 or b.pair_fourth != binding.pair_fourth
@@ -411,6 +422,7 @@ class Admission:
     fifth: Prior | None = None
     sixth: Prior | None = None
     seventh: Prior | None = None
+    eighth: Prior | None = None
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -458,6 +470,7 @@ class Admission:
             ("standing-resume-pair-v1", self.fifth),
             ("standing-reentry-pair-v1", self.sixth),
             ("standing-return-pair-v1", self.seventh),
+            ("standing-tenth-pair-v1", self.eighth),
         ):
             if old is not None:
                 context = _context(old.monitor.watch.binding, old.target)
@@ -493,13 +506,14 @@ class Admission:
                 first.gap,
                 first.decision,
             )
-            or (self.prior is not None) != (b.cycle in (3, 4, 5, 6, 7, 8, 9))
-            or (self.second is not None) != (b.cycle in (4, 5, 6, 7, 8, 9))
-            or (self.third is not None) != (b.cycle in (5, 6, 7, 8, 9))
-            or (self.fourth is not None) != (b.cycle in (6, 7, 8, 9))
-            or (self.fifth is not None) != (b.cycle in (7, 8, 9))
-            or (self.sixth is not None) != (b.cycle in (8, 9))
-            or (self.seventh is not None) != (b.cycle == 9)
+            or (self.prior is not None) != (b.cycle in (3, 4, 5, 6, 7, 8, 9, 10))
+            or (self.second is not None) != (b.cycle in (4, 5, 6, 7, 8, 9, 10))
+            or (self.third is not None) != (b.cycle in (5, 6, 7, 8, 9, 10))
+            or (self.fourth is not None) != (b.cycle in (6, 7, 8, 9, 10))
+            or (self.fifth is not None) != (b.cycle in (7, 8, 9, 10))
+            or (self.sixth is not None) != (b.cycle in (8, 9, 10))
+            or (self.seventh is not None) != (b.cycle in (9, 10))
+            or (self.eighth is not None) != (b.cycle == 10)
             or w.pin
             != reviewed_scope_pin(
                 b.trial,
@@ -518,7 +532,7 @@ class Admission:
         # A replacement four-task receiver must keep the original first cut.
         # The trusted host separately reconciles unobserved tasks and debits.
         if (
-            b.cycle in (3, 4, 5, 6, 7, 8, 9)
+            b.cycle in (3, 4, 5, 6, 7, 8, 9, 10)
             and set(w.uses) == {"name", "profile"}
             and w.turns == 4
             and (
@@ -552,6 +566,7 @@ class Admission:
                 (self.fifth, b.pair_fifth),
                 (self.sixth, b.pair_sixth),
                 (self.seventh, b.pair_seventh),
+                (self.eighth, b.pair_eighth),
             )
             later = self.prior.monitor.watch.binding
             if (
@@ -658,6 +673,7 @@ class Admission:
                 fifth=b.pair_fifth[1] if b.pair_fifth else None,
                 sixth=b.pair_sixth[1] if b.pair_sixth else None,
                 seventh=b.pair_seventh[1] if b.pair_seventh else None,
+                eighth=b.pair_eighth[1] if b.pair_eighth else None,
             )
             return journal.preflight(
                 self.target,
@@ -668,6 +684,7 @@ class Admission:
                 fifth=self.fifth.target if self.fifth else None,
                 sixth=self.sixth.target if self.sixth else None,
                 seventh=self.seventh.target if self.seventh else None,
+                eighth=self.eighth.target if self.eighth else None,
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -697,6 +714,7 @@ class Admission:
             fifth=b.pair_fifth[1] if b.pair_fifth else None,
             sixth=b.pair_sixth[1] if b.pair_sixth else None,
             seventh=b.pair_seventh[1] if b.pair_seventh else None,
+            eighth=b.pair_eighth[1] if b.pair_eighth else None,
         )
 
     def enrol(

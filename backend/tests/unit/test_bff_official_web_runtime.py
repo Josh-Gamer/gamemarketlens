@@ -365,4 +365,5 @@ def test_existing_profiles_do_not_grant_web_from_configuration() -> None:
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     }

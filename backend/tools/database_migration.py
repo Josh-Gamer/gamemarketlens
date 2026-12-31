@@ -152,6 +152,7 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
             standing_resume_catalog,
             standing_return_catalog,
             standing_successor_catalog,
+            standing_tenth_catalog,
             third_recovery_catalog,
             transfer_catalog,
         )
@@ -590,6 +591,18 @@ def _admitted(environment: str, before: Catalog, after: Catalog) -> bool:
                 position_zero_catalog.COMPACT_SHA256,
             )
         if before.pins == (
+            position_zero_catalog.REVISION,
+            position_zero_catalog.CONTRACT,
+            position_zero_catalog.FULL_SHA256,
+            position_zero_catalog.COMPACT_SHA256,
+        ):
+            return after.pins == (
+                standing_tenth_catalog.REVISION,
+                standing_tenth_catalog.CONTRACT,
+                standing_tenth_catalog.FULL_SHA256,
+                standing_tenth_catalog.COMPACT_SHA256,
+            )
+        if before.pins == (
             lookup_retry_catalog.REVISION,
             lookup_retry_catalog.CONTRACT,
             lookup_retry_catalog.FULL_SHA256,
@@ -814,6 +827,7 @@ class Upgrade:
             standing_resume_catalog,
             standing_return_catalog,
             standing_successor_catalog,
+            standing_tenth_catalog,
         )
 
         scope = authority.scope
@@ -836,6 +850,8 @@ class Upgrade:
             != (self.after.revision == standing_return_catalog.REVISION)
             or (type(self) is PositionZeroUpgrade)
             != (self.after.revision == position_zero_catalog.REVISION)
+            or (type(self) is StandingTenthUpgrade)
+            != (self.after.revision == standing_tenth_catalog.REVISION)
             or not _admitted(scope.environment, self.before, self.after)
             or (scope.environment == "neon-production" and not scope.controlled_upgrade)
             or scope.purpose is not Purpose.MIGRATE
@@ -879,7 +895,16 @@ class HostedUpgrade(Upgrade):
         if type(self.lifecycle) is not Lifecycle:
             raise Denied
         startup = self.after.pins
-        if type(self) is PositionZeroUpgrade:
+        origin = self.before.pins
+        if type(self) is StandingTenthUpgrade:
+            from game_market_intel.storage.postgresql import (
+                position_zero_catalog,
+                standing_tenth_catalog,
+            )
+
+            origin = (*origin[:2], *position_zero_catalog.DISABLED[:2])
+            startup = (*startup[:2], *standing_tenth_catalog.DISABLED[:2])
+        elif type(self) is PositionZeroUpgrade:
             # The disconnected rehearsal cannot install the hosted target.
             # _admitted still checks the production pair, never these pins.
             from game_market_intel.storage.postgresql.position_zero_catalog import (
@@ -894,7 +919,7 @@ class HostedUpgrade(Upgrade):
             )
         self.lifecycle.verify(
             self.deployment,
-            digest(self.before.pins),
+            digest(origin),
             digest(startup),
             self.compatibility,
         )
@@ -940,6 +965,7 @@ STANDING_RESUME = "gmi_standing_resume"
 STANDING_REENTRY = "gmi_standing_reentry"
 STANDING_RETURN = "gmi_standing_return"
 POSITION_ZERO = "gmi_position_zero"
+STANDING_TENTH = "gmi_standing_tenth"
 
 
 def _distinct_pins(seal: str, decision: str) -> bool:
@@ -990,6 +1016,7 @@ def _require_panel_writer(config: Config) -> None:
         STANDING_REENTRY,
         STANDING_RETURN,
         POSITION_ZERO,
+        STANDING_TENTH,
     )
     if (
         any(key in config.attributes for key in reserved)
@@ -1968,6 +1995,7 @@ class _HistoryUpgrade(HostedUpgrade):
             standing_resume_catalog,
             standing_return_catalog,
             standing_successor_catalog,
+            standing_tenth_catalog,
         )
         from game_market_intel.storage.postgresql.review_preparation_upgrade import (
             History,
@@ -2000,6 +2028,9 @@ class _HistoryUpgrade(HostedUpgrade):
         elif type(self) is PositionZeroUpgrade:
             before = standing_return_catalog.REVISION
             after = position_zero_catalog.REVISION
+        elif type(self) is StandingTenthUpgrade:
+            before = position_zero_catalog.REVISION
+            after = standing_tenth_catalog.REVISION
         else:
             raise Denied
         if (
@@ -2048,6 +2079,7 @@ class _HistoryUpgrade(HostedUpgrade):
             | StandingReentryWrite
             | StandingReturnWrite
             | PositionZeroWrite
+            | StandingTenthWrite
         )
         if type(self) is ReviewPreparationUpgrade:
             key = REVIEW_PREPARATION
@@ -2093,6 +2125,10 @@ class _HistoryUpgrade(HostedUpgrade):
             key = POSITION_ZERO
             change = PositionZeroWrite(self, authority, target, ticket, until, c, tx)
             bound = authority._position_zero(change)
+        elif type(self) is StandingTenthUpgrade:
+            key = STANDING_TENTH
+            change = StandingTenthWrite(self, authority, target, ticket, until, c, tx)
+            bound = authority._standing_tenth(change)
         else:
             raise Denied
         with bound:
@@ -2318,6 +2354,28 @@ class PositionZeroUpgrade(_HistoryUpgrade):
         return authority.observe_position_zero(c, target, until, self)
 
 
+@dataclass(frozen=True)
+class StandingTenthUpgrade(_HistoryUpgrade):
+    """Install the SC184 tenth round without activating or debiting it."""
+
+    def apply_standing_tenth(
+        self,
+        config: Config,
+        authority: Authority,
+        target: Target,
+        ticket: UUID,
+        until: datetime,
+    ) -> None:
+        if type(self) is not StandingTenthUpgrade:
+            raise Denied
+        self._apply(config, authority, target, ticket, until)
+
+    def confirm_standing_tenth(
+        self, c: Connection, authority: Authority, target: Target, until: datetime
+    ) -> str:
+        return authority.observe_standing_tenth(c, target, until, self)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class _HistoryWrite:
     """Bind the revision body and its receipt to one live connection and ticket."""
@@ -2332,6 +2390,7 @@ class _HistoryWrite:
         | StandingReentryUpgrade
         | StandingReturnUpgrade
         | PositionZeroUpgrade
+        | StandingTenthUpgrade
     )
     authority: Authority
     target: Target
@@ -2375,6 +2434,8 @@ class _HistoryWrite:
             expected_plan = StandingReturnUpgrade
         elif type(self) is PositionZeroWrite:
             expected_plan = PositionZeroUpgrade
+        elif type(self) is StandingTenthWrite:
+            expected_plan = StandingTenthUpgrade
         else:
             raise Denied
         if (
@@ -2410,6 +2471,7 @@ class _HistoryWrite:
             standing_resume_upgrade,
             standing_return_upgrade,
             standing_successor_upgrade,
+            standing_tenth_upgrade,
         )
 
         c = self.connection
@@ -2440,6 +2502,8 @@ class _HistoryWrite:
             standing_return_upgrade.require_installed(c, self.plan.history, self.until)
         elif type(self) is PositionZeroWrite:
             position_zero_upgrade.require_installed(c, self.plan.history, self.until)
+        elif type(self) is StandingTenthWrite:
+            standing_tenth_upgrade.require_installed(c, self.plan.history, self.until)
         else:
             raise Denied
         self.check(c, self.plan.after.revision)
@@ -2488,6 +2552,11 @@ class StandingReturnWrite(_HistoryWrite):
 @dataclass(frozen=True, slots=True, repr=False)
 class PositionZeroWrite(_HistoryWrite):
     plan: PositionZeroUpgrade
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class StandingTenthWrite(_HistoryWrite):
+    plan: StandingTenthUpgrade
 
 
 @dataclass(frozen=True)
@@ -2579,6 +2648,13 @@ class PositionZeroObservation(Observation):
     """One SC183 readback bound to the current Owner ticket."""
 
     position_zero_proof: str = field(repr=False)
+
+
+@dataclass(frozen=True)
+class StandingTenthObservation(Observation):
+    """One SC184 readback bound to the current Owner ticket."""
+
+    standing_tenth_proof: str = field(repr=False)
 
 
 @dataclass(frozen=True)
@@ -2685,6 +2761,7 @@ class Coordinator:
                 StandingReentryUpgrade,
                 StandingReturnUpgrade,
                 PositionZeroUpgrade,
+                StandingTenthUpgrade,
                 PanelUpgrade,
                 CombinedUpgrade,
                 OrderedUpgrade,
@@ -2740,6 +2817,7 @@ class Coordinator:
                         StandingReentryUpgrade,
                         StandingReturnUpgrade,
                         PositionZeroUpgrade,
+                        StandingTenthUpgrade,
                     )
                     and reconciliation is not None
                 )
@@ -3025,6 +3103,22 @@ class Coordinator:
                     )
                 )
                 or (
+                    type(self._plan) is StandingTenthUpgrade
+                    and step in PREPARATION_CHECKS
+                    and (
+                        type(row) is not StandingTenthObservation
+                        or row.catalog != self._plan.after
+                        or self._auth.in_flight(self._target, role, until)
+                        != (ticket, step)
+                        or not self._auth.observed_standing_tenth(
+                            ticket,
+                            step,
+                            self._plan.receipt(),
+                            row.standing_tenth_proof,
+                        )
+                    )
+                )
+                or (
                     isinstance(self._plan, (StandingUpgrade, StandingFollowOnUpgrade))
                     and step in RENEWAL_CHECKS
                     and (
@@ -3143,6 +3237,11 @@ class Coordinator:
                     or (
                         kind is PositionZeroUpgrade
                         and not self._auth.position_zero_checked(ticket)
+                    )
+                    or self._auth.standing_tenth_bound != (kind is StandingTenthUpgrade)
+                    or (
+                        kind is StandingTenthUpgrade
+                        and not self._auth.standing_tenth_checked(ticket)
                     )
                     or self._auth.panel_bound != (kind is PanelUpgrade)
                     or self._auth.combined_bound != (kind is CombinedUpgrade)

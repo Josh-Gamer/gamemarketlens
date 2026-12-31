@@ -218,6 +218,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v181-standing-reentry'::text",
         "SELECT 'gml-security-v182-standing-return'::text",
         "SELECT 'gml-security-v183-position-zero'::text",
+        "SELECT 'gml-security-v184-standing-tenth'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -353,6 +354,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v181-standing-reentry'::text",
                 "SELECT 'gml-security-v182-standing-return'::text",
                 "SELECT 'gml-security-v183-position-zero'::text",
+                "SELECT 'gml-security-v184-standing-tenth'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

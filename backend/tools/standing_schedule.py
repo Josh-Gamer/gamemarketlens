@@ -60,7 +60,7 @@ class Cycle:
             or not all(callable(f) for f in (self.allowed, audit, client, eligibility))
         ):
             raise Unobserved()
-        if self.admission.binding.cycle in (3, 4, 5, 6, 7, 8, 9) and self._rows(
+        if self.admission.binding.cycle in (3, 4, 5, 6, 7, 8, 9, 10) and self._rows(
             self.opening
         ):
             raise Unobserved()
@@ -72,7 +72,7 @@ class Cycle:
     def _profile_pairs(self) -> bool:
         b = self.admission.binding
         return (
-            b.cycle in (2, 3, 4, 5, 6, 7, 8, 9)
+            b.cycle in (2, 3, 4, 5, 6, 7, 8, 9, 10)
             and set(b.window.uses) == {"name", "profile"}
             and b.window.turns == 4
         )

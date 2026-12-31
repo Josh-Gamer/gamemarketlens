@@ -133,6 +133,13 @@ class Installation:
         PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
     ] = None
 
+    # Preserve the empty eighth interval separately from the stopped ninth.
+    pair_eighth: Annotated[
+        tuple[UUID, Interval] | None,
+        Field(exclude_if=lambda v: v is None),
+        PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
+    ] = None
+
     @property
     def pair_cycle(self) -> bool:
         pair = self.pair_previous
@@ -143,8 +150,9 @@ class Installation:
             self.pair_fifth,
             self.pair_sixth,
             self.pair_seventh,
+            self.pair_eighth,
         )
-        if self.cycle in (4, 5, 6, 7, 8, 9):
+        if self.cycle in (4, 5, 6, 7, 8, 9, 10):
             if pair is None or any(
                 (cut is not None) != (n < self.cycle - 1)
                 for n, cut in enumerate(earlier, 2)
@@ -243,7 +251,7 @@ class Installation:
             or not all(type(x) is UUID and x.int for x in keys)
             or self.registration.version != 4
             or type(self.cycle) is not int
-            or self.cycle not in (1, 2, 3, 4, 5, 6, 7, 8, 9)
+            or self.cycle not in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
             or type(self.client_delivery) is not bool
             or type(self.companion_delivery) is not bool
             or self.companion_delivery
@@ -260,7 +268,7 @@ class Installation:
             )
             or w.profile_target is not None
             or (
-                self.cycle in (4, 5, 6, 7, 8, 9)
+                self.cycle in (4, 5, 6, 7, 8, 9, 10)
                 or self.pair_previous is not None
                 or self.pair_second is not None
                 or self.pair_third is not None
@@ -268,6 +276,7 @@ class Installation:
                 or self.pair_fifth is not None
                 or self.pair_sixth is not None
                 or self.pair_seventh is not None
+                or self.pair_eighth is not None
             )
             and not self.pair_cycle
             or not w.starts < w.ends <= self.ends

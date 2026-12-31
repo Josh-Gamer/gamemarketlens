@@ -440,6 +440,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v181-standing-reentry",
                     "gml-security-v182-standing-return",
                     "gml-security-v183-position-zero",
+                    "gml-security-v184-standing-tenth",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

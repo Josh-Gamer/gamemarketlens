@@ -225,6 +225,7 @@ class FollowOn:
         fifth: Interval | None = None,
         sixth: Interval | None = None,
         seventh: Interval | None = None,
+        eighth: Interval | None = None,
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -233,15 +234,13 @@ class FollowOn:
         first = self.amendment.previous
         earliest = max(first.ends, record.recorded)
         limit = min(self.until_at, self.ceiling)
+        earlier = (second, third, fourth, fifth, sixth, seventh, eighth)
         if (
             type(cycle) is not int
-            or cycle not in (2, 3, 4, 5, 6, 7, 8, 9)
-            or (cycle in (4, 5, 6, 7, 8, 9)) != (second is not None)
-            or (cycle in (5, 6, 7, 8, 9)) != (third is not None)
-            or (cycle in (6, 7, 8, 9)) != (fourth is not None)
-            or (cycle in (7, 8, 9)) != (fifth is not None)
-            or (cycle in (8, 9)) != (sixth is not None)
-            or (cycle == 9) != (seventh is not None)
+            or cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10)
+            or any(
+                (cut is not None) != (n < cycle - 1) for n, cut in enumerate(earlier, 2)
+            )
             or cycle != previous.cycle + 1
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
@@ -259,9 +258,7 @@ class FollowOn:
             ):
                 raise Denied
             approvals = [approval, second.approval]
-            cuts = [
-                cut for cut in (third, fourth, fifth, sixth, seventh) if cut is not None
-            ]
+            cuts = [cut for cut in earlier[1:] if cut is not None]
             cuts.append(previous)
             for n, cut in enumerate(cuts, 3):
                 if cut is not previous:
@@ -322,6 +319,7 @@ class FollowOn:
         fifth: Interval | None = None,
         sixth: Interval | None = None,
         seventh: Interval | None = None,
+        eighth: Interval | None = None,
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -339,6 +337,7 @@ class FollowOn:
             fifth=fifth,
             sixth=sixth,
             seventh=seventh,
+            eighth=eighth,
         )
         _interval(installed)
         if (

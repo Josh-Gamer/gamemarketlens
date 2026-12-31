@@ -203,7 +203,7 @@ class Custody:
         self._parent._check(cycle, self._holder, view)
         grant = checks.eligibility(slot)
         if grant is None or (
-            b.cycle in (4, 5, 6, 7, 8, 9)
+            b.cycle in (4, 5, 6, 7, 8, 9, 10)
             and not isinstance(grant, standing_tasks.Proposal)
         ):
             raise Unsettled()

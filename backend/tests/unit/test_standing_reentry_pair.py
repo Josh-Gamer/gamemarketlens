@@ -1,6 +1,6 @@
-"""SC181 and SC182 preserve stopped intervals and the original observations.
+"""SC181, SC182 and SC184 preserve stopped intervals and original observations.
 
-The database and trusted host separately check the two expired tasks.
+The database and trusted host separately check the expired first tasks.
 """
 
 from dataclasses import replace
@@ -76,60 +76,75 @@ def _reentry(base: Cycle, at: datetime, rig: Rig) -> Cycle:
     )
 
 
-def _returning(base: Cycle, at: datetime, rig: Rig) -> Cycle:
-    eighth = _reentry(base, at, rig)
-    prior = eighth.admission
+def _advance(previous: Cycle, rig: Rig) -> Cycle:
+    prior = previous.admission
     old = prior.binding
-    stopped = eighth.opening.model_copy(update={"stopped": True})
+    number = old.cycle + 1
+    assert number in (9, 10)
+    stopped = previous.opening.model_copy(update={"stopped": True})
     reader = MagicMock()
     c = reader.return_value.__enter__.return_value
     c.in_transaction.return_value = True
     c.exec_driver_sql.return_value.scalar_one.return_value = "on"
     c.scalar.return_value = stopped.model_dump(mode="json")
-    monitor = receiving_monitor(replace(eighth.watch, reader=reader), rig.owner)
+    monitor = receiving_monitor(replace(previous.watch, reader=reader), rig.owner)
     recovered = Prior.recover(monitor, prior.target, rig.journal, stopped)
     c.scalar.assert_called_once()
     assert recovered.verified == ()
     rig.at = start = rig.at + timedelta(seconds=1)
     window = old.window.model_copy(update={"starts": start})
-    approval = digest("return approval")
+    approval = digest(["pair approval", number])
     binding = replace(
         _binding(old, window),
         registration=uuid4(),
-        cycle=9,
+        cycle=number,
         intake=(approval, prior.plan.supplement),
         pair_previous=(old.registration, stopped),
-        pair_seventh=old.pair_previous,
+        pair_seventh=old.pair_previous if number == 9 else old.pair_seventh,
+        pair_eighth=old.pair_previous if number == 10 else None,
     )
     target = replace(
         prior.target,
-        cycle=9,
+        cycle=number,
         start=start,
         scope=window.permission,
         boot=binding.boot,
-        created=Startup(start, start, digest("return startup")),
+        created=Startup(start, start, digest(["pair startup", number])),
     )
     current = replace(
-        prior, binding=binding, target=target, prior=recovered, seventh=prior.prior
+        prior,
+        binding=binding,
+        target=target,
+        prior=recovered,
+        seventh=prior.prior if number == 9 else prior.seventh,
+        eighth=prior.prior if number == 10 else None,
     )
     return replace(
-        eighth,
+        previous,
         admission=current,
         reviewed=current.pin(),
-        watch=replace(eighth.watch, binding=binding),
+        watch=replace(previous.watch, binding=binding),
         previous=stopped,
-        opening=eighth.opening.model_copy(update={"cycle": 9, "approval": approval}),
+        opening=previous.opening.model_copy(
+            update={"cycle": number, "approval": approval}
+        ),
     )
 
 
-def _batch(home: Path, gap: int = 615, *, ninth: bool = False) -> Batch:
-    with patch.object(pairs, "_rebound", _returning if ninth else _reentry):
+def _batch(home: Path, gap: int = 615, *, number: int = 8) -> Batch:
+    def build(base: Cycle, at: datetime, rig: Rig) -> Cycle:
+        current = _reentry(base, at, rig)
+        for _ in range(8, number):
+            current = _advance(current, rig)
+        return current
+
+    with patch.object(pairs, "_rebound", build):
         return Batch(home, timedelta(seconds=gap), rebound=True)
 
 
-@pytest.mark.parametrize("number", [8, 9])
+@pytest.mark.parametrize("number", [8, 9, 10])
 def test_enrolment_and_independent_readback(tmp_path: Path, number: int) -> None:
-    batch = _batch(tmp_path, ninth=number == 9)
+    batch = _batch(tmp_path, number=number)
     cycle, r = batch.base, batch.rig
     item, stopped, pin = cycle.admission, cycle.previous, cycle.reviewed
     assert stopped.cycle == number - 1 and stopped.stopped and not stopped.withdrawn
@@ -209,7 +224,7 @@ def test_sixth_and_seventh_are_bound_separately(tmp_path: Path) -> None:
 
 
 def test_ninth_requires_separate_stopped_seventh_and_eighth(tmp_path: Path) -> None:
-    batch = _batch(tmp_path, ninth=True)
+    batch = _batch(tmp_path, number=9)
     cycle, r = batch.base, batch.rig
     item, stopped = cycle.admission, cycle.previous
     b = item.binding
@@ -251,10 +266,79 @@ def test_ninth_requires_separate_stopped_seventh_and_eighth(tmp_path: Path) -> N
     r.clean()
 
 
-@pytest.mark.parametrize("ninth", [False, True])
+def test_tenth_requires_separate_stopped_eighth_and_ninth(tmp_path: Path) -> None:
+    batch = _batch(tmp_path, number=10)
+    cycle, r = batch.base, batch.rig
+    item, stopped = cycle.admission, cycle.previous
+    b = item.binding
+    assert item.prior and item.eighth and b.pair_previous and b.pair_eighth
+    ninth = item.prior.monitor.watch.binding
+    assert b.pair_previous == (ninth.registration, stopped)
+    assert b.pair_eighth == ninth.pair_previous
+    assert b.pair_seventh == ninth.pair_seventh
+    assert b.pair_sixth == ninth.pair_sixth
+    adapter = TypeAdapter(Installation)
+    assert b"pair_eighth" not in adapter.dump_json(ninth, warnings="error")
+    frame = adapter.dump_json(b, warnings="error")
+    assert b"pair_eighth" in frame and str(b.pair_eighth[0]).encode() not in frame
+    assert commitment(b) != commitment(ninth)
+    for invalid in (
+        replace(ninth, pair_eighth=b.pair_eighth),
+        replace(b, cycle=11),
+        replace(b, pair_eighth=None),
+        replace(b, pair_previous=None),
+        replace(b, pair_previous=b.pair_eighth, pair_eighth=b.pair_previous),
+        replace(b, registration=ninth.registration),
+        replace(b, registration=b.pair_eighth[0]),
+        replace(b, intake=ninth.intake),
+    ):
+        with pytest.raises(Unsettled):
+            invalid.check()
+    for cut in (
+        stopped.model_copy(update={"stopped": False}),
+        stopped.model_copy(update={"withdrawn": True}),
+        stopped.model_copy(
+            update={"history": (*stopped.history, debit(9, 1, True, "name"))}
+        ),
+    ):
+        with pytest.raises(Unsettled):
+            replace(b, pair_previous=(ninth.registration, cut)).check()
+    for bad in (
+        replace(item, eighth=None),
+        replace(item, eighth=item.prior, prior=item.eighth),
+        replace(item, binding=replace(b, pair_eighth=(uuid4(), b.pair_eighth[1]))),
+        replace(item, binding=replace(b, pair_previous=(uuid4(), stopped))),
+    ):
+        with pytest.raises(Denied):
+            bad.check(stopped, r.journal, bad.pin(), r.at)
+    assert r.journal.debits() == 0
+    r.clean()
+
+
+def test_tenth_inventory_restart_preserves_the_two_digit_cycle(tmp_path: Path) -> None:
+    from test_standing_inventory import JOB, OBSERVED, payload, provision
+
+    from tools.standing_inventory import Unobserved
+
+    fetch = MagicMock(side_effect=payload)
+    journal = replace(provision(tmp_path), fetch=fetch)
+    target = replace(OBSERVED, cycle=10)
+    first = journal.sample(target, "name", JOB, "before")
+    restarted = replace(journal)
+    assert restarted.recorded(target, "name", JOB, "before") == first
+    assert restarted.sample(target, "name", JOB, "after").sequence == 2
+    for n in (9, 11):
+        with pytest.raises(Unobserved):
+            restarted.sample(
+                replace(target, cycle=n), "profile", digest("next"), "before"
+            )
+    assert restarted.debits() == 2 and fetch.call_count == 4
+
+
+@pytest.mark.parametrize("number", [8, 9, 10])
 @pytest.mark.parametrize("gap", [600, 601])
-def test_takeover_rechecks_both_choices(tmp_path: Path, gap: int, ninth: bool) -> None:
-    batch = _batch(tmp_path, gap, ninth=ninth)
+def test_takeover_rechecks_both_choices(tmp_path: Path, gap: int, number: int) -> None:
+    batch = _batch(tmp_path, gap, number=number)
     grants, choices = _grants(batch)
 
     def allowed(n: int) -> bool:

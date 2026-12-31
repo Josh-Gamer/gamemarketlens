@@ -97,7 +97,7 @@ class Target:
             not all(_pin(p) for p in (self.decision, self.scope, self.boot))
             or len({self.decision, self.scope, self.boot}) != 3
             or type(self.cycle) is not int
-            or self.cycle not in (2, 3, 4, 5, 6, 7, 8, 9)
+            or self.cycle not in (2, 3, 4, 5, 6, 7, 8, 9, 10)
             or not re.fullmatch("srv-[a-z0-9]{10,60}", self.service)
             or not re.fullmatch("dep-[a-z0-9]{10,60}", self.deployment)
             or not re.fullmatch("[a-f0-9]{40}", self.build)
@@ -306,8 +306,8 @@ class Inventory:
             if anchor:
                 cycle, witness, instance = anchor
                 if (
-                    cycle not in ("2", "3", "4", "5", "6", "7", "8", "9")
-                    or cycle in ("4", "5", "6", "7", "8", "9")
+                    cycle not in ("2", "3", "4", "5", "6", "7", "8", "9", "10")
+                    or cycle in ("4", "5", "6", "7", "8", "9", "10")
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
                     or not _pin(instance)
@@ -380,6 +380,7 @@ class Inventory:
         fifth: Target | None = None,
         sixth: Target | None = None,
         seventh: Target | None = None,
+        eighth: Target | None = None,
     ) -> int:
         """Return GETs left before this plan. Inspect one local cut only.
 
@@ -388,6 +389,7 @@ class Inventory:
         opening cut stays charged and cannot close under the new target.
         """
         try:
+            earlier = (second, third, fourth, fifth, sixth, seventh, eighth)
             if (
                 type(target) is not Target
                 or target.decision != self.decision
@@ -396,23 +398,17 @@ class Inventory:
                 or type(planned) is not int
                 or planned <= 0
                 or (target.cycle == 2) != (previous is None)
-                or (target.cycle in (4, 5, 6, 7, 8, 9)) != (second is not None)
-                or (target.cycle in (5, 6, 7, 8, 9)) != (third is not None)
-                or (target.cycle in (6, 7, 8, 9)) != (fourth is not None)
-                or (target.cycle in (7, 8, 9)) != (fifth is not None)
-                or (target.cycle in (8, 9)) != (sixth is not None)
-                or (target.cycle == 9) != (seventh is not None)
+                or any(
+                    (cut is not None) != (n < target.cycle - 1)
+                    for n, cut in enumerate(earlier, 2)
+                )
             ):
                 raise Unobserved()
             target.check(now)
             if second is not None:
                 if type(previous) is not Target or verified or planned != 4:
                     raise Unobserved()
-                older = [
-                    t
-                    for t in (second, third, fourth, fifth, sixth, seventh)
-                    if t is not None
-                ]
+                older = [t for t in earlier if t is not None]
                 scopes = {previous.scope, target.scope}
                 boots = {previous.boot, target.boot}
                 later = previous

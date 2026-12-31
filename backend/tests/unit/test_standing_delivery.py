@@ -85,6 +85,7 @@ def test_delivery_support_tracks_intake_after_client_confirmation() -> None:
         "gml-security-v181-standing-reentry",
         "gml-security-v182-standing-return",
         "gml-security-v183-position-zero",
+        "gml-security-v184-standing-tenth",
     )
     for contract in INTAKE_PROFILES[since_followon:]:
         assert delivery.requires_client(contract, "name")

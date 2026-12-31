@@ -141,8 +141,10 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   the [ninth round](docs/product/source-support.md#independent-client-receipts)
   stopped after a single expired first task (15587). The interface and
   service were restored. Preserve the original [renewal](docs/product/source-support.md#standing-renewal)
-  and all nine registrations. Reduce repeated connections and verify
-  the time available for independent checks before using any successor.
+  and all nine registrations. Decision 15888 covers a single tenth
+  interval and a fresh receiver. Check the time left for the independent
+  first-task read before registration. The reduced read count in 15887
+  was measured in isolation. No additional supplier allowance was granted.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -376,9 +378,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     used decision 9925. Keep it empty and disabled. Preserve the
     closed association and the failed pre-role inspection (9948).
     The [SC183 installation](docs/project/runtime-baseline.md#sc183-production-adoption)
-    used decision 10201. Decision 10196 remains unused. Before issue,
-    bind the restricted service to the authenticated session and verify
-    the independent history, current rights and one-use receipt path.
+    used decision 10201. Decision 10196 remains unused. Decision 15888
+    permits the signed, short-lived exchange in 15778. Before issue,
+    bind the restricted service to the original authenticated session,
+    the independent reader and the deployed version. Check current
+    rights, history and the one-use receipt path. Clear the exchange
+    on completion, loss of authority or expiry within ten minutes.
     Archived metadata (15773) and isolated measurements (15589) do
     not establish a live measurement. Under 10204,
     verify the original plan, three unique positions, continuous skip

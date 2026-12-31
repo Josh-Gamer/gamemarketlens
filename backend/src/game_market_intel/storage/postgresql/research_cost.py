@@ -221,6 +221,7 @@ class PostgresqlResearchCostRepository:
             "gml-security-v181-standing-reentry",
             "gml-security-v182-standing-return",
             "gml-security-v183-position-zero",
+            "gml-security-v184-standing-tenth",
         )
 
     def retain_root_input(
