@@ -245,6 +245,8 @@ class Job:
             or not relay.matches(proof.owner, host.trial, host.build)
         ):
             raise Unconfirmed()
+        if relay is not None and type(request) is Key:
+            relay.tenth_name(self.session, request.name)
         return lane, dict(
             owner=proof.owner,
             trial=host.trial,

@@ -272,15 +272,22 @@ def main() -> None:
         standing = None
         if pin is not None and pin.startswith("serial-v1:"):
             _, pin, audience = pin.split(":")
-        elif pin is not None and pin.startswith("standing-choice-v1:"):
+        elif pin is not None and pin.startswith(
+            ("standing-choice-v1:", "standing-choice-z10-v1:")
+        ):
             from dataclasses import replace
 
             from game_market_intel.api.bff_choice_endpoint import Receiver
             from game_market_intel.api.bff_provider_window import Controller
+            from game_market_intel.api.bff_tenth_wait import FORMAT, TenthWait
 
-            _, audience, stamp, public, plan, scope = pin.split(":", 5)
+            mode, audience, stamp, public, plan, scope = pin.split(":", 5)
+            wait = None
+            if mode == FORMAT:
+                first, third, login, scope = scope.split(":", 3)
+                wait = TenthWait(plan, first, third, login)
             receiver = Receiver(
-                os.environ.get("GMI_BFF_EXPECTED_ORIGIN", ""), public, plan
+                os.environ.get("GMI_BFF_EXPECTED_ORIGIN", ""), public, plan, wait=wait
             )
             standing = replace(
                 Controller.from_product_hold(scope, standing=stamp, intake=True),

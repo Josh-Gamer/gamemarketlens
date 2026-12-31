@@ -504,17 +504,31 @@ def build_bff_session_router(
                         and result.outcome == "rotated"
                     )
                     if (
-                        request.scope.get("gmi.r3_owner_receipt") is True
-                        and operation == "bootstrap"
+                        operation == "bootstrap"
                         and response.status_code == 200
                         and type(result) is SessionCsrfBootstrapResult
                         and result.session_resolution.outcome == "authenticated"
                     ):
                         context = result.session_resolution.context
                         assert context is not None
-                        # Private same-origin response receipt for R3 configuration.
-                        # No additional lookup, JSON field, UI value or log entry.
-                        response.headers["X-GMI-R3-Owner"] = str(context.user_id)
+                        # Private same-origin receipts. Neither authorizes a request.
+                        if request.scope.get("gmi.r3_owner_receipt") is True:
+                            response.headers["X-GMI-R3-Owner"] = str(context.user_id)
+                        relay = request.scope.get("gmi.name_wait")
+                        if relay is not None and context.user_role == "user":
+                            from .bff_standing_handoff import ChoiceRelay
+
+                            if type(relay) is ChoiceRelay:
+                                hint = relay.wait_hint(
+                                    context.user_id,
+                                    context.session_id,
+                                    min(
+                                        context.idle_expires_at,
+                                        context.absolute_expires_at,
+                                    ),
+                                )
+                                if hint is not None:
+                                    response.headers["X-GML-Name-Wait"] = hint
                     return response
             except _RejectedRequest as error:
                 if operation == "revocation_intent":

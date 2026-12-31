@@ -33,9 +33,17 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+@pytest.mark.parametrize("tenth", [False, True])
 def test_installed_binding(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    tenth: bool,
 ) -> None:
+    from game_market_intel.research_reports.model_recovery import (
+        canonical_sha256 as digest,
+    )
+
     monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
     pair = Pair(tmp_path)
     try:
@@ -46,13 +54,16 @@ def test_installed_binding(
         plan = wire.commitment(b)
         expected = wire.boot_receipt(origin, public, plan, b.boot)
         audience = owner_pin(b.build, b.trial, b.owner)
+        mode = "standing-choice-z10-v1" if tenth else "standing-choice-v1"
+        pins = (digest("first"), digest("third"), digest("login")) if tenth else ()
         config = ":".join(
             (
-                "standing-choice-v1",
+                mode,
                 audience,
                 b.boot,
                 public,
                 plan,
+                *pins,
                 b.window.model_dump_json(),
             )
         )
@@ -105,7 +116,11 @@ def test_installed_binding(
         keys = JointKeySource(
             {RELEASE: b.build, IGDB_KEYS[0]: "fake", IGDB_KEYS[1]: "synthetic"}
         )
-        args = ({INTAKE_PROFILES[-1]}, b.trial, keys, engine, dsn, controller)
+        contract = "gml-security-v184-standing-tenth" if tenth else INTAKE_PROFILES[-1]
+        args = ({contract}, b.trial, keys, engine, dsn, controller)
+        if tenth:
+            with pytest.raises(Unconfirmed):
+                standing_boot({"gml-security-v183-position-zero"}, *args[1:])
         gate = standing_boot(*args)
         assert gate.covers(b.owner) and gate.controller.choice_relay is not None
         assert controller.receiver.receipt() == expected
@@ -118,14 +133,16 @@ def test_installed_binding(
             for line in logs.splitlines()
             if "standing_name_boot" in line
         ]
-        assert rows == [
-            {
-                "event": "standing_name_boot",
-                "pin": b.boot,
-                "intake": True,
-                "choice_receiver": expected,
-            }
-        ]
+        record: dict[str, object] = {
+            "event": "standing_name_boot",
+            "pin": b.boot,
+            "intake": True,
+            "choice_receiver": expected,
+        }
+        if tenth:
+            record["wait_receiver"] = digest([mode, expected, *pins])
+            assert all(pin not in logs for pin in pins)
+        assert rows == [record]
         assert public not in logs and plan not in logs and config not in logs
         for index in range(4):
             values = [origin, public, plan, b.boot]

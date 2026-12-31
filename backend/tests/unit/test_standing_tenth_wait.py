@@ -1,0 +1,230 @@
+"""Synthetic session, two name intents and separate observation/source clocks."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from concurrent.futures import Future
+from dataclasses import replace
+from datetime import datetime, timedelta
+from functools import partial
+from hashlib import sha256
+from typing import TYPE_CHECKING
+from unittest.mock import Mock
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+
+from game_market_intel.api import bff_standing_connection as bridge
+from game_market_intel.api import bff_trial_runtime as runtime
+from game_market_intel.api.bff_choice_endpoint import ChoiceEndpoint, Receiver
+from game_market_intel.api.bff_lookup_exchange import name_pin
+from game_market_intel.api.bff_lookup_host import Search
+from game_market_intel.api.bff_provider_window import Window
+from game_market_intel.api.bff_standing_exchange import Job, Submitted
+from game_market_intel.api.bff_standing_handoff import ChoiceRelay, ServiceRound
+from game_market_intel.api.bff_standing_name import name_fence, owner_pin
+from game_market_intel.api.bff_standing_wait import Handoff
+from game_market_intel.api.bff_tenth_wait import SC184, TenthWait
+from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
+from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+from game_market_intel.services.experiment_turn import Unconfirmed
+
+if TYPE_CHECKING:
+    import test_bff_session_api as sessions
+    from test_standing_runtime import Run
+else:
+    from tests.integration import test_bff_session_api as sessions
+    from tests.unit.test_standing_runtime import Run
+
+_FIRST = GameIdentityMatchResolveRequest(game_name="Synthetic A")
+_THIRD = GameIdentityMatchResolveRequest(game_name="Synthetic B")
+
+
+def _pin(query: GameIdentityMatchResolveRequest) -> str:
+    return name_pin(Search(mode="name", **query.model_dump()))
+
+
+def _service(
+    owner: UUID, session: UUID, trial: UUID, at: datetime, build: str
+) -> ServiceRound:
+    plan = digest("synthetic-plan")
+    original = sha256(str(session).encode("ascii")).hexdigest()
+    login = digest(["standing-z10-wait-login-v1", plan, original])
+    wait = TenthWait(plan, _pin(_FIRST), _pin(_THIRD), login)
+    window = Window(
+        pin=digest("hold"),
+        authorization=digest("independent decision"),
+        starts=at - timedelta(minutes=1),
+        ends=at + timedelta(hours=1),
+        purpose="product",
+        uses=("name", "profile"),
+        identities=(),
+        turns=4,
+        period_seconds=600,
+    )
+    audience = owner_pin(build, trial, owner)
+    boot = digest(
+        [
+            "standing-name-boot-v1",
+            name_fence(window),
+            window.permission,
+            audience,
+            build,
+            str(trial),
+        ]
+    )
+    return ServiceRound(window, trial, build, audience, boot, True, wait)
+
+
+def test_original_session_hint_before_heartbeat_and_no_authority() -> None:
+    db = sessions._Memory()
+    first = db.seed(sessions.OWNER_A, 1)
+    other = db.seed(sessions.OWNER_A, 2)
+    foreign = db.seed(sessions.OWNER_B, 3)
+    b = _service(sessions.OWNER_A, UUID(int=1), uuid4(), db.now, "a" * 40)
+    assert b.wait is not None
+    wait = b.wait
+    with pytest.raises(ValueError):
+        Receiver(sessions.ORIGIN, "1" * 64, digest("other"), wait=wait)
+    receiver = Receiver(
+        sessions.ORIGIN, "1" * 64, wait.plan, wait=wait, now=lambda: db.now
+    )
+    relay = receiver.bind(b, lambda: True)
+    assert not relay.waiting_allowed()
+    app = db.app()
+    app.add_middleware(ChoiceEndpoint, receiver=receiver, ready=lambda: True)
+    with TestClient(app, base_url=sessions.ORIGIN) as client:
+        key = "X-GML-Name-Wait"
+
+        def read(token: str) -> str | None:
+            response = client.get("/api/v1/session", headers=sessions._headers(token))
+            assert response.status_code == 200
+            assert wait.login not in str(response.headers)
+            assert wait.first not in response.text
+            return response.headers.get(key)
+
+        end = int(b.window.ends.timestamp())
+        assert read(first) == f"z10.180.{end}.{wait.first}.{wait.third}"
+        assert read(other) is None and read(foreign) is None
+        assert not relay.waiting_allowed()
+        receiver.close()
+        assert read(first) is None
+
+
+def _install(run: Run, ordinal: int) -> ChoiceRelay:
+    b = _service(run.owner, run.session.session, run.trial, run.now, run.host.build)
+    run.host.contract = SC184
+    relay = ChoiceRelay(
+        b, stopped=Future(), now=lambda: run.now, current=lambda: run.allowed
+    )
+    relay._slot = ordinal
+    controller = replace(run.connection.controller, window=b.window, choice_relay=relay)
+    run.connection = replace(run.connection, controller=controller, intake=True)
+    run.app = replace(
+        run.app, serial_search=run.connection, discovery_alias_enabled=True
+    )
+    run.original = _FIRST if ordinal == 1 else _THIRD
+    return relay
+
+
+@pytest.mark.parametrize("slot", [1, 3])
+def test_wait_requires_original_host_login_slot_and_intent(
+    monkeypatch: pytest.MonkeyPatch, slot: int
+) -> None:
+    run = Run(monkeypatch)
+    relay = _install(run, slot)
+    name = run.original
+    with authorization_scope(run.session):
+        assert run.connection.tenth_wait(run.owner, name)
+        for changed in (
+            _THIRD if slot == 1 else _FIRST,
+            name.model_copy(update={"language": "fr"}),
+            name.model_copy(update={"platform": "Windows"}),
+            name.model_copy(update={"release_or_edition": "second"}),
+            name.model_copy(update={"region": "US"}),
+        ):
+            with pytest.raises(Unconfirmed):
+                run.connection.tenth_wait(run.owner, changed)
+        with pytest.raises(Unconfirmed):
+            run.connection.tenth_wait(uuid4(), name)
+        with pytest.raises(Unconfirmed):
+            relay.tenth_name(uuid4(), _pin(name))
+        run.host.contract = "gml-security-v183-position-zero"
+        assert not run.connection.tenth_wait(run.owner, name)
+        run.host.contract = SC184
+        relay.close()
+        with pytest.raises(Unconfirmed):
+            run.connection.tenth_wait(run.owner, name)
+    run.neither()
+
+
+@pytest.mark.parametrize(
+    ("slot", "elapsed", "earlier", "expected"),
+    [(1, 5, 210, 125), (3, 125, 210, 180), (1, 125, 161, 161), (3, 156, 210, None)],
+)
+def test_post_offer_source_budget(
+    monkeypatch: pytest.MonkeyPatch,
+    slot: int,
+    elapsed: int,
+    earlier: int,
+    expected: int | None,
+) -> None:
+    from game_market_intel.api import bff_standing_name
+    from game_market_intel.identity.game_matches import GameIdentityMatchService
+
+    run = Run(monkeypatch)
+    _install(run, slot)
+    start = run.now
+    run.session = replace(run.session, deadline=start + timedelta(seconds=earlier))
+    clock = 1000.0
+    monkeypatch.setattr(bff_standing_name, "_now", lambda: run.now)
+    finish = Mock()
+    monkeypatch.setattr(Handoff, "finish", finish)
+    grants: list[Job] = []
+
+    def wait(job: Job, remaining: Callable[[], float]) -> Handoff:
+        nonlocal clock
+        assert run.operation is None and remaining() == 180
+        assert job.deadline == start + timedelta(seconds=min(180, earlier))
+        grants.append(job)
+        clock += elapsed
+        run.now += timedelta(seconds=elapsed)
+        assert remaining() == 180 - elapsed
+        return Handoff(Submitted(job, slot))
+
+    monkeypatch.setattr(bridge, "await_offer", wait)
+    service = Mock(wraps=GameIdentityMatchService)
+    monkeypatch.setattr(runtime, "GameIdentityMatchService", service)
+
+    async def execute() -> None:
+        loop = asyncio.get_running_loop()
+        monkeypatch.setattr(loop, "time", lambda: clock)
+        await run.app._search_owned(run.owner, run.original)
+
+    with authorization_scope(run.session):
+        if expected is None:
+            with pytest.raises(JointStop):
+                asyncio.run(execute())
+            assert len(grants) == 1 and "begin" not in run.events
+            run.neither()
+            finish.assert_not_called()
+            return
+        asyncio.run(execute())
+    assert len(grants) == 1
+    finish.assert_called_once()
+    assert run.events.count("controlled") == run.events.count("wiki") == 1
+    assert run.events.count("begin") == run.events.count("close") == 1
+    igdb, wiki = service.call_args.args
+    alias = service.call_args.kwargs["wikidata_alias_service"]
+    assert (
+        igdb.deadline == service.call_args.kwargs["source_deadline"] == 1000 + expected
+    )
+    for scope in (wiki._source_scope, alias._source_scope):
+        assert isinstance(scope, partial)
+        assert scope.keywords["deadline"] == igdb.deadline
+        assert scope.keywords["purpose"] == "search"
+    assert alias._source_scope.keywords["step"] == "alias"

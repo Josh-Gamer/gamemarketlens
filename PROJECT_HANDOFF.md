@@ -141,10 +141,14 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   the [ninth round](docs/product/source-support.md#independent-client-receipts)
   stopped after a single expired first task (15587). The interface and
   service were restored. Preserve the original [renewal](docs/product/source-support.md#standing-renewal)
-  and all nine registrations. Decision 15888 covers a single tenth
-  interval and a fresh receiver. Check the time left for the independent
-  first-task read before registration. The reduced read count in 15887
-  was measured in isolation. No additional supplier allowance was granted.
+  and all nine registrations. The [SC184 upgrade](docs/project/runtime-baseline.md#sc184-production-adoption)
+  used the maintenance approval in 15888. The single tenth interval and
+  fresh receiver still require admission. Before registration check the
+  complete path through independent readback and notification. Decision
+  15984 permits a 180-second outer wait for the two approved name slots
+  only. Preserve the shared 120-second source budget and all earlier
+  deadlines. Isolation checks (15887, 15982–15983) grant no additional
+  supplier allowance.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters
@@ -384,8 +388,8 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     the independent reader and the deployed version. Check current
     rights, history and the one-use receipt path. Clear the exchange
     on completion, loss of authority or expiry within ten minutes.
-    Archived metadata (15773) and isolated measurements (15589) do
-    not establish a live measurement. Under 10204,
+    The SC184 assembly and terminal checks (16081–16085) used synthetic
+    inputs. Live measurement and end-to-end custody remain open. Under 10204,
     verify the original plan, three unique positions, continuous skip
     references and zero new charges before excluding the inherited
     cell. Only for the withdrawn, unexecuted fourth registration,

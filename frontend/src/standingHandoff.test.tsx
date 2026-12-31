@@ -49,13 +49,18 @@ function json(data: unknown, pin?: string, warnings: unknown[] = []) {
   return new Response(JSON.stringify({ data, errors: [], warnings }), { headers });
 }
 
-async function setup(first: () => Response, confirm: (init: RequestInit) => Response | Promise<Response> = () => json(ack)) {
+async function setup(first: () => Response, confirm: (init: RequestInit) => Response | Promise<Response> = () => json(ack),
+  waitHint?: string) {
   const calls: { path: string; init: RequestInit }[] = [];
   const date = (offset: number) => new Date(Date.now() + offset).toISOString();
   const session = { session_id: "00000000-0000-0000-0000-000000000002",
     created_at: date(-1000), last_seen_at: date(0), idle_expires_at: date(1800000), absolute_expires_at: date(14400000) };
   vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
-    if (path === "/api/v1/session") return json({ authenticated: true, csrf_token: csrf, session });
+    if (path === "/api/v1/session") {
+      const reply = json({ authenticated: true, csrf_token: csrf, session });
+      if (waitHint) reply.headers.set("X-GML-Name-Wait", waitHint);
+      return reply;
+    }
     calls.push({ path, init });
     return calls.length === 1 ? first() : confirm(init);
   });
@@ -201,6 +206,82 @@ function qualifiedList({ game, title, uid } = products[0]) {
     coverage: "missing", source: "none", overall: null, checked: 0, retained: 0, windows_full: 0, conflicts: 0 };
   return { data: { ...trial(), matches }, row, input: { ...request, game_name: title } };
 }
+
+function waitHeader(seconds: number) {
+  const pins = products.map(({ title }) => createHash("sha256").update(JSON.stringify([
+    "ordinary-name-search-v1", { game_name: title, language: "en", mode: "name",
+      platform: null, region: null, release_or_edition: null }
+  ])).digest("hex"));
+  return ["z10", "180", Math.floor(Date.now() / 1000) + seconds, ...pins].join(".");
+}
+
+it.each([
+  [0, 145_000, 180_000], [1, 10_000, 130_000], [0, 110_000, 150_000], [1, 110_000, 150_000]
+])("bounds slot %i selection after a %i ms search, including confirmation", async (index, delay, end) => {
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 31) });
+  try {
+    const { data, input } = qualifiedList(products[index]);
+    input.language = data.matches.requested_language = "en";
+    const { account, calls, workflow } = await setup(() => {
+      vi.advanceTimersByTime(delay);
+      return orderedReply(data, namePin, "ordered-z1");
+    }, () => {
+      vi.advanceTimersByTime(5000);
+      return json({ ...ack, challenge: namePin });
+    }, waitHeader(end === 150_000 ? 150 : 600));
+    const result = await workflow.resolveGameIdentityMatches(input);
+    if (!isTrialSearch(result.data, input)) throw Error("Expected original list.");
+    const offer = orderedProfileFor(account, result.data.matches);
+    expect(calls.map(c => c.path)).toEqual([search, prepare]);
+    expect(JSON.parse(String(calls[0].init.body))).toStrictEqual(input);
+    if (end === 150_000 && index === 0) {
+      // The server cutoff remains binding even if the wall clock advances independently.
+      if (!offer || offer.rows.length !== 1) throw Error("Expected the qualified row.");
+      const row = offer.rows[0];
+      vi.setSystemTime(Date.UTC(2026, 11, 31) + end);
+      expect(offer.take(account, row)).toBeNull();
+      return;
+    }
+    vi.advanceTimersByTime(end - delay - 5001);
+    expect(offer?.rows).toStrictEqual([{ id: products[index].game, name: input.game_name }]);
+    vi.advanceTimersByTime(1);
+    expect(offer?.closed.aborted).toBe(true);
+    expect(offer?.rows).toEqual([]);
+  } finally { vi.useRealTimers(); }
+});
+
+it.each([
+  "first", "third", "other", "hint", "language", "scope", "expired", "refresh", "exactLookup", "prepareTrial"
+])("only extends the two matching searches on the original session (%s)", async scenario => {
+  vi.useFakeTimers({ now: Date.UTC(2026, 11, 31) });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  try {
+    const raw = waitHeader(scenario === "expired" ? 0 : 600);
+    const { account } = await setup(() => json({}), undefined,
+      scenario === "scope" ? raw.replace("z10.", "z9.") : raw);
+    const pending = deferred<void>();
+    const fetcher = vi.fn(async (path: string) => {
+      if (path === "/api/v1/session") return json({
+        authenticated: true, csrf_token: csrf, session: account.snapshot().session
+      });
+      pending.resolve();
+      return new Promise<Response>(() => undefined);
+    });
+    vi.stubGlobal("fetch", fetcher);
+    if (scenario === "refresh") await account.check();
+    const operation = scenario === "exactLookup" || scenario === "prepareTrial" ? scenario : "search";
+    const body = { game_name: scenario === "other" ? "Other" : products[Number(scenario === "third")].title,
+      language: scenario === "language" ? "en-US" : "en", ...(scenario === "hint" && { region: "US" }) };
+    const reply = account.transport.request(operation, (_): _ is never => false, account.lease(), { body });
+    await pending.promise;
+    const wait = scenario === "first" || scenario === "third" ? 195_000 : operation === "prepareTrial" ? 315_000 : 135_000;
+    await vi.advanceTimersByTimeAsync(wait);
+    expect(await reply).toMatchObject({ ok: false, failure: {
+      code: "response_timeout", diagnostic: { operation, deadlineMs: wait }
+    } });
+    expect(fetcher).toHaveBeenCalledTimes(scenario === "refresh" ? 2 : 1);
+  } finally { warn.mockRestore(); vi.useRealTimers(); }
+});
 
 it.each(products)("binds the qualified non-first row for $game only on explicit choice", async product => {
   const { data, row, input } = qualifiedList(product);

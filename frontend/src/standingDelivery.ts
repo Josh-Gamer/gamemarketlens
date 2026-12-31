@@ -117,16 +117,18 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
   const lifetime = new AbortController();
   searches.set(account, lifetime);
   const { session, epoch } = account.snapshot();
-  // The server still enforces any earlier task, withdrawal or window cutoff.
-  const until = session ? Math.min(Date.now() + 120_000,
-    Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at)) : 0;
-  const ticks = performance.now() + Math.max(0, until - Date.now());
-  const current = () => !lifetime.signal.aborted && !signal?.aborted && searches.get(account) === lifetime &&
-    account.snapshot().epoch === epoch && account.snapshot().status === "authenticated" &&
-    Date.now() < until && performance.now() < ticks;
+  const started = Date.now(), startTick = performance.now();
+  const sessionEnd = session ? Math.min(Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at)) : 0;
 
   return async (data: GameIdentityMatchResolveData, challenge?: string, qualifiedName?: string,
-    states?: RelationStates) => {
+    states?: RelationStates, received?: { utcMs: number; monotonicMs: number }) => {
+    // Bound both submission-to-selection and result retention from the original clocks.
+    const budget = received ? 180_000 : 120_000;
+    const until = Math.min(started + budget, sessionEnd, received?.utcMs ?? Infinity);
+    const ticks = Math.min(startTick + (until - started), received?.monotonicMs ?? Infinity);
+    const current = () => !lifetime.signal.aborted && !signal?.aborted && searches.get(account) === lifetime &&
+      account.snapshot().epoch === epoch && account.snapshot().status === "authenticated" &&
+      Date.now() < until && performance.now() < ticks;
     // Declared results stay read-only even if name confirmation failed or timed out.
     offers.set(data, { owner: account, epoch, offer: unavailable });
     if (!current() || (!challenge && !states)) return;

@@ -24,6 +24,7 @@ from game_market_intel.services.experiment_turn import Unconfirmed
 from .bff_choice_qualification import CheckedRow
 from .bff_provider_window import Window
 from .bff_standing_observer import Installation
+from .bff_tenth_wait import TenthWait
 
 type IdPairs = tuple[tuple[int, str], ...]
 
@@ -70,6 +71,7 @@ class ServiceRound:
     audience: str
     boot: str
     qualification: bool = False
+    wait: TenthWait | None = None
 
     def check(self) -> None:
         from .bff_standing_name import name_fence
@@ -243,8 +245,49 @@ class ChoiceRelay:
             return b.audience == owner_pin(build, trial, owner)
         return owner == b.owner
 
+    def wait_hint(self, owner: UUID, session: UUID, expires: datetime) -> str | None:
+        """A same-login client timeout hint. No database access or admission."""
+        b = self._binding
+        if (
+            not isinstance(b, ServiceRound)
+            or b.wait is None
+            or not self.matches(owner, b.trial, b.build)
+            or not b.wait.matches(session)
+        ):
+            return None
+        with self._lock:
+            end = min(expires, self._window.ends)
+            if self._slot and self._last <= self._now() < min(end, self._until):
+                return b.wait.hint(int(end.timestamp()))
+        return None
+
+    def tenth_name(self, session: UUID, intent: str) -> bool:
+        """Require the configured pair again at submission and before commit."""
+        b = self._binding
+        if not isinstance(b, ServiceRound) or b.wait is None:
+            return False
+        with self._lock:
+            if (
+                not b.wait.matches(session)
+                or self._slot not in (1, 3)
+                or intent != (b.wait.first if self._slot == 1 else b.wait.third)
+                or not self._last <= self._now() < self._until
+            ):
+                raise Unconfirmed()
+        return True
+
     def _bind(self, window: Window, session: UUID) -> None:
-        if window != self._window or type(session) is not UUID or not session.int:
+        b = self._binding
+        if (
+            window != self._window
+            or type(session) is not UUID
+            or not session.int
+            or (
+                isinstance(b, ServiceRound)
+                and b.wait is not None
+                and not b.wait.matches(session)
+            )
+        ):
             raise Unconfirmed()
         login = digest(["standing-pair-login-v1", window.permission, str(session)])
         if self._login is not None and login != self._login:

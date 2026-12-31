@@ -281,7 +281,7 @@ export function createReportWorkflow(account: AccountSession | null) {
           const selectable = confirmed && result.orderedProfile !== "ordered-z1-blocked";
           await offer?.(matches, selectable ? result.resultChallenge : undefined,
             result.orderedProfile === "ordered-z1" ? input.game_name : undefined,
-            confirmed ? result.relationStates : undefined);
+            confirmed ? result.relationStates : undefined, result.orderedUntil);
           if (!permit.current()) await permit.confirmed?.(controller.signal);
           requireCurrent(permit, controller.signal);
         }

@@ -1,0 +1,39 @@
+"""Pre-admission waiting for two precommitted names on one installed receiver."""
+
+import re
+from dataclasses import dataclass
+from hashlib import sha256
+from uuid import UUID
+
+from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
+
+SC184 = "gml-security-v184-standing-tenth"
+FORMAT = "standing-choice-z10-v1"
+WAIT_SECONDS = 180
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class TenthWait:
+    plan: str
+    first: str
+    third: str
+    login: str
+
+    def __post_init__(self) -> None:
+        pins = (self.plan, self.first, self.third, self.login)
+        if len({*pins, "0" * 64}) != 5 or not all(
+            type(pin) is str and re.fullmatch("[0-9a-f]{64}", pin) for pin in pins
+        ):
+            raise ValueError("Invalid receiver wait configuration.")
+
+    def matches(self, session: UUID) -> bool:
+        if type(session) is not UUID or not session.int:
+            return False
+        original = sha256(str(session).encode("ascii")).hexdigest()
+        return self.login == digest(["standing-z10-wait-login-v1", self.plan, original])
+
+    def receipt(self, receiver: str) -> str:
+        return digest([FORMAT, receiver, self.first, self.third, self.login])
+
+    def hint(self, until: int) -> str:
+        return f"z10.{WAIT_SECONDS}.{until}.{self.first}.{self.third}"

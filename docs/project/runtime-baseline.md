@@ -4,6 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC184 production adoption
+
+**December 31, 2026, UTC.** [CI 1453](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52900775033)
+passed on `c2d0ca099a7807f1186957c639a7076dcbcc2a39`. After independent
+checks of all three roles, both snapshots and the prior account activity,
+the [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_tenth_upgrade.py)
+from `r6pz0214` to `r6tn0215` ran once under decision 15888. Intake and
+claiming paused at 359. Render, Web and Worker resumed on the same release.
+At 04:59:55 UTC independent Operator and Owner readback confirmed both
+controls restored at 360, three matching confirmations, no active work,
+holds or new charges and six preserved exposures (15952, 15958–15959).
+The tenth interval was unregistered at that check. The position-zero
+adapter remained off.
+
 ### SC183 production adoption
 
 **December 30, 2026, UTC.** [CI 1450](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52845317863)

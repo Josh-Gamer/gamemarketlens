@@ -36,6 +36,7 @@ from game_market_intel.api.bff_selected_product_identity import (
 )
 from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_preparation import Preparation
+from game_market_intel.api.bff_tenth_wait import WAIT_SECONDS
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import (
     IGDB_SOURCE_SECONDS,
@@ -161,8 +162,13 @@ class BffTrialResearch:
         source_deadline: float | None = None,
         source_purpose: SourcePurpose = "prepare",
     ) -> IdentityDiscoverySession:
+        return self._discovery(
+            self._transport(owner), adapter, source_deadline, source_purpose
+        )
+
+    def _transport(self, owner: UUID) -> TrialIdentityTransport:
         self.require_owner(owner)
-        transport = TrialIdentityTransport(
+        return TrialIdentityTransport(
             self.admission,
             owner,
             self.identity_transport,
@@ -170,6 +176,14 @@ class BffTrialResearch:
             == "private-research-v2",
             source_gate=self.source_gate,
         )
+
+    def _discovery(
+        self,
+        transport: TrialIdentityTransport,
+        adapter: IgdbIdentityAdapter | None,
+        source_deadline: float | None,
+        source_purpose: SourcePurpose,
+    ) -> IdentityDiscoverySession:
         return IdentityDiscoverySession(
             transport,
             IdentityResolverService(
@@ -215,20 +229,14 @@ class BffTrialResearch:
     ) -> TrialSearchData:
         self.require_owner(owner)
         scheduled = self.source_gate.scheduled
-        source_deadline = (
-            asyncio.get_running_loop().time() + SEARCH_SCOPE_SECONDS
-            if scheduled
-            else None
-        )
+        before = asyncio.get_running_loop()
+        started = before.time()
+        source_deadline = started + SEARCH_SCOPE_SECONDS if scheduled else None
         window = await await_worker(partial(self.admission.window, owner, start=True))
         window.require_configuration(self.configuration)
-        identity = (
-            self.identity(
-                owner, source_deadline=source_deadline, source_purpose="search"
-            )
-            if scheduled
-            else self.identity(owner)
-        )
+        # Allocate the operation before submission, without admitting a discovery
+        # run or binding either provider to the longer pre-admission wait.
+        pending_transport = self._transport(owner)
         serial = self.serial_search
         handoff = None
         staged_permissions = None
@@ -244,14 +252,13 @@ class BffTrialResearch:
                 or source_deadline is None
             ):
                 raise JointStop("identity_admission")
-            before = asyncio.get_running_loop()
             cancelled = abandoned if abandoned is not None else Event()
             waiting_for_offer = True
 
             def remaining() -> float:
                 if waiting_for_offer and cancelled.is_set():
                     return 0.0
-                return source_deadline - before.time()
+                return offer_deadline - before.time()
 
             request = request.model_copy(deep=True)
             stage = "permissions"
@@ -260,12 +267,14 @@ class BffTrialResearch:
                     partial(self.admission.permissions, owner)
                 )
                 stage = "offer"
+                extended = serial.tenth_wait(owner, request) is True
+                offer_deadline = started + WAIT_SECONDS if extended else source_deadline
                 handoff = await await_worker(
                     partial(
                         serial.stage,
                         owner,
                         self.configuration.trial_id,
-                        identity.transport.operation,
+                        pending_transport.operation,
                         request,
                         window,
                         staged_permissions,
@@ -310,6 +319,23 @@ class BffTrialResearch:
             # From begin onwards the owned operation must drain, even when
             # the original caller is gone. No await between this and begin.
             waiting_for_offer = False
+            if extended:
+                # Pin once for admission, both providers and aliases. No source
+                # inherits 180 seconds, and a slow offer cannot reset the clock.
+                now = before.time()
+                source_deadline = min(
+                    offer_deadline,
+                    now + SEARCH_SCOPE_SECONDS,
+                    now + (handoff.task.job.deadline - names._now()).total_seconds(),
+                )
+                if source_deadline - now <= IGDB_SOURCE_SECONDS:
+                    raise JointStop("identity_admission")
+        identity = self._discovery(
+            pending_transport,
+            None,
+            source_deadline,
+            "search" if scheduled else "prepare",
+        )
         async with identity as (resolver, transport):
             reviewed = self.reviewed_search
             if handoff is not None and (serial is None or not serial.covers(owner)):

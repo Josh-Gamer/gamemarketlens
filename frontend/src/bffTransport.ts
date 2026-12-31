@@ -11,9 +11,11 @@ import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researc
 import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ControlledDelivery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, keys, record, utc, uuid, envelopeGuard, HISTORY_ERRORS,
-  type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
+  isAuthenticatedSession, type SessionSummary, type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
 export interface RequestPermit {
+  /** Current tab's verified session projection, never a server permission. */
+  session?(): SessionSummary | null;
   /** Permission to dispatch or release a result. */
   current(): boolean;
   /** An already dispatched request still belongs to this hard boundary and scope. */
@@ -51,6 +53,7 @@ function relationStates(value: string | null, challenge: string): RelationStates
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   resultChallenge?: string;
+  orderedUntil?: { utcMs: number; monotonicMs: number };
   relationStates?: RelationStates;
   orderedProfile?: true | "ordered-z1" | "ordered-z1-blocked";
   productState?: { requestId: string; state: ProductStatus["state"] } } |
@@ -351,6 +354,36 @@ export type PanelStartMs = 30_000 | 120_000 | 180_000;
 
 /** Fixed G18A-E HTTP surface; it never probes or falls back to anonymous routes. */
 export class BffTransport {
+  // Only the exact session object adopted from the original GET carries this hint.
+  // It never changes the wire request. The service independently checks slot and authority.
+  readonly #nameWaits = new WeakMap<SessionSummary, {
+    pins: string[]; utcMs: number; monotonicMs: number;
+  }>();
+
+  #observeWait(session: SessionSummary, headers: Headers, started: number) {
+    const hint = /^z10\.180\.([1-9]\d{9})\.([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(
+      headers.get("X-GML-Name-Wait") ?? "");
+    if (!hint || hint[2] === hint[3] || hint.slice(2).includes("0".repeat(64))) return;
+    const utcMs = Math.min(Number(hint[1]) * 1000,
+      Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at));
+    const date = headers.get("Date");
+    const monotonicMs = started + utcMs - (date ? Math.max(Date.now(), Date.parse(date) + 1000) : Date.now());
+    if (monotonicMs > performance.now()) this.#nameWaits.set(session, { pins: hint.slice(2), utcMs, monotonicMs });
+  }
+
+  async #nameWait(session: SessionSummary, wire: string, permit: RequestPermit) {
+    const hint = this.#nameWaits.get(session);
+    if (!hint) return;
+    const body: unknown = JSON.parse(wire);
+    if (!keys(body, ["game_name", "language"]) || body.language !== "en" ||
+        typeof body.game_name !== "string" || !/^[ -~]+$/.test(body.game_name)) return;
+    const intent = ["ordinary-name-search-v1", { game_name: body.game_name, language: "en",
+      mode: "name", platform: null, region: null, release_or_edition: null }];
+    const pin = await sha256Hex(new TextEncoder().encode(JSON.stringify(intent))).catch(() => "");
+    if (permit.session?.() !== session || !hint.pins.includes(pin)) return;
+    return hint;
+  }
+
   constructor(readonly profile: Extract<ApplicationProfile, { kind: "protected" }>,
     private readonly panelStartMs: PanelStartMs = 120_000) {
     if (![30_000, 120_000, 180_000].includes(panelStartMs)) throw new Error("Invalid panel wait.");
@@ -410,9 +443,13 @@ export class BffTransport {
       // Tracked products include root, strategy and language under their server
       // 30-minute boundary. The extra 30 seconds only receives the final status;
       // it never extends execution, session authorization or a provider lease.
-      // Search/prepare receive the bounded 120/300-second source result plus
-      // 15 seconds for delivery. This does not renew source or session deadlines.
-      // Ordinary reads retain their existing independent response limits.
+      // The two approved names have up to 180 seconds including handoff and
+      // confirmation. Sources share at most 120 seconds. The extra 15 seconds
+      // allow response transport only and cannot extend either deadline.
+      const session = operation === "search" ? permit.session?.() : null;
+      const hint = session && this.#nameWaits.has(session) && typeof init.body === "string"
+        ? await this.#nameWait(session, init.body, permit) : undefined;
+      const left = hint ? Math.min(hint.utcMs - Date.now(), hint.monotonicMs - performance.now()) : 0;
       const reading = operation === "studyReading" && record(options.body) && options.body;
       let controlled: ControlledDelivery | undefined;
       if (reading && "experiment" in reading && reading.experiment === "controlled-pair-v1") {
@@ -433,11 +470,17 @@ export class BffTransport {
       } };
       const deadline = operation === "panelStart" ? this.panelStartMs : operation === "panelRead" ? panelWait :
         productId !== undefined ? 1_830_000 : pairedReading ? 180_000 :
-        operation === "search" || operation === "exactLookup" ? 135_000 : operation === "prepareTrial" ? 315_000 :
+        operation === "search" ? (left > 0 ? Math.min(195_000, left) : 135_000) :
+        operation === "exactLookup" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       const requestStarted = performance.now();
       return await exchange(operation, path, init, permit, maxResponse, deadline, (response, bytes): BffReply<T> => {
+          // Capture complete receipt before parsing. Neither validation nor confirmation renews it.
+          const until = hint && left > 0 ? {
+            utcMs: Math.min(hint.utcMs, Date.now() + 120_000),
+            monotonicMs: Math.min(hint.monotonicMs, performance.now() + 120_000)
+          } : undefined;
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");
           let value: unknown;
@@ -489,6 +532,9 @@ export class BffTransport {
             value.data !== null && response.status === (productPending(value.data) ? 202 : 200);
           if (statusOperation && value.data !== null && !statusRead) throw new Error("Invalid product status.");
           if ((response.status === 200 || statusRead) && value.data !== null && value.errors.length === 0) {
+            if (operation === "session" && isAuthenticatedSession(value.data)) {
+              this.#observeWait(value.data.session, response.headers, requestStarted);
+            }
             const requestId = response.headers.get("X-GML-Product-Request");
             const state = response.headers.get("X-GML-Product-State");
             if (productId !== undefined && (requestId !== null || state !== null)) {
@@ -510,6 +556,7 @@ export class BffTransport {
                 const states = mode === "ordered-z1" || mode === "ordered-z1-blocked"
                   ? relationStates(response.headers.get("X-GML-Relation-States"), resultChallenge) : undefined;
                 return { ok: true, data: value.data, warnings: value.warnings, resultChallenge,
+                  ...(until && (mode === "ordered-z1" || mode === "ordered-z1-blocked") && { orderedUntil: until }),
                   ...(states && { relationStates: states }),
                   ...(ordered && { orderedProfile: mode === "ordered-v1" ? true as const : mode }) };
               }

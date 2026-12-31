@@ -19,6 +19,7 @@ from . import bff_choice_presence as presence
 from . import bff_choice_wire as wire
 from .bff_session_runtime import canonical_origin
 from .bff_standing_handoff import ChoiceRelay, ServiceRound
+from .bff_tenth_wait import TenthWait
 from .web_cache import PRIVATE_CACHE_HEADERS
 
 if TYPE_CHECKING:
@@ -41,6 +42,7 @@ class Receiver:
         plan: str,
         *,
         now: Callable[[], datetime] = _utc,
+        wait: TenthWait | None = None,
     ) -> None:
         if (
             not canonical_origin(origin)
@@ -48,11 +50,13 @@ class Receiver:
             or ":" in origin.removeprefix("https://")
             or len({public, plan, "0" * 64}) != 3
             or not all(re.fullmatch("[a-f0-9]{64}", x) for x in (public, plan))
+            or (wait is not None and (type(wait) is not TenthWait or wait.plan != plan))
         ):
             raise ValueError("Invalid choice installation.")
         self.origin = origin
         self._key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(public))
         self._plan = plan
+        self.wait = wait
         self._now = now
         self._guard = Lock()
         self._stop: Future[None] = Future()
@@ -68,7 +72,12 @@ class Receiver:
 
     def bind(self, service: ServiceRound, active: Callable[[], bool]) -> ChoiceRelay:
         with self._guard:
-            if self._stop.done() or self._relay is not None or active() is not True:
+            if (
+                self._stop.done()
+                or self._relay is not None
+                or service.wait != self.wait
+                or active() is not True
+            ):
                 raise Unconfirmed()
             self._receipt = wire.boot_receipt(
                 self.origin,
@@ -359,6 +368,14 @@ class ChoiceEndpoint:
                 self.receiver.close()
             return
         if scope["type"] != "http" or scope["path"] != wire.PATH:
+            if (
+                scope["type"] == "http"
+                and scope["path"] == "/api/v1/session"
+                and scope["method"] == "GET"
+                and self.receiver.wait is not None
+                and self.ready() is True
+            ):
+                scope["gmi.name_wait"] = self.receiver._relay
             await self.app(scope, receive, send)
             return
         started = False

@@ -75,7 +75,8 @@ export class AccountSession {
     const epoch = this.#snapshot.epoch;
     const inFlight = () => !this.#disposed && epoch === this.#snapshot.epoch;
     const current = () => inFlight() && this.#snapshot.status === "authenticated";
-    return { csrf: this.#authenticated.csrf_token, current, inFlight,
+    return { current, inFlight, csrf: this.#authenticated.csrf_token,
+      session: () => current() && this.#authenticated ? this.#authenticated.session : null,
       confirmed: (signal) => new Promise<void>((resolve, reject) => {
         let unsubscribe = () => undefined as void;
         const finish = () => {
