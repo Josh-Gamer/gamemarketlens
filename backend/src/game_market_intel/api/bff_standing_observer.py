@@ -54,6 +54,10 @@ def _prior_pin(pair: tuple[UUID, Interval]) -> str:
     return digest(["standing-empty-pair-v1", str(registration), previous.commitment])
 
 
+def _tail_pins(cuts: tuple[tuple[UUID, Interval], ...]) -> tuple[str, ...]:
+    return tuple(_prior_pin(cut) for cut in cuts)
+
+
 @dataclass(frozen=True, repr=False)
 class Installation:
     """Reviewed once per isolation interval, independent of work items."""
@@ -155,9 +159,17 @@ class Installation:
         PlainSerializer(_prior_pin, return_type=str, when_used="unless-none"),
     ] = None
 
+    # Keep the original frame through cycle twelve. Only the ordered
+    # commitments for cycles 11 through N-2 may enter a later checkpoint.
+    pair_tail: Annotated[
+        tuple[tuple[UUID, Interval], ...],
+        Field(exclude_if=lambda v: not v),
+        PlainSerializer(_tail_pins, return_type=tuple[str, ...]),
+    ] = ()
+
     @property
     def earlier_pairs(self) -> tuple[tuple[UUID, Interval] | None, ...]:
-        """Slots before the direct predecessor, in original cycle order."""
+        """Legacy slots then the tail, excluding the direct predecessor."""
         return (
             self.pair_second,
             self.pair_third,
@@ -168,10 +180,17 @@ class Installation:
             self.pair_eighth,
             self.pair_ninth,
             self.pair_tenth,
+            *self.pair_tail,
         )
 
     @property
     def pair_cycle(self) -> bool:
+        if (
+            type(self.cycle) is not int
+            or type(self.pair_tail) is not tuple
+            or len(self.pair_tail) != max(0, self.cycle - 12)
+        ):
+            return False
         pair = self.pair_previous
         earlier = self.earlier_pairs
         if self.cycle in range(4, MAX_CYCLE + 1):
@@ -289,8 +308,10 @@ class Installation:
                 or len(self.intake) != 2
             )
             or w.profile_target is not None
+            or type(self.pair_tail) is not tuple
             or (
                 self.cycle >= 4
+                or self.pair_tail
                 or self.pair_previous is not None
                 or any(cut is not None for cut in self.earlier_pairs)
             )

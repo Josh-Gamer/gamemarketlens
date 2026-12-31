@@ -107,14 +107,14 @@ def test_successor_keeps_first_history_and_fifth_closure(tmp_path: Path) -> None
     with pytest.raises(Unsettled):
         replace(item.binding, cycle=7).check()
     # Interval validates the wire range. The bound sixth cycle still cannot advance.
-    for number in (9, 10, 11, 12):
+    for number in (9, 10, 11, 12, 13, 14, 2_147_483_647):
         later = restored.model_copy(update={"cycle": number})
         assert Interval.model_validate_json(later.model_dump_json()) == later
         with pytest.raises(Unsettled):
             replace(item.binding, cycle=number).check()
     with pytest.raises(ValidationError):
         Interval.model_validate_json(
-            restored.model_copy(update={"cycle": 13}).model_dump_json()
+            restored.model_copy(update={"cycle": 2_147_483_648}).model_dump_json()
         )
     r.clean()
 

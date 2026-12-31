@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 200
+    assert len(profiles) == 201
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -326,6 +326,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert standing_twelfth in profiles and application_capabilities(
         standing_twelfth
     ) == application_capabilities(standing_eleventh)
+    standing_successions = "gml-security-v187-standing-successions"
+    assert standing_successions in profiles and application_capabilities(
+        standing_successions
+    ) == application_capabilities(standing_twelfth)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -448,6 +452,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         standing_tenth,
         standing_eleventh,
         standing_twelfth,
+        standing_successions,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1417,6 +1422,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         "gml-security-v184-standing-tenth",
         "gml-security-v185-standing-eleventh",
         "gml-security-v186-standing-twelfth",
+        "gml-security-v187-standing-successions",
     ):
         created = host.host_if_adopted(
             config,
@@ -1533,6 +1539,9 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "r6tw0217",
         "gml-security-v186-standing-twelfth ",
         "gml-security-v187-standing-twelfth",
+        "r6su0218",
+        "gml-security-v187-standing-successions ",
+        "gml-security-v188-standing-successions",
     ],
 )
 def test_unknown_or_revision_only_identity_cannot_inherit_capabilities(

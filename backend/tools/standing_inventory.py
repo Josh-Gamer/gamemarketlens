@@ -34,7 +34,7 @@ _ALLOWED = (
 )
 _DEPLOYS = "deploys?" + urlencode({"status": _ALLOWED, "limit": 2}, doseq=True)
 _MAX_PAIRS = 34
-_ANCHOR_CYCLES = frozenset(str(n) for n in range(2, MAX_CYCLE + 1))
+_CYCLE_DIGITS = len(str(MAX_CYCLE))
 
 
 class Unobserved(Exception):
@@ -308,7 +308,9 @@ class Inventory:
             if anchor:
                 cycle, witness, instance = anchor
                 if (
-                    cycle not in _ANCHOR_CYCLES
+                    len(cycle) > _CYCLE_DIGITS
+                    or re.fullmatch("[1-9][0-9]*", cycle) is None
+                    or not 2 <= int(cycle) <= MAX_CYCLE
                     or int(cycle) >= 4
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
@@ -388,6 +390,7 @@ class Inventory:
         eighth: Target | None = None,
         ninth: Target | None = None,
         tenth: Target | None = None,
+        tail: tuple[Target, ...] = (),
     ) -> int:
         """Return GETs left before this plan. Inspect one local cut only.
 
@@ -396,6 +399,13 @@ class Inventory:
         opening cut stays charged and cannot close under the new target.
         """
         try:
+            if (
+                type(target) is not Target
+                or type(target.cycle) is not int
+                or type(tail) is not tuple
+                or len(tail) != max(0, target.cycle - 12)
+            ):
+                raise Unobserved()
             earlier = (
                 second,
                 third,
@@ -406,10 +416,10 @@ class Inventory:
                 eighth,
                 ninth,
                 tenth,
+                *tail,
             )
             if (
-                type(target) is not Target
-                or target.decision != self.decision
+                target.decision != self.decision
                 or target.service != self.service
                 or type(verified) is not tuple
                 or type(planned) is not int

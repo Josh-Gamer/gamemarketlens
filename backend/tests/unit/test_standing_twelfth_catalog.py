@@ -88,7 +88,7 @@ def test_twelfth_keeps_all_stops_and_the_three_expired_first_names() -> None:
 
 def test_twelfth_preserves_prior_charges_and_cannot_reuse_the_previous_cycle() -> None:
     head = original()
-    assert MAX_CYCLE == 12
+    assert MAX_CYCLE == 2_147_483_647  # Wire range, independent of SC186 above.
     first = read(12, True, *head)
     assert first.reserved == read(11, True, *head).reserved == (22, 5_836_800)
     assert first.next_slot("name", NOW) == 1
@@ -103,9 +103,11 @@ def test_twelfth_preserves_prior_charges_and_cannot_reuse_the_previous_cycle() -
     with pytest.raises(ValidationError):
         read(12, True, *head, debit(12, 1, True, "profile"))
     with pytest.raises(ValidationError):
-        read(13, True, *head)
+        read(12, True, *head, debit(13, 1, True, "name"))
     with pytest.raises(ValidationError):
-        debit(13, 1, True, "name")
+        read(MAX_CYCLE + 1, True, *head)
+    with pytest.raises(ValidationError):
+        debit(MAX_CYCLE + 1, 1, True, "name")
 
 
 def test_only_current_zero_version_guards_move() -> None:

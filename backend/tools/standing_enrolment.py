@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from pydantic import TypeAdapter
 from sqlalchemy import Connection, text
@@ -28,7 +28,7 @@ from tools.database_diagnostics import Denied
 from tools.database_plan import digest
 from tools.standing_control import Intent, Verified
 from tools.standing_extension import Extension, Renewal
-from tools.standing_followon import FollowOn, FollowOnRecord
+from tools.standing_followon import PAIR_INTERVAL, FollowOn, FollowOnRecord
 from tools.standing_inventory import Evidence, Inventory, Lane, Phase, Target
 
 _CONTEXT = TypeAdapter(tuple[Installation, Target])
@@ -222,6 +222,8 @@ class Prior:
             and (
                 binding.pair_previous is None
                 or b.pair_previous is None
+                or type(binding.pair_tail) is not tuple
+                or slot >= len(binding.earlier_pairs)
                 or binding.earlier_pairs[slot] != b.pair_previous
                 or binding.earlier_pairs[:slot] != b.earlier_pairs[:slot]
             )
@@ -382,6 +384,25 @@ class Admission:
     eighth: Prior | None = None
     ninth: Prior | None = None
     tenth: Prior | None = None
+    prior_tail: tuple[Prior, ...] = ()
+
+    @property
+    def earlier_priors(self) -> tuple[Prior | None, ...]:
+        """Align these independently recovered monitors with earlier_pairs."""
+        if type(self.prior_tail) is not tuple:
+            raise Denied
+        return (
+            self.second,
+            self.third,
+            self.fourth,
+            self.fifth,
+            self.sixth,
+            self.seventh,
+            self.eighth,
+            self.ninth,
+            self.tenth,
+            *self.prior_tail,
+        )
 
     def _grant(self) -> tuple[Extension | FollowOn, Renewal]:
         """Select the reviewed clock. Never retry a failed check with SC157."""
@@ -436,6 +457,11 @@ class Admission:
             if old is not None:
                 context = _context(old.monitor.watch.binding, old.target)
                 current = digest((tag, current, context))
+        for number, old in enumerate(self.prior_tail, 11):
+            if type(old) is not Prior or old.verified != ():
+                raise Denied
+            context = _context(old.monitor.watch.binding, old.target)
+            current = digest(("standing-pair-tail-v1", number, current, context))
         return current
 
     def _previous(self) -> str | None:
@@ -452,19 +478,11 @@ class Admission:
         plan, _ = self._grant()
         first = plan.amendment
         w = b.window
-        earlier = (
-            self.second,
-            self.third,
-            self.fourth,
-            self.fifth,
-            self.sixth,
-            self.seventh,
-            self.eighth,
-            self.ninth,
-            self.tenth,
-        )
+        earlier = self.earlier_priors
         if (
             type(b) is not Installation
+            or type(b.cycle) is not int
+            or len(self.prior_tail) != max(0, b.cycle - 12)
             or type(self.target) is not Target
             or b.intake is None
             or b.intake[1] != self.plan.supplement
@@ -526,6 +544,21 @@ class Admission:
         if self.second is not None:
             if self.prior is None or self.followon is None or b.pair_second is None:
                 raise Denied
+            # Scope starts exist on the independently pinned targets from
+            # cycle two. SQL checks the full sum, including cycle one.
+            if b.cycle >= 11:
+                targets = [old.target for old in earlier if old is not None]
+                targets.extend((self.prior.target, self.target))
+                elapsed = timedelta()
+                for number, target in enumerate(targets, 2):
+                    duration = target.until - target.start
+                    elapsed += duration
+                    if target.cycle != number or duration <= timedelta():
+                        raise Denied
+                    if number >= 11 and (
+                        duration > PAIR_INTERVAL or elapsed > PAIR_INTERVAL * number
+                    ):
+                        raise Denied
             # Reconcile every unobserved interval against its own immediate successor.
             # The final link uses the independently read predecessor in proofs().
             later = self.prior.monitor.watch.binding
@@ -638,6 +671,7 @@ class Admission:
                 eighth=b.pair_eighth[1] if b.pair_eighth else None,
                 ninth=b.pair_ninth[1] if b.pair_ninth else None,
                 tenth=b.pair_tenth[1] if b.pair_tenth else None,
+                tail=tuple(cut for _, cut in b.pair_tail),
             )
             return journal.preflight(
                 self.target,
@@ -651,6 +685,7 @@ class Admission:
                 eighth=self.eighth.target if self.eighth else None,
                 ninth=self.ninth.target if self.ninth else None,
                 tenth=self.tenth.target if self.tenth else None,
+                tail=tuple(old.target for old in self.prior_tail),
                 previous=prior.target if prior else None,
                 verified=prior.proofs(previous, b) if prior else (),
                 planned=w.turns,
@@ -683,6 +718,7 @@ class Admission:
             eighth=b.pair_eighth[1] if b.pair_eighth else None,
             ninth=b.pair_ninth[1] if b.pair_ninth else None,
             tenth=b.pair_tenth[1] if b.pair_tenth else None,
+            tail=tuple(cut for _, cut in b.pair_tail),
         )
 
     def enrol(

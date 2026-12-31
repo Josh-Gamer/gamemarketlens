@@ -386,6 +386,7 @@ def admit_revalidation_principal(engine: Engine) -> bool:
                 "gml-security-v184-standing-tenth",
                 "gml-security-v185-standing-eleventh",
                 "gml-security-v186-standing-twelfth",
+                "gml-security-v187-standing-successions",
             }
         ):
             raise ValueError("Password probe differs from the admitted catalog.")

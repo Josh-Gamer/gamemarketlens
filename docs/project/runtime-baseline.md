@@ -4,6 +4,18 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC186 production adoption
+
+**December 31, 2026, UTC.** [CI 1457](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52934348924)
+passed on `a95896b9dd646158c25f9cdbb2d5ee74a1a76526`. After independent
+reconciliation and fresh preflight (17405, 17505, 17593), decision 17126
+covered one [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_twelfth_upgrade.py)
+from `r6el0216` to `r6tw0217`. Queue control advanced from 362 to 363
+on pause and 364 on resumption. At 09:49 UTC, independent readback
+confirmed the restored Web and Worker, intake and claiming, ten snapshots,
+three confirmations, no new charges and six preserved exposures (17616).
+Position zero remained unused.
+
 ### SC185 production adoption
 
 **December 31, 2026, UTC.** [CI 1456](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52918161862)

@@ -1,4 +1,4 @@
-"""Synthetic SC186 wire and the historical SC183–185 SQL read-key contract."""
+"""Synthetic SC187 wire and the historical SC183–186 SQL read-key contract."""
 
 import json
 import pickle
@@ -29,8 +29,8 @@ def _pin(n: int) -> str:
 
 def _registration() -> dict[str, object]:
     return dict(
-        revision="r6tw0217",
-        contract="gml-security-v186-standing-twelfth",
+        revision="r6su0218",
+        contract="gml-security-v187-standing-successions",
         approval=_pin(1),
         release="a" * 40,
         deployment=_pin(2),
@@ -117,6 +117,7 @@ def test_read_key_preserves_sql_field_order_and_old_history_only() -> None:
     reg = _registration()
     for row in (
         reg,
+        dict(reg, revision="r6tw0217", contract="gml-security-v186-standing-twelfth"),
         dict(reg, revision="r6el0216", contract="gml-security-v185-standing-eleventh"),
         dict(reg, revision="r6tn0215", contract="gml-security-v184-standing-tenth"),
         dict(reg, revision=_OLD[0], contract=_OLD[1]),
@@ -134,6 +135,8 @@ def test_read_key_preserves_sql_field_order_and_old_history_only() -> None:
     ("name", "value"),
     [
         ("revision", _OLD[0]),
+        ("revision", "r6tw0217"),
+        ("contract", "gml-security-v186-standing-twelfth"),
         ("owner", str(UUID(int=102))),
         ("executor", _pin(8)),
         ("position", False),

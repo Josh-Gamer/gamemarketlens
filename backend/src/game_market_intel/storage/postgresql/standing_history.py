@@ -22,7 +22,9 @@ from game_market_intel.research_reports.strategy_contract import Hash
 from game_market_intel.storage.postgresql.standing_observation import UNITS
 
 type Lane = Literal["name", "profile", "identity", "prepared", "web", "pdf"]
-MAX_CYCLE = 12
+# PostgreSQL integer representation only. A successor additionally needs its
+# own protected authorization and a complete, independently verified history.
+MAX_CYCLE = 2_147_483_647
 _LIMIT = {lane: (normal, http, size) for lane, _, normal, _, http, size in UNITS}
 _READ = text("SELECT gmi.provider_interval_receipt(:command,:scope,:decision)")
 _ZERO = "0" * 64

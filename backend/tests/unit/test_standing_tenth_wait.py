@@ -26,7 +26,7 @@ from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_handoff import ChoiceRelay, ServiceRound
 from game_market_intel.api.bff_standing_name import name_fence, owner_pin
 from game_market_intel.api.bff_standing_wait import Handoff
-from game_market_intel.api.bff_tenth_wait import SC184, SC185, SC186, TenthWait
+from game_market_intel.api.bff_tenth_wait import SC184, SC185, SC186, SC187, TenthWait
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.research_reports.joint_contract import JointStop
@@ -131,7 +131,7 @@ def _install(run: Run, ordinal: int, contract: str) -> ChoiceRelay:
     return relay
 
 
-@pytest.mark.parametrize("contract", [SC184, SC185, SC186])
+@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187])
 @pytest.mark.parametrize("slot", [1, 3])
 def test_wait_requires_original_host_login_slot_and_intent(
     monkeypatch: pytest.MonkeyPatch, slot: int, contract: str
@@ -167,7 +167,7 @@ def test_wait_requires_original_host_login_slot_and_intent(
     run.neither()
 
 
-@pytest.mark.parametrize("contract", [SC184, SC185, SC186])
+@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187])
 @pytest.mark.parametrize(
     ("slot", "elapsed", "earlier", "expected"),
     [(1, 5, 210, 125), (3, 125, 210, 180), (1, 125, 161, 161), (3, 156, 210, None)],

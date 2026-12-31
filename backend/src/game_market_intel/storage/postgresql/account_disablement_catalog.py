@@ -226,6 +226,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v184-standing-tenth",
         "gml-security-v185-standing-eleventh",
         "gml-security-v186-standing-twelfth",
+        "gml-security-v187-standing-successions",
         "gml-security-v34-report-custody",
         "gml-security-v30-bound-completion",
         "gml-security-v26-administration",

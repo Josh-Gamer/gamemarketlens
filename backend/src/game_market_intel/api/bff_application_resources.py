@@ -621,6 +621,7 @@ class BffApplicationResources:
                     "gml-security-v184-standing-tenth",
                     "gml-security-v185-standing-eleventh",
                     "gml-security-v186-standing-twelfth",
+                    "gml-security-v187-standing-successions",
                 }
             )
             revalidate: Callable[[UUID], None] | None = None
@@ -1331,6 +1332,7 @@ class BffApplicationResources:
                 {"gml-security-v184-standing-tenth"},
                 {"gml-security-v185-standing-eleventh"},
                 {"gml-security-v186-standing-twelfth"},
+                {"gml-security-v187-standing-successions"},
             ):
                 if self._observation is not None:
                     self._observation.comparison_adapter(

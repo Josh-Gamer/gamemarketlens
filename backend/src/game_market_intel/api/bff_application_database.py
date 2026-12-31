@@ -443,6 +443,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "gml-security-v184-standing-tenth",
                     "gml-security-v185-standing-eleventh",
                     "gml-security-v186-standing-twelfth",
+                    "gml-security-v187-standing-successions",
                 }:
                     from game_market_intel.storage.postgresql import (
                         experiment_registration,

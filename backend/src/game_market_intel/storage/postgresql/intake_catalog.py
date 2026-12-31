@@ -71,6 +71,7 @@ INTAKE_PROFILES = (
     "gml-security-v184-standing-tenth",
     "gml-security-v185-standing-eleventh",
     "gml-security-v186-standing-twelfth",
+    "gml-security-v187-standing-successions",
 )
 DUAL_RISK = (prior.CONTRACT, *INTAKE_PROFILES)
 REVISION = "r6it0165"

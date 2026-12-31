@@ -25,6 +25,9 @@ from tools.standing_extension import (
 
 type Balance = tuple[tuple[int, int], tuple[int, int]]
 
+# Structural ceiling only. The reviewed grant and earlier deadlines still apply.
+PAIR_INTERVAL = timedelta(minutes=100)
+
 
 @dataclass(frozen=True, slots=True, repr=False, kw_only=True)
 class FollowOnRecord(Renewal):
@@ -228,6 +231,7 @@ class FollowOn:
         eighth: Interval | None = None,
         ninth: Interval | None = None,
         tenth: Interval | None = None,
+        tail: tuple[Interval, ...] = (),
     ) -> Balance:
         self.readback(record, now)
         _timestamps(starts, deadline)
@@ -236,18 +240,24 @@ class FollowOn:
         first = self.amendment.previous
         earliest = max(first.ends, record.recorded)
         limit = min(self.until_at, self.ceiling)
-        earlier = (second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth)
         if (
             type(cycle) is not int
             or not 2 <= cycle <= MAX_CYCLE
-            or any(
+            or type(tail) is not tuple
+            or len(tail) != max(0, cycle - 12)
+        ):
+            raise Denied
+        slots = (second, third, fourth, fifth, sixth, seventh, eighth, ninth, tenth)
+        earlier = (*slots, *tail)
+        if (
+            any(
                 (cut is not None) != (n < cycle - 1) for n, cut in enumerate(earlier, 2)
             )
             or cycle != previous.cycle + 1
             or previous.cycle < self.previous.cycle
             or not earliest <= starts <= now < deadline <= limit
             or deadline - starts > timedelta(hours=3)
-            or (cycle in (11, 12) and deadline - starts > timedelta(minutes=100))
+            or (cycle >= 11 and deadline - starts > PAIR_INTERVAL)
             or any(row.expires > deadline for row in previous.history)
         ):
             raise Denied
@@ -325,6 +335,7 @@ class FollowOn:
         eighth: Interval | None = None,
         ninth: Interval | None = None,
         tenth: Interval | None = None,
+        tail: tuple[Interval, ...] = (),
     ) -> Balance:
         """Compare the new immutable opening after the write and on restart."""
         balance = self.before_enrol(
@@ -345,6 +356,7 @@ class FollowOn:
             eighth=eighth,
             ninth=ninth,
             tenth=tenth,
+            tail=tail,
         )
         _interval(installed)
         if (

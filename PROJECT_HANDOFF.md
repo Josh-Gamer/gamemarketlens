@@ -150,11 +150,16 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   [SC185](docs/project/runtime-baseline.md#sc185-production-adoption)
   restored intake (17085). The eleventh registration committed. Its
   local handoff exceeded 128 KiB before search. Independent readback
-  confirmed the stop and six empty ledgers (17125). Retain the full
-  1,100-minute history. Decision 17126 covers a single twelfth interval,
-  one new receiver for the same two targets and a cumulative 1,200
-  minutes. SC186 is a candidate. Verify both handoff sizes before
-  registration (17127). Retain the 180-second outer wait
+  confirmed the stop and six empty ledgers (17125).
+  [SC186](docs/project/runtime-baseline.md#sc186-production-adoption)
+  restored intake. Both handoffs fit the original limit (17127, 17631).
+  The twelfth registration used decision 17126 and the full cumulative
+  1,200 minutes. The first receiver failed during its opening read before
+  readiness. No search ran. Independent readback confirmed the stop and
+  six empty ledgers (17636). Preserve both unresolved Operator reads.
+  Separate subsequent interval approval from schema changes. Require
+  fresh authority and independent reconciliation for each successor.
+  Retain the 180-second outer wait
   for the two approved name slots (15984), the shared 120-second source
   budget, all earlier deadlines and the existing supplier limits.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
@@ -1532,7 +1537,11 @@ unsupported IDs or lookups, missing or malformed IDs, absent headers and
 recording failures. Use only redacted references within audit and retention
 rights. Automate isolated tests at every entry for observer recreation,
 process exit, restart, duplicate requests and IDs, lost replies and
-recovery. Preserve task isolation and blinding.
+recovery. Preserve task isolation and blinding. Diagnostic custody (8533)
+remains disabled in production. Under a separate grant, test the original
+seven-day maximum and earlier cutoffs across machine restart, loss of the
+database and a process pause or revocation between the last authority
+check and local file access. Independently reconcile cleanup on both sides.
 Preserve the last successful stage, first fault, timing and commit evidence
 through cancellation and cleanup. Distinguish inferred stages, cursor calls,
 driver dispatch, database receipt, execution, commit acknowledgment and
@@ -1555,7 +1564,10 @@ fallback diagnostics must identify an injected failure in the assembled
 version by safe stage and rule, even if its module name changed.
 Extend the 7833 output tests to statistics, redaction and `Trace.finish()`
 on success, first failure, commit confirmation, cleanup and independent
-readback. Verify each injection ran. Check stage, cause, transaction state,
+readback. Replay the missing supervisor statistics (17298, 17615) and
+assert the final receipt against the same clock used for the decision.
+Keep the child guard location ahead of subsequent pipe errors (17631,
+17663). Verify each injection ran. Check stage, cause, transaction state,
 correlation and unchanged outcomes. Reconcile ambiguity first. Prevent
 replay, duplicate charges and erroneous releases.
 
@@ -1573,7 +1585,9 @@ image (11888). Replay the SC182 preflight and independent reconciliation
 (15234, 15244). The old check allowed at most one password recheck.
 Three were confirmed, including one after its fixed cutoff. Replay
 SC185 (16660, 16665) with a frozen historical image and independently
-verified later activity. Check every affected table and binding so that
+verified later activity. For SC186 (17400, 17405), distinguish a same-day
+meter update and changed latest observation from a new metering day or
+a session or permission change. Check every affected table and binding so that
 a valid change passes and a substitution with the same totals fails.
 Vary both count and timing. Verify each change against the effective grant,
 independent accounting and current snapshot. Never turn observed counts
@@ -1597,7 +1611,10 @@ SQL, parameters and secrets. Keep unmeasured components unknown.
 After `25P03`, automatically reconnect and rerun the entire preflight on
 a fresh snapshot only while authority and time suffice and independent
 checks confirm a read-only operation with no writes or unresolved effects.
-Test expiry, revocation and ambiguous outcomes. Stop or reconcile first.
+Replay the Migration role's `25P03` (17500, 17505, 17593). Preserve the
+missing original rollback acknowledgment separately from the independent
+reconciliation and successful fresh snapshots. Test expiry, revocation
+and ambiguous outcomes. Stop or reconcile first.
 For pre-SQL failures distinguish stage estimates, cursor calls, driver
 dispatch, server execution and commit acknowledgement. A later readback
 must establish the original ledger, no active predecessor and sufficient

@@ -27,6 +27,7 @@ from game_market_intel.services.experiment_turn import Unconfirmed
         "gml-security-v184-standing-tenth",
         "gml-security-v185-standing-eleventh",
         "gml-security-v186-standing-twelfth",
+        "gml-security-v187-standing-successions",
     ],
 )
 @pytest.mark.parametrize("profile", [False, True])
