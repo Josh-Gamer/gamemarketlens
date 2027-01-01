@@ -15,7 +15,7 @@ from game_market_intel.storage.postgresql.security_contract import (
 
 def test_every_admitted_catalog_resolves_without_granting_future_capabilities() -> None:
     profiles = LEGACY_PROFILES | SECURITY_PROFILES
-    assert len(profiles) == 202
+    assert len(profiles) == 203
     latest_recovery = "gml-security-v58-model-followup"
     latest_sites = "gml-security-v60-selected-sites"
     accounting = "gml-security-v61-site-accounting"
@@ -334,6 +334,10 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
     assert standing_expired in profiles and application_capabilities(
         standing_expired
     ) == application_capabilities(standing_successions)
+    standing_replacement = "gml-security-v189-standing-replacement"
+    assert standing_replacement in profiles and application_capabilities(
+        standing_replacement
+    ) == application_capabilities(standing_expired)
     assert resume in profiles and application_capabilities(
         resume
     ) == application_capabilities(recheck)
@@ -458,6 +462,7 @@ def test_every_admitted_catalog_resolves_without_granting_future_capabilities() 
         standing_twelfth,
         standing_successions,
         standing_expired,
+        standing_replacement,
     }
     assert application_capabilities(prepublication) == (
         application_capabilities(edition_scope) | {"prepublication"}
@@ -1429,6 +1434,7 @@ def test_host_binds_the_exact_durable_panel_execution(
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     ):
         created = host.host_if_adopted(
             config,
@@ -1550,6 +1556,8 @@ def test_inventory_reports_paid_prefix_apart_from_this_window(
         "gml-security-v188-standing-successions",
         "r6ex0219",
         "gml-security-v188-standing-expired ",
+        "r6rp0220",
+        "gml-security-v189-standing-replacement ",
         "gml-security-v189-standing-expired",
     ],
 )

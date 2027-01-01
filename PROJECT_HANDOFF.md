@@ -197,7 +197,24 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   planned arrival time. No search was sent. The original service was
   restored (24970). The stop and readback (24978) confirmed six empty
   ledgers and 2,300 minutes allocated. Round 24 used its predecessor
-  read (25025). That read does not register a round or authorize dispatch.
+  read (25025). See the [acceptance index](#goal-3-acceptance-index)
+  for the two expired first tasks and the round 26 stop. The predecessor
+  check for round 27 (26425) is spent. Independent readback (27509)
+  confirmed the grant and 26 registered rounds using 2,600 minutes.
+  The registration marker is spent. Both Owner snapshots and the
+  Operator read found no new interval. All six counts were zero.
+  No search ran and no stop write was needed. The service and original
+  page were restored (27501). Preserve all three unknown read tickets.
+  The approved follow-up marker (27558) was unused. The original
+  window lacked the minimum 1,794 seconds for setup and tasks (27555).
+  Decision 27700 replaces that opportunity once within the original
+  overall term. SC189 is a candidate. Preserve the original grant and
+  append a separately audited replacement only for the unregistered
+  round after verified installation. Use one new marker, identity,
+  plan and fresh tickets. Allow at most three hours including recovery,
+  100 registered minutes and 2,700 minutes cumulative. Neither window
+  can reopen the other. All earlier limits still apply. No further
+  round, provider, observation or cost allowance was added.
   For rounds 24–27 only, decision 25167 allows the original service
   and same signed-in page to retain the minimal qualified choice in
   memory after a timely name confirmation. Count at most 600 seconds
@@ -475,7 +492,9 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     The original custodian and Web adapters (24873, 25042, 25203, 25207)
     used simulated rights and transaction witnesses. Verify the actual
     existing session and independent isolation and cleanup evidence.
-    Production startup, current rights, custody and measurement remain open.
+    Production startup, current rights, custody and measurement are open.
+    For the separate current permission check (27559) and the unresolved
+    earlier status see item 4 of the [acceptance index](#goal-3-acceptance-index).
     The eight indexes alone cannot establish execution bindings. Two
     separate metadata checks for generations 3 and 5–11 remain unused.
     If records are incomplete, 18600 allows the original custodian one
@@ -620,31 +639,59 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 ### Goal 3 acceptance index
 
 Read each row against [current evidence](#acceptance-by-workstream) and
-the [runtime record](docs/project/runtime-baseline.md). Historical receipts
-confer no permission. Partial evidence leaves a gate open. Mark a gate
-inapplicable only with the owner's explicit scope and rationale.
+the [runtime record](docs/project/runtime-baseline.md). January 1, 2027 UTC
+checkpoint through the independent readback (27509), the replacement
+approval (27700) and isolated catalog measurement (27783).
+Historical receipts confer no permission. Record
+any §21.1 exception with the owner's explicit scope and rationale.
 
-| §21 | State and next evidence required |
-| --- | --- |
-| 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
-| 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC172 are closed. Verify current permissions and independent commitments for both lanes. |
-| 3 | Partial. SC188 restoration passed (22380). Rounds 22 and 23 stopped without a submission (24278, 24978). The read before round 24 (25025) confirms stopped history only. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. Under §17.1(6), position 0 measures capacity once without dispatch. Checks 23973, 24821, 25042 and 25203 cover isolated stages only. Measure the 46 positions and 33 candidates in both directions. The 66 measurements alone cannot establish the number of calls. Verify both original bindings and the approved exchange (23611, 23901) before issue. Check seals and execution eligibility again before live review. Record actual arbitration, sealing and aggregation before claiming acceptance. |
-| 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
-| 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
-| 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
-| 8 | Pending unseen-sample and expansion decisions under the [study contract](docs/project/evidence-grounded-strategic-research.md). |
-| 9 | Isolated polling 6744 covers receipt loss and 60+ reads. Verify unattended ordinary and limited reports and recovery at product entry points. |
-| 10 | Partial. Reconcile cost, latency, recovery, reliability, five credential lifecycles and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades). Preserve unknowns. |
-| 11 | Owner adoption decision pending independent comparison. |
-| 12 | Await that decision before integrating the selected workflow. |
-| 13 | [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) phase one closed (9707, 9716). Retain eight groups, current weights and the two-group fallback (9535, 9555). [1414](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52437238358) covered 29,146 cases once with six skips. The 249.05 s group spread missed the 15% target. Across 1402–1404, 1406, 1410, 1412 and 1413, median time to green was 645 s, P90 941 s and median group spread 39.1%. No run met 15%. The group seven fetch alone took 382 s in 1413 (9646). Keep the interrupted 1411 and its rerun separate. Retain 1389 and 1391–1393 as collection and dependency controls. Defer performance work to §4A.15. |
-| 14 | Synchronize contracts, evidence and this index with the final build. |
-| 15 | Deliver the independent quality and adoption report with limitations and remaining risks. |
-| 16 | Verify §4.1 with before/after evidence for (1) handoff context, (2) task navigation, (3) authority and failure handling, (4) verification environment, (5) fact ownership and (6) scenario regressions. Check model efficiency separately. |
-| 17 | Public disclosure review open. Authorizations 6218/6220 are owner-confirmed for four competitor rows and one image only. Verify other [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Track exclusions and [text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) (isolated 6760). |
+| §21 | State and evidence | Remaining work and decisions |
+| --- | --- | --- |
+| 1 | Partial. Retain the Goal 2 freeze GML-G2-EVAL-20261213-B, CI 1172, five-stage default and six-stage candidate. SC188 restoration passed (22380). | Reconcile Goals 1 and 2, subsequent amendments, [responsibilities](docs/project/responsibilities.md) and the actual delivery build before sign-off. |
+| 2 | Partial. SC161 readback 5871 sealed 46 A2 positions across both games, with 42 answers and four protocol skips. Lifecycle and rollback checks 5710 were isolated. All review windows through SC172 closed. | Verify both lanes' present rights, original seals, independent commitments and recovery against the frozen inputs. Keep the original failures and charges. Do not collect or generate again. |
+| 3 | Partial. Production IGDB acceptance remains open. Rounds 22 and 23 stopped without submission (24278, 24978). After the predecessor check 25025, rounds 24 and 25 each stopped with one expired first search and no downstream activity (25478, 25978). | Complete all seven parts of §21(3). Round 26 stopped with six empty ledgers (26405). The round 27 grant was confirmed but registration did not persist (27509). Decision 27700 permits a single replacement for that unregistered round. The compatibility change still needs production acceptance. Verify all four operations, settlement and closure. |
+| 4 | Open. A2 blind review of Return of the Obra Dinn and Against the Storm has one complete R4 English unit eligible for revalidation and eleven outstanding units. Checks 23973, 24821, 25042, 25203, the Web factory (26254), wheel (26258) and alternative evidence checks (27172, 27473) cover offline stages only. | See the position 0 decision below. Establish measured feasibility and current paid-execution eligibility separately. Verify original signatures, independent ballots, omissions, objections, arbitration, sealing and aggregation before unblinding. |
+| 5 | Partial. Preserve the two charged failures at position 12, English recheck at 19 and the second game's citation failure at 8. Check 5649 found three unlocatable excerpts among 42 references. The replacement at 8 passed (5871). | Classify actual quality defects after scoring. Compare original and repaired outputs and regress each change on affected and unseen inputs without tuning to held-out games. |
+| 6 | Partial. Sealed research (5871) and individual repair records cover distinct stages. R1–R3 and late votes remain excluded. | Score the original final review, automatic revision, first visible delivery and later repairs separately for each game, arm and language. Keep first delivery primary and execution failures outside valid votes. |
+| 7 | Open. The earlier [Factorio delivery](docs/product/source-support.md#saved-factorio-delivery) covers its own sample only. | Verify each A2 game's actual Web report, Evidence view and downloaded PDF separately in all three languages. Record omissions, rendering and evidence links. |
+| 8 | Pending. Both methods missed five defects in every language across 18 offline holdouts (8789). The known cases (8777, 8782) cannot establish unseen wins. | Check both independent unseen results and all nine §12 thresholds under the [study contract](docs/project/evidence-grounded-strategic-research.md). The owner decides on expansion or an explicit §21.1 exception. |
+| 9 | Partial. Isolated polling 6744 covers lost receipts and more than 60 reads. Historical saved reports cover individual cases. | Verify ordinary and limited reports at product entry points for both uncapped accounts and the ordinary account. Include live model work, unattended completion, restart, cancellation, settlement and saved results. Count all accepted tasks and report refusals separately. |
+| 10 | Partial. Six internal transfers were independently verified on SC172–173. External exposure remains. SC188 restoration (22380) covers one migration. The 92-call USD 10.182955490 case (9711) is a scenario. | Reconcile measured cost, latency, recoverability, reliability and all five credential lifecycles. Verify §16.2.1 and [migration acceptance](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades) with comparable timings. Keep unknowns and count the six risks once. |
+| 11 | Awaiting independent A2 comparison. Adoption cannot be decided yet. | Present both workflows, limitations, cost and quality trade-offs for the owner's explicit choice. Retain the five-stage default pending that decision. |
+| 12 | Pending item 11. Candidate checks do not establish integration of a selected workflow. | After selection, verify the adopted path, ordinary default, compatibility, product behavior and independent engineering review on the delivered build. |
+| 13 | [§15.3](docs/contracts/contributing/verification-selection.md#comparing-pytest-schedules-153) phase one closed (9707, 9716). The 15% spread target was missed. [CI 1467](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/53140379632) passed for 9c015822 (25470). Web and Worker restoration is separate (25970, 26370, 27501). | Retain the scheduling evidence below. Confirm required CI, deployment and acceptance against the final build. Defer further scheduling optimization to §4A.15. |
+| 14 | Partial. This index and the [Goal 4A handoff](#goal-4a-handoff) provide navigation. | Synchronize contracts, evidence, open issues and final build references. Check all eight §21.3 handoff topics and that a new main conversation can resume from them. |
+| 15 | Open. Research seals and partial voting history do not yet support a final judgment. | Deliver the §21.2 independent quality and adoption report with per-game results, uncertainty, exclusions, residual risks and the owner's decision. |
+| 16 | Partial. Checks 7039 and 8347 cover earlier rule and navigation work. The static review at e8ddb54f covered 199 links and eight scenarios. | Show §4.1 before and after for handoff context, task navigation, authority and failure handling, verification environment, fact ownership and scenario regressions. Check model efficiency separately. |
+| 17 | Partial. Owner confirmations 6218/6220 cover four competitor rows and one image only. [Text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) 6760 were isolated. Review 8335 covered a ten-commit delta and sampled 18 Actions jobs. The six standard text checks found no matches across the next 78 commits through 9c015822 (27670). | Review meaning and redistribution rights separately. Check remaining and later changes, [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Record exclusions, correct and verify findings, and refer unresolved disclosure decisions to the owner. |
 
-Item 3(7) remains open. Isolated checks 7472 and 7508 reproduced P0002
+**Item 3 required coverage.** For admission (6210) exercise a fresh
+sample in both arms. Verify the original source seals and separate
+settlement records (5385, 5389). Preserve lookup 47's unresolved
+occupancy. For account C verify both names in order, original field
+states, eligibility, profiles, four confirmations and independent books.
+The isolated READY 4 in 21710 covers handoff only. Verify the other
+four IGDB entries, token lifecycle and risk controls separately.
+For unattended recovery distinguish R4's five autonomous contacts
+(6451–6465) from receipt-loss simulation (6176). Verify structured claims,
+all three check levels, omissions and independent locations in all six
+language and review paths. Use 5649, 9991 and 10055 as partial evidence.
+
+**Other IGDB entries.** The original four operations grant no permission
+for these entries. Use existing permissions where applicable and resolve
+only uncovered purposes, image rights, charges or production changes.
+The [source checks](docs/product/source-support.md#independent-observer-coverage)
+and [report turns](docs/product/source-support.md#report-turns) have
+different limits.
+
+| Entry | Evidence | Shortest remaining path |
+| --- | --- | --- |
+| Identity | Two isolated primary-game cases, each with four calls and six session checks. | Bind current product authority and delivery to the selected identity. Independently verify the selected ID and cross-source inventory. |
+| Images | Saved Factorio material covered two Web images and three PDF images. New previews were synthetic. | Bind the current preview to its parent and image rights. Check cache provenance, a single claim, CDN bytes and digest. Browser confirmation needs its own database support. |
+| Competition | Eight isolated contacts for fixed targets and peers. Automatic expansion was synthetic. | Activate the approved report channel separately. Verify target and peer permissions, expansion, actual delivery and separate pricing. |
+| Joint collection | Two isolated turns with four shared permits each. | Bind the ordinary source list to its report turn. Verify other sources continue, count each shared permit once and independently reconcile delivery of the whole report. |
+
+**Item 3(7).** Isolated checks 7472 and 7508 reproduced P0002
 for missing, incomplete, withdrawn and mismatched records. 7508 found
 an accepted task. Live lookup 7616 returned HTTP 200 with no task before
 registration. Only verified absence permits `found=false`. Keep 7373 and
@@ -656,6 +703,51 @@ Measure reconstruction, commit and readback separately. Check the launch
 margin at the exact cutoff (7625). Connection failure 7621 preceded SQL.
 Its cause remains unknown despite recovery. Verify safe error tracing
 without changing retry eligibility.
+For the same inputs compare the cost of reconstruction, window entry
+and launch (7438). Test high latency and lost acknowledgments offline.
+Keep admission, persistence, claim, dispatch and settlement distinct.
+Reconcile account A's redacted fees across the database, API, Web and
+three ledgers for R1 and the five same-position HTTP 500 responses.
+Verify the selected plan's trade-offs against both alternatives.
+
+**Item 4 decision.** Earlier reservations and signatures remain unknown.
+The independent audit (26820, 26959) lacks full coverage. A missing Web
+receipt cannot establish non-use. Decision 27559 separately allows one
+current permission check after disabling all earlier paths and independently
+confirming that no work remains in flight. Verify exclusive durable storage
+and independent readback for this decision before claiming it. Only the
+original session check, required audit, identity guard and single terms
+query are allowed. Roll back the dedicated transaction and verify idle
+state. Keep the ten-minute limit and earlier cutoffs. Offline checks
+27532, 27663, 27716 and 27755 used simulated evidence. Rebind both
+ends to the actual deployment and verify independent custody. Preserve
+the historical checks and single measurement as separate operations.
+Measure 46 positions including both orders of 33 candidates. Derive
+mandatory calls, conditional bounds and elapsed time separately. The
+66 request measurements alone do not determine actual calls. Verify
+overlapping limits, SDK bytes, token counts and original risk once.
+Use the private summary after independent readback. Keep D0 and D1
+unresolved without disposition evidence. Count V after D1 only.
+If each required role fits a single request, 0–33 additional calls change
+the 92-call reference by USD 0.255076 and 180 seconds per call (15592).
+With all 33 and all 11 arbitrations the estimate exceeds three hours
+by 2,185 seconds. Even if no frozen duty requires a model, later
+objections could require eleven D1 and eleven V requests. With full
+arbitration that case exceeds three hours by 205 seconds. Both are
+conditional. In 27550 a local projection checked numeric inputs against
+the same independent cut at the end of the reducer. Check 27556 covered
+handoff of synthetic totals to a test receiver, including refusal and
+withdrawal. Verify actual delivery and cleanup before relying on it.
+No operation or payment follows from those estimates.
+
+**Item 13 comparison.** Retain eight groups, current weights and the
+two-group fallback (9535, 9555). [1414](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52437238358)
+covered 29,146 cases once with six skips. Its 249.05 s spread missed the
+15% target. Across 1402–1404, 1406, 1410, 1412 and 1413, median time to
+green was 645 s, P90 941 s and median group spread 39.1%. No run met 15%.
+The group seven fetch alone took 382 s in 1413 (9646). Keep interrupted
+1411 and its rerun separate. Retain 1389 and 1391–1393 as collection and
+dependency controls.
 
 At Goal 3 final delivery, commit the [Goal 4A handoff](#goal-4a-handoff)
 and stop (§§21.2–21.3 and §22). Only the owner may start Goal 4A in a new
@@ -1458,7 +1550,40 @@ with permission checks for changes and revocation. Before unattended
 renewal verify preapproval, identity, role, revocation, version, usage,
 balance and independent deadlines. Never broaden scope, raise budgets,
 reset consumption, revive tickets or extend material access or custody.
-Use SC177–181 and the SC185 and SC187 cases in §§4A.6 and 4A.15.
+Use the cases from SC177–181, SC185 and SC187 in §§4A.6 and 4A.15.
+For an expired unused grant (27509, 27558, 27700), separate the decision,
+the permitted execution window and the recorded interval. Verify the
+original history, one approved replacement, exclusion of either duplicate
+and rejection of wrong identities, dates or scope. Fix the request,
+permission and planned start independently of the actual time of review.
+Verify one effective window across approval, issue, both receivers,
+registration, historical readback and supervision. Reject partial and
+complete stale assemblies before claim. The original grant must remain
+auditable without truncating its explicitly approved replacement. Check
+preparation against live time. Preserve the earliest applicable deadline
+and closing reserve. Separate simulation setup from ticket margin.
+Compare each renewal with a matched workload. The following observed
+baseline includes attempts that reached temporary deployment. Count
+only owner decisions granting rounds in the second column. Count other
+manual steps separately. Configuration deployments include setup and
+restoration. Exclude code releases and report those separately.
+
+| STANDING-01 attempts | Round decisions | Schema migrations for those rounds | Configuration deployments | Supervisor exit to restored Live, seconds | Complete four-task deliveries |
+| --- | --- | --- | --- | --- | --- |
+| SC177, round 4 | 1 (11838) | 1 (12393) | 2 (12399) | about 165 | 0/1 (12405) |
+| SC178, round 5 | 1 (12406) | 1 (12910) | 2 (12915) | about 99 | 0/1 (12920) |
+| SC188, rounds 22–27 | 1 (24000) | 0 | 12 | about 78, 99, 70, 86, 87, 72 | 0/6 attempts, five registered (27509) |
+
+Read the last row in order against 24270, 24970, 25470, 25970, 26370
+and 27501. Exclude the two earlier pre-deployment stops in round 27
+from these timings. The figures use two clocks and end at Live. Track
+instance exit, intake restoration and reconciliation separately.
+Rounds 4 and 5 had no submissions, so completion per submission is
+undefined. Across rounds 22–27 both submitted tasks expired. Neither
+was dispatched or delivered (0/2). See item 3 for the ledger evidence.
+SC187 introduced grant-based successors. SC188 had already
+changed the expired-task rules. Measure actual operator effort, all
+deployments and confirmed recovery before attributing any gain.
 Where the grant explicitly covers successors, register one successor
 and issue a fresh temporary identity without another owner prompt.
 First confirm loss of predecessor authority and either no work in flight
@@ -1503,7 +1628,16 @@ Measure acceptance and the parent recheck separately (23484).
 Replay rounds 19–21 (23066, 23356, 23404, 23856, 23878) with registration,
 startup and both readers on one timeline. Account for the 124.80-second
 startup and 76.00-second parent ticket age at READY. Record the binding
-deadline at publication separately from each reader's remaining time.
+deadline at publication and report each reader's remaining time separately.
+For rounds 24 and 25, measure confirmed idle to first BEGIN (136.952930 s
+in round 25) separately from connection age. Test opening on the first
+authorized recheck. Preserve eligibility and rollback checks. In round 26
+separate the READY acknowledgment from the next live control exchange.
+Distinguish missing control, revocation, expiry and a parent read error
+before interpreting later pipe and child failures. Replay the round 27
+clock refusal (27257) with independent host clocks and monotonic time.
+Require the original two-second bound after a host correction. A passing
+interval check cannot establish a precise clock offset.
 Distinguish a missing or changed task, a read failure and a failed
 permission check through the final supervisor. Preserve unknown causes.
 Replay the round 22 timeout (24256, 24270) through both Windows
@@ -1536,7 +1670,13 @@ claim, hand off and cover the full Owner ticket. Test exact expiry and
 crossing the cutoff during preparation. Insufficient time before a claim
 must leave the opportunity unused. After a claim, reconcile the original
 attempt before recovery, including on lost commit acknowledgment.
-Restart must never reset the claim.
+Preserve the claim across restarts. Replay interruption between claim,
+signature and Web acceptance (26959, 27473). Check issuer exclusivity,
+storage identity, durable readback and rollback resistance across restarts
+and releases. A missing file or Web receipt cannot establish non-use.
+Verify the startup fingerprint before reservation and bind the actual
+key on the signed frame. Confirm completion before releasing the active
+request (27663). Test loss on both sides of that transition.
 Ordinary reports must recover without experiment observers or human approval.
 Use the durable task and recovery checks below for both paths.
 Audit password safety at each protected entry and after waits or takeover.
@@ -1742,8 +1882,15 @@ on success, first failure, commit confirmation, cleanup and independent
 readback. Replay the missing supervisor statistics (17298, 17615) and
 check the final receipt against the same clock used for the decision.
 Validate the external launcher, receiver and filters together (23484).
-Retain the first transport failure, the status of any acknowledgment
-lookup and the parent's actual decision through cleanup.
+Record the first transport failure and acknowledgment lookup result.
+Preserve the parent's actual decision through cleanup. Replay the
+registration failure (27501, 27509, isolated 27518). Keep marker creation,
+send checks, each operation, commit and independent readback distinct.
+Assert that a readback failure cannot replace the first error. A marker
+or a cursor callback alone cannot prove that a statement ran.
+Check the strict pre-send reserve independently of transaction time
+(27652). Distinguish an identity check from the next margin check.
+Exception-return samples can include cleanup (27546).
 Keep the child guard location ahead of subsequent pipe errors (17631,
 17663). Verify each injection ran. Check stage, cause, transaction state,
 correlation and unchanged outcomes. Reconcile ambiguity first. Prevent
@@ -1813,7 +1960,14 @@ must establish the original ledger, no active predecessor and sufficient
 authority and time before bounded recovery. Test the narrow pre-SQL
 [read-only exception](docs/contracts/contributing/environment.md#migration-timing-and-interrupted-upgrades)
 with consecutive disconnects, competing successors and revocation during
-backoff. Never combine snapshots or replay writes.
+backoff. For interrupted pure reads after SQL begins (26708, 26713),
+verify executor and connection exit, no writes or in-flight work,
+exclusive takeover, renewed eligibility, a new plan and fresh tickets.
+Use whole snapshots. Preserve the unknown rollback. Compare SQLSTATE
+57014 (26486), the transaction reserve stop (26535) and the write-channel
+disconnect (26714). Keep the write failure separate from the independent
+reconciliation and the subsequent separately authorized stop (26405).
+Never combine snapshots or replay writes.
 
 **Connection loss and recovery (§4A.9, pending).** Apply the
 [durable cloud task rules](docs/contracts/contributing/engineering.md#durable-cloud-tasks)

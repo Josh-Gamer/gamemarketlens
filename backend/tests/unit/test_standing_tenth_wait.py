@@ -32,6 +32,7 @@ from game_market_intel.api.bff_tenth_wait import (
     SC186,
     SC187,
     SC188,
+    SC189,
     TenthWait,
 )
 from game_market_intel.authentication.business_session import authorization_scope
@@ -138,7 +139,7 @@ def _install(run: Run, ordinal: int, contract: str) -> ChoiceRelay:
     return relay
 
 
-@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187, SC188])
+@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187, SC188, SC189])
 @pytest.mark.parametrize("slot", [1, 3])
 def test_wait_requires_original_host_login_slot_and_intent(
     monkeypatch: pytest.MonkeyPatch, slot: int, contract: str
@@ -174,7 +175,7 @@ def test_wait_requires_original_host_login_slot_and_intent(
     run.neither()
 
 
-@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187, SC188])
+@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187, SC188, SC189])
 @pytest.mark.parametrize(
     ("slot", "elapsed", "earlier", "expected"),
     [(1, 5, 210, 125), (3, 125, 210, 180), (1, 125, 161, 161), (3, 156, 210, None)],

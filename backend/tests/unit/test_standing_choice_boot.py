@@ -41,6 +41,7 @@ if TYPE_CHECKING:
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     ],
 )
 @pytest.mark.parametrize("tenth", [False, True])

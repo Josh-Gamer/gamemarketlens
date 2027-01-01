@@ -239,6 +239,7 @@ def admit_administration_principal(
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     }:
         raise ValueError(_ERROR)
     signatures = SIGNATURES
@@ -303,6 +304,7 @@ def admit_administration_principal(
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     }:
         signatures |= {"read_administration_provider_health(uuid)"}
     if profile in {
@@ -362,6 +364,7 @@ def admit_administration_principal(
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     }:
         signatures |= {"read_provider_disposition(uuid)"}
     if profile in {
@@ -524,6 +527,7 @@ def admit_administration_principal(
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     }:
         signatures |= NOTIFICATION_SIGNATURES
     if profile in {
@@ -657,6 +661,7 @@ def admit_administration_principal(
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     }:
         signatures |= {
             "read_administration_risk_inventory(uuid,text,uuid,text)",

@@ -223,6 +223,7 @@ def admit_visual_catalog(
         "SELECT 'gml-security-v186-standing-twelfth'::text",
         "SELECT 'gml-security-v187-standing-successions'::text",
         "SELECT 'gml-security-v188-standing-expired'::text",
+        "SELECT 'gml-security-v189-standing-replacement'::text",
     }:
         snapshot = connection.execute(
             text(ARTWORK_SQL),
@@ -363,6 +364,7 @@ def admit_visual_catalog(
                 "SELECT 'gml-security-v186-standing-twelfth'::text",
                 "SELECT 'gml-security-v187-standing-successions'::text",
                 "SELECT 'gml-security-v188-standing-expired'::text",
+                "SELECT 'gml-security-v189-standing-replacement'::text",
             }
             else ARTWORK_CATALOG_SHA256
         )

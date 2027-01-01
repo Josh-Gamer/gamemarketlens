@@ -211,6 +211,10 @@ def admit_administration_version(connection: Connection) -> str:
         from game_market_intel.storage.postgresql import standing_expired_catalog
 
         standing_expired_catalog.admit_catalog(connection)
+    elif profile == "gml-security-v189-standing-replacement":
+        from game_market_intel.storage.postgresql import standing_replacement_catalog
+
+        standing_replacement_catalog.admit_catalog(connection)
     elif profile == "gml-security-v154-citation-recovery":
         from game_market_intel.storage.postgresql import citation_recovery_catalog
 

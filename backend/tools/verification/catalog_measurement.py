@@ -62,6 +62,7 @@ def isolated_pins(catalog: ModuleType) -> tuple[str, str, int]:
         position_zero_catalog,
         standing_eleventh_catalog,
         standing_expired_catalog,
+        standing_replacement_catalog,
         standing_successions_catalog,
         standing_tenth_catalog,
         standing_twelfth_catalog,
@@ -79,6 +80,8 @@ def isolated_pins(catalog: ModuleType) -> tuple[str, str, int]:
         return standing_successions_catalog.DISABLED
     if catalog is standing_expired_catalog:
         return standing_expired_catalog.DISABLED
+    if catalog is standing_replacement_catalog:
+        return standing_replacement_catalog.DISABLED
     return catalog.FULL_SHA256, catalog.COMPACT_SHA256, catalog.FULL_BYTES
 
 

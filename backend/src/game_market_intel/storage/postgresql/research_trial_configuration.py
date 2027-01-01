@@ -284,6 +284,7 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
             "gml-security-v186-standing-twelfth",
             "gml-security-v187-standing-successions",
             "gml-security-v188-standing-expired",
+            "gml-security-v189-standing-replacement",
             "gml-security-v34-report-custody",
             "gml-security-v30-bound-completion",
         }:

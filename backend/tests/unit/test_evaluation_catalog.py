@@ -874,6 +874,8 @@ def test_observation_validity_revision() -> None:
         ("r6su0218", "gmi_standing_twelfth"),
         ("r6su0218", "gmi_standing_expired"),
         ("r6ex0219", "gmi_standing_successions"),
+        ("r6ex0219", "gmi_standing_replacement"),
+        ("r6rp0220", "gmi_standing_expired"),
     ],
 )
 def test_standing_and_retirement_grants_cannot_substitute(
@@ -936,6 +938,7 @@ def test_standing_and_retirement_grants_cannot_substitute(
         (acceptance.standing_eleventh, acceptance.standing_twelfth),
         (acceptance.standing_twelfth, acceptance.standing_successions),
         (acceptance.standing_successions, acceptance.standing_expired),
+        (acceptance.standing_expired, acceptance.standing_replacement),
     ],
 )
 def test_rehearsal_rolls_back_before_readback(
@@ -1021,9 +1024,12 @@ def test_rehearsal_rolls_back_before_readback(
             acceptance.verify_standing_twelfth(migration)
         elif after is acceptance.standing_successions:
             acceptance.verify_standing_successions(migration)
-        else:
-            assert after is acceptance.standing_expired
+        elif after is acceptance.standing_expired:
+            assert before is acceptance.standing_successions
             acceptance.verify_standing_expired(migration)
+        else:
+            assert after is acceptance.standing_replacement
+            acceptance.verify_standing_replacement(migration)
     config = steps.upgrade.call_args.args[0]
     assert config.attributes["connection"] is writer
     writer.commit.assert_not_called()
@@ -1280,6 +1286,7 @@ def test_idle_requires_five_explicit_negatives(offset: int, flag: bool | None) -
         acceptance.standing_twelfth,
         acceptance.standing_successions,
         acceptance.standing_expired,
+        acceptance.standing_replacement,
     ],
 )
 def test_full_and_compact_catalog_sentinels(catalog: ModuleType) -> None:

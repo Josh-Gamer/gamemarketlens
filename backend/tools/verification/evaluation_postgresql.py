@@ -133,6 +133,9 @@ from game_market_intel.storage.postgresql import (
     standing_reentry_catalog as standing_reentry,
 )
 from game_market_intel.storage.postgresql import (
+    standing_replacement_catalog as standing_replacement,
+)
+from game_market_intel.storage.postgresql import (
     standing_resume_catalog as standing_resume,
 )
 from game_market_intel.storage.postgresql import (
@@ -220,6 +223,7 @@ __all__ = [
     "standing_twelfth",
     "standing_successions",
     "standing_expired",
+    "standing_replacement",
     "continuation",
     "disposition",
     "intake",
@@ -285,6 +289,7 @@ __all__ = [
     "verify_standing_twelfth",
     "verify_standing_successions",
     "verify_standing_expired",
+    "verify_standing_replacement",
     "verify_continuation",
     "verify_disposition",
     "verify_intake",
@@ -308,6 +313,7 @@ def _check(connection: Connection, contract: ModuleType) -> None:
         or contract is standing_twelfth
         or contract is standing_successions
         or contract is standing_expired
+        or contract is standing_replacement
     ):
         expected = contract.measurements(connection)
         assert catalog_fingerprint(full) == expected.full
@@ -574,6 +580,10 @@ def verify_standing_expired(migration: Engine) -> None:
     _exercise(migration, standing_successions, standing_expired)
 
 
+def verify_standing_replacement(migration: Engine) -> None:
+    _exercise(migration, standing_expired, standing_replacement)
+
+
 # Frozen compatibility set. New migration pairs require grouped measurements.
 LEGACY_PAIRS = (
     (prior, candidate),
@@ -679,6 +689,7 @@ def _exercise(
             (standing_eleventh, standing_twelfth),
             (standing_twelfth, standing_successions),
             (standing_successions, standing_expired),
+            (standing_expired, standing_replacement),
         ):
             raise ValueError("Unexpected revision pair.")
     with rollback_only(migration) as connection:

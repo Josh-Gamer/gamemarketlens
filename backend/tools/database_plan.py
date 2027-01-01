@@ -42,6 +42,8 @@ if TYPE_CHECKING:
         StandingFinalWrite,
         StandingReentryUpgrade,
         StandingReentryWrite,
+        StandingReplacementUpgrade,
+        StandingReplacementWrite,
         StandingResumeUpgrade,
         StandingResumeWrite,
         StandingReturnUpgrade,
@@ -75,6 +77,7 @@ if TYPE_CHECKING:
         | StandingTwelfthWrite
         | StandingSuccessionsWrite
         | StandingExpiredWrite
+        | StandingReplacementWrite
     )
     type _HistoryPlan = (
         ReviewPreparationUpgrade
@@ -91,6 +94,7 @@ if TYPE_CHECKING:
         | StandingTwelfthUpgrade
         | StandingSuccessionsUpgrade
         | StandingExpiredUpgrade
+        | StandingReplacementUpgrade
     )
 
 
@@ -218,6 +222,7 @@ class Scope:
             standing_final_catalog,
             standing_followon_catalog,
             standing_reentry_catalog,
+            standing_replacement_catalog,
             standing_resume_catalog,
             standing_return_catalog,
             standing_successions_catalog,
@@ -480,6 +485,10 @@ class Scope:
                 standing_successions_catalog.REVISION,
                 standing_successions_catalog.CONTRACT,
             ): standing_expired_catalog.REVISION,
+            (
+                standing_expired_catalog.REVISION,
+                standing_expired_catalog.CONTRACT,
+            ): standing_replacement_catalog.REVISION,
         }.get((self.revision, self.contract))
 
     @property
@@ -1109,6 +1118,10 @@ class Authority:
     def standing_expired_bound(self) -> bool:
         return self._upgrade_data == "standing_expired"
 
+    @property
+    def standing_replacement_bound(self) -> bool:
+        return self._upgrade_data == "standing_replacement"
+
     @contextmanager
     def _review_preparation(self, change: ReviewPreparationWrite) -> Iterator[None]:
         from tools.database_migration import ReviewPreparationWrite
@@ -1238,6 +1251,15 @@ class Authority:
             yield
 
     @contextmanager
+    def _standing_replacement(self, change: StandingReplacementWrite) -> Iterator[None]:
+        from tools.database_migration import StandingReplacementWrite
+
+        if type(change) is not StandingReplacementWrite:
+            raise Denied
+        with self._install_history(change):
+            yield
+
+    @contextmanager
     def _install_history(self, change: _HistoryWrite) -> Iterator[None]:
         """Consume one revision-specific installation, even on rollback."""
         from tools.database_migration import (
@@ -1257,6 +1279,8 @@ class Authority:
             StandingFinalWrite,
             StandingReentryUpgrade,
             StandingReentryWrite,
+            StandingReplacementUpgrade,
+            StandingReplacementWrite,
             StandingResumeUpgrade,
             StandingResumeWrite,
             StandingReturnUpgrade,
@@ -1341,6 +1365,11 @@ class Authority:
             and type(change.plan) is StandingExpiredUpgrade
         ):
             action = "standing_expired"
+        elif (
+            type(change) is StandingReplacementWrite
+            and type(change.plan) is StandingReplacementUpgrade
+        ):
+            action = "standing_replacement"
         else:
             raise Denied
         if self._reconciliation is not None:
@@ -1419,6 +1448,9 @@ class Authority:
 
     def standing_expired_checked(self, ticket: UUID) -> bool:
         return self.standing_expired_bound and self._preparation_checked == ticket
+
+    def standing_replacement_checked(self, ticket: UUID) -> bool:
+        return self.standing_replacement_bound and self._preparation_checked == ticket
 
     def observe_review_preparation(
         self,
@@ -1574,6 +1606,17 @@ class Authority:
             raise Denied
         return self._observe_history(c, target, until, plan)
 
+    def observe_standing_replacement(
+        self,
+        c: Connection,
+        target: Target,
+        until: datetime,
+        plan: StandingReplacementUpgrade,
+    ) -> str:
+        if not self.standing_replacement_bound:
+            raise Denied
+        return self._observe_history(c, target, until, plan)
+
     def _observe_history(
         self,
         c: Connection,
@@ -1593,6 +1636,7 @@ class Authority:
             standing_expired_upgrade,
             standing_final_upgrade,
             standing_reentry_upgrade,
+            standing_replacement_upgrade,
             standing_resume_upgrade,
             standing_return_upgrade,
             standing_successions_upgrade,
@@ -1609,6 +1653,7 @@ class Authority:
             StandingExpiredUpgrade,
             StandingFinalUpgrade,
             StandingReentryUpgrade,
+            StandingReplacementUpgrade,
             StandingResumeUpgrade,
             StandingReturnUpgrade,
             StandingSuccessionsUpgrade,
@@ -1651,6 +1696,10 @@ class Authority:
         ):
             verify_readback = standing_successions_upgrade.verify_readback
         elif type(plan) is StandingExpiredUpgrade and self.standing_expired_bound:
+            verify_readback = None
+        elif (
+            type(plan) is StandingReplacementUpgrade and self.standing_replacement_bound
+        ):
             verify_readback = None
         else:
             raise Denied
@@ -1708,6 +1757,8 @@ class Authority:
         self._preparation_sessions.add(pid)
         if type(plan) is StandingExpiredUpgrade:
             standing_expired_upgrade.verify_readback(c, plan.history, until, step)
+        elif type(plan) is StandingReplacementUpgrade:
+            standing_replacement_upgrade.verify_readback(c, plan.history, until, step)
         elif verify_readback is not None:
             verify_readback(c, plan.history, until, step)
         else:
@@ -1856,6 +1907,16 @@ class Authority:
         expected = (ticket, step, reviewed, proof)
         return (
             self.standing_expired_bound
+            and type(proof) is str
+            and self._preparation_read == expected
+        )
+
+    def observed_standing_replacement(
+        self, ticket: UUID, step: str, reviewed: str, proof: str
+    ) -> bool:
+        expected = (ticket, step, reviewed, proof)
+        return (
+            self.standing_replacement_bound
             and type(proof) is str
             and self._preparation_read == expected
         )
@@ -2012,6 +2073,7 @@ class Authority:
                 standing_expired_catalog,
                 standing_final_catalog,
                 standing_reentry_catalog,
+                standing_replacement_catalog,
                 standing_resume_catalog,
                 standing_return_catalog,
                 standing_successions_catalog,
@@ -2081,6 +2143,10 @@ class Authority:
                         successor == standing_expired_catalog.REVISION
                         and not self.standing_expired_checked(ticket)
                     )
+                    or (
+                        successor == standing_replacement_catalog.REVISION
+                        and not self.standing_replacement_checked(ticket)
+                    )
                 ):
                     raise Denied
         if action == "assess" and outcome is Outcome.ACK:
@@ -2116,6 +2182,7 @@ class Authority:
                 or self.standing_twelfth_bound
                 or self.standing_successions_bound
                 or self.standing_expired_bound
+                or self.standing_replacement_bound
             )
             and action in PREPARATION_CHECKS
             and outcome is Outcome.OK

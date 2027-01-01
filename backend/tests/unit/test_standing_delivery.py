@@ -90,6 +90,7 @@ def test_delivery_support_tracks_intake_after_client_confirmation() -> None:
         "gml-security-v186-standing-twelfth",
         "gml-security-v187-standing-successions",
         "gml-security-v188-standing-expired",
+        "gml-security-v189-standing-replacement",
     )
     for contract in INTAKE_PROFILES[since_followon:]:
         assert delivery.requires_client(contract, "name")

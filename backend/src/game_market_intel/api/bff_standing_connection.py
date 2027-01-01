@@ -25,7 +25,11 @@ from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job
 from game_market_intel.api.bff_standing_wait import Handoff, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
-from game_market_intel.api.bff_tenth_wait import SC188, SELECTION_SECONDS, WAIT_PROFILES
+from game_market_intel.api.bff_tenth_wait import (
+    SELECTION_PROFILES,
+    SELECTION_SECONDS,
+    WAIT_PROFILES,
+)
 from game_market_intel.api.bff_trial_identity import _CAPS
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity import transport as igdb
@@ -246,7 +250,7 @@ class StandingConnection:
         now = names._now()
         deadline = min(now + timedelta(seconds=remaining()), authority_end)
         selection_end = None
-        if host.contract == SC188 and submitted_at is not None:
+        if host.contract in SELECTION_PROFILES and submitted_at is not None:
             if submitted_at > now:
                 raise Unconfirmed()
             selection_end = min(

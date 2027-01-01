@@ -19,7 +19,7 @@ from game_market_intel.api import bff_client_confirmation as client
 from game_market_intel.api.bff_choice_qualification import CheckedRow
 from game_market_intel.api.bff_delivery_models import ConfirmDelivery
 from game_market_intel.api.bff_standing_handoff import ChoiceRelay
-from game_market_intel.api.bff_tenth_wait import SC188, selection_login
+from game_market_intel.api.bff_tenth_wait import SC188, SC189, selection_login
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as pin
@@ -36,11 +36,12 @@ def test_restricted_cycle(cycle: int) -> None:
 @pytest.mark.parametrize(
     "fault", ["none", "legacy", "late", "segment", "unqualified", "wrong", "revoked"]
 )
+@pytest.mark.parametrize("profile", [SC188, SC189])
 def test_selection_handoff(
-    monkeypatch: pytest.MonkeyPatch, ordinal: int, cycle: int, fault: str
+    monkeypatch: pytest.MonkeyPatch, ordinal: int, cycle: int, fault: str, profile: str
 ) -> None:
     s, _, db = fixture(monkeypatch)
-    s.host.contract = SC188
+    s.host.contract = profile
     start = s.db.now
     auth = replace(s.db.proof, deadline=start + timedelta(seconds=500))
     b = _service(auth.owner, auth.session, s.host.trial, start, s.host.build)
@@ -175,7 +176,7 @@ def test_selection_expiry_starts_before_offer(
         from tests.unit.test_standing_runtime import Run
 
     run = Run(monkeypatch)
-    _install(run, 3, SC188)
+    _install(run, 3, SC189)
     origin = run.now
     run.session = replace(run.session, deadline=origin + timedelta(seconds=session))
     run.now += timedelta(seconds=17)
