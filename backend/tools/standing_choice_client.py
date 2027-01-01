@@ -12,7 +12,7 @@ import ssl
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future
 from contextlib import contextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from hashlib import sha256
 from http.client import HTTPSConnection, RemoteDisconnected
@@ -41,6 +41,8 @@ _MAX = 2048
 SIGNED_SECONDS = presence.SIGNED_SECONDS
 CHOICE_SECONDS = 12
 PRESENCE_SECONDS = 16
+# Preserve the original local scheduling cushion after the protocol minimum.
+_SIGNAL_SCHEDULING_MARGIN_SECONDS = 0.5
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -95,6 +97,7 @@ class ChoiceFailure:
     proposed: int | None = None
     milestones: tuple[int, ...] = ()
     identity_us: int | None = None
+    lookup: ChoiceFailure | None = None
 
 
 @dataclass(slots=True, repr=False)
@@ -543,7 +546,7 @@ class ChoiceClient:
                 self._earliest - monotonic(),
                 (self._sent + presence.PERIOD - now).total_seconds(),
             )
-            return wait + 0.5
+            return wait + _SIGNAL_SCHEDULING_MARGIN_SECONDS
 
     def heartbeat(
         self,
@@ -555,6 +558,8 @@ class ChoiceClient:
         self._parent()
         trace = _trace or _Attempt("presence", "authorize", self._record)
         lost: list[ChoiceFailure] = []
+        lookup: list[ChoiceFailure] = []
+        query = None
         record = trace.record
         cfg = self._config
         try:
@@ -697,8 +702,18 @@ class ChoiceClient:
                         remaining()
                         question = presence.lookup(message)
 
+                        def lookup_remaining(*, full: bool = False) -> float:
+                            try:
+                                return remaining() if full else socket_budget()
+                            finally:
+                                # Preserve a tighter UTC limit before transport
+                                # cleanup records a monotonic-only observation.
+                                attempt.left = trace.left
+                                attempt.decision = trace.decision
+                                attempt.boundary = trace.boundary
+
                         def sign_lookup() -> bytes:
-                            remaining()
+                            lookup_remaining(full=True)
                             with self._lock:
                                 if (
                                     self._key is None
@@ -709,10 +724,19 @@ class ChoiceClient:
                                     raise Unsettled()
                                 return self._key.sign(question) + question
 
-                        query = _Attempt("receipt", "setup", lambda _: None)
-                        answer = _DIRECT_POST(
-                            cfg.origin, sign_lookup, _Budget(socket_budget, query)
+                        attempt = _Attempt(
+                            "receipt",
+                            "setup",
+                            lookup.append,
+                            sequence=sequence,
+                            started=monotonic(),
+                            stop=stop,
                         )
+                        query = attempt
+                        answer = _DIRECT_POST(
+                            cfg.origin, sign_lookup, _Budget(lookup_remaining, query)
+                        )
+                        query.stage = "acknowledgement"
                         if answer != presence.acknowledgement(message):
                             raise Unsettled()
                         recovered = True
@@ -747,7 +771,17 @@ class ChoiceClient:
             return self._sequence, stamp, end
         except BaseException as exc:
             if lost:
-                record(lost[0])
+                first = lost[0]
+                if query is not None:
+                    if not lookup:
+                        if recovered:
+                            query.stage = trace.stage
+                        query.left, query.decision = trace.left, trace.decision
+                        query.failed(exc)
+                    if lookup:
+                        detail = replace(lookup[0], boundary=trace.boundary)
+                        first = replace(first, lookup=detail)
+                record(first)
             trace.failed(exc)
             self.close()
             if not isinstance(exc, Exception):

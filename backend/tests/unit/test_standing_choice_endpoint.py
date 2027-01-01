@@ -29,11 +29,13 @@ from game_market_intel.storage.postgresql.standing_history import Unsettled
 from tools import standing_choice_client as local
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
     from pathlib import Path
 
 
 class Channel:
+    tick: Callable[[], float]
+
     def __init__(self, pair: Pair, *, qualification: bool = False) -> None:
         cfg = pair.config
         plan = cfg.binding
@@ -169,6 +171,7 @@ def channel(
     monkeypatch.setattr(local, "monotonic", clock)
     monkeypatch.setattr(presence, "monotonic", clock)
     instance = Channel(pair)
+    instance.tick = clock
     try:
         instance.client.heartbeat(lambda: True)
         yield instance
@@ -362,6 +365,8 @@ def test_edge_preferences_do_not_change_the_signed_body(
         ((12, 16, True), "no_budget", None, False),
         ((12, 16, True), "never_received", 404, False),
         ((12, 16, True), "lost_lookup", 200, False),
+        ((12, 16, True), "lookup_connect", None, False),
+        ((12, 16, True), "lookup_utc", None, False),
         ((12, 16, True), "other_ack", 200, False),
         ((12, 16, True), "wrong_signer", 404, False),
         ((12, 16, True), "server_revoked", 404, False),
@@ -409,6 +414,12 @@ def test_lost_presence_acknowledgement_is_read_once(
         links.append(link)
         if len(links) == 1 and loss == "prior_expiry":
             link.connect.side_effect = lambda: advance(9)
+        elif len(links) == 2 and loss == "lookup_connect":
+            link.connect.side_effect = TimeoutError()
+        elif len(links) == 2 and loss == "lookup_utc":
+            tick = channel.tick()
+            monkeypatch.setattr(local, "monotonic", lambda: tick)
+            link.connect.side_effect = lambda: advance(8)
         else:
             link.connect.side_effect = lambda: advance(0.25)
 
@@ -503,6 +514,32 @@ def test_lost_presence_acknowledgement_is_read_once(
         assert first is not None and client.closed
         if loss in ("partial_body_cleanup", "bad_length_cleanup"):
             assert (first.stage, first.reason) == ("body", "unsettled")
+        if loss in ("lookup_connect", "lookup_utc"):
+            assert len(links) == 2
+        if len(links) == 2:
+            assert first.stage == "response" and first.reason == "io"
+            detail = first.lookup
+            assert detail is not None and detail.operation == "receipt"
+            assert detail.sequence == first.sequence == 2
+            assert detail.elapsed_us is not None and detail.remaining_us is not None
+            assert detail.lookup is None
+            if loss == "lookup_connect":
+                assert (detail.stage, detail.reason) == ("connect", "timeout")
+                assert detail.write == "not_started" and detail.remaining_us > 0
+            elif loss == "lookup_utc":
+                assert detail.stage == "before_write" and detail.write == "not_started"
+                assert detail.boundary == "deadline" and detail.remaining_us < 0
+            elif loss == "lost_lookup":
+                assert (detail.stage, detail.reason) == ("response", "io")
+            elif loss == "other_ack":
+                assert (detail.stage, detail.reason) == ("acknowledgement", "unsettled")
+            elif loss in ("prior_expiry", "signed_expiry"):
+                assert detail.boundary in ("prior_lease", "deadline")
+                assert detail.remaining_us <= 0
+            else:
+                assert (detail.stage, detail.status) == ("headers", 404)
+        else:
+            assert first.lookup is None
         with pytest.raises(Unsettled):
             client.heartbeat(lambda: True)
         assert client.failure is first
