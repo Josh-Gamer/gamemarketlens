@@ -1,5 +1,7 @@
 import type { AccountSession } from "./accountSession";
-import { requireCurrent, sha256Hex, type RelationStates, type RequestPermit } from "./bffTransport";
+import {
+  requireCurrent, sha256Hex, type ChoiceDeadline, type NameDeadline, type RelationStates, type RequestPermit
+} from "./bffTransport";
 import { instant, keys, researchEnvelopeGuard } from "./bffWire";
 import {
   isGameIdentityMatchResolveData, type GameIdentityMatchResolveData, type GameIdentityMatchResolveRequest
@@ -18,7 +20,8 @@ function validChallenge(value: string): boolean {
 }
 
 type Delivery =
-  | { lane: "name"; data: GameIdentityMatchResolveData; request: GameIdentityMatchResolveRequest }
+  | { lane: "name"; data: GameIdentityMatchResolveData; request: GameIdentityMatchResolveRequest;
+      onSelection?: (until: ChoiceDeadline | null) => void }
   | { lane: "profile"; data: unknown; id: number; title: string; ordered?: OrderedProfile }
   | { lane: "identity"; data: JointIdentity; request: unknown }
   | { lane: "preview"; data: JointIdentity; blob: Blob; kind: "artwork" | "cover" | "screenshot";
@@ -121,31 +124,44 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
   const sessionEnd = session ? Math.min(Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at)) : 0;
 
   return async (data: GameIdentityMatchResolveData, challenge?: string, qualifiedName?: string,
-    states?: RelationStates, received?: { utcMs: number; monotonicMs: number }) => {
-    // Bound both submission-to-selection and result retention from the original clocks.
-    const budget = received ? 180_000 : 120_000;
-    const until = Math.min(started + budget, sessionEnd, received?.utcMs ?? Infinity);
-    const ticks = Math.min(startTick + (until - started), received?.monotonicMs ?? Infinity);
-    const current = () => !lifetime.signal.aborted && !signal?.aborted && searches.get(account) === lifetime &&
-      account.snapshot().epoch === epoch && account.snapshot().status === "authenticated" &&
-      Date.now() < until && performance.now() < ticks;
+    states?: RelationStates, received?: NameDeadline, retained?: ChoiceDeadline | null) => {
+    // Receipt, qualification and field visibility always use the original clocks.
+    const limit = (budget: number, ...bounds: ChoiceDeadline[]): ChoiceDeadline => {
+      const utcMs = Math.min(started + budget, sessionEnd, ...bounds.map(b => b.utcMs));
+      return { utcMs, monotonicMs: Math.min(startTick + utcMs - started, ...bounds.map(b => b.monotonicMs)) };
+    };
+    const original = received ? limit(180_000, received) : limit(120_000);
+    const remaining = (end: ChoiceDeadline) => Math.min(end.utcMs - Date.now(), end.monotonicMs - performance.now());
+    const current = (end = original) => !lifetime.signal.aborted && !signal?.aborted &&
+      searches.get(account) === lifetime && account.snapshot().epoch === epoch &&
+      account.snapshot().status === "authenticated" && remaining(end) > 0;
     // Declared results stay read-only even if name confirmation failed or timed out.
     offers.set(data, { owner: account, epoch, offer: unavailable });
     if (!current() || (!challenge && !states)) return;
     const selections = new Map<ProfileRow, Selection>();
+    const fields = new AbortController();
+    const clearFields = () => {
+      states = undefined;
+      fields.abort();
+    };
     const close = () => lifetime.abort();
     const unregister = account.cleanupOnInvalidation(close);
     signal?.addEventListener("abort", close, { once: true });
-    const timer = setTimeout(close, Math.min(until - Date.now(), ticks - performance.now()));
+    let selectionTimer: ReturnType<typeof setTimeout> | undefined;
+    const timer = setTimeout(() => {
+      clearFields();
+      if (selectionTimer === undefined) close();
+    }, remaining(original));
     lifetime.signal.addEventListener("abort", () => {
-      states = undefined;
+      clearFields();
       selections.clear();
       clearTimeout(timer);
+      clearTimeout(selectionTimer);
       signal?.removeEventListener("abort", close);
       unregister();
     }, { once: true });
     // A confirmed list can carry field states even when selection stays closed.
-    const relations = states && { expires: lifetime.signal,
+    const relations = states && { expires: fields.signal,
       read: (owner: AccountSession) => owner === account && current() ? states : undefined };
     if (relations) offers.set(data, { owner: account, epoch, offer: { ...unavailable, relations, discard: close } });
     if (!challenge || !validChallenge(challenge) || !challenge.startsWith("0")) return;
@@ -165,13 +181,27 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
       selections.set(choice, selection);
     }
     if (!selections.size || (qualifiedName !== undefined && selections.size !== 1)) return;
+    let choice = original;
+    if (qualifiedName !== undefined && retained !== undefined) {
+      // Only the original matching wait hint and a timely, qualified acknowledgement
+      // can retain the single choice. Measure from search start, never from the ACK.
+      if (!received || !retained || !current()) return;
+      choice = limit(600_000, received.scope, retained);
+      if (!current(choice) || !navigator.onLine) {
+        close();
+        return;
+      }
+      window.addEventListener("offline", close, { once: true });
+      lifetime.signal.addEventListener("abort", () => window.removeEventListener("offline", close), { once: true });
+      selectionTimer = setTimeout(close, remaining(choice));
+    }
     const offer: OrderedProfile = {
       relations,
-      get rows() { return Object.freeze([...selections.keys()]); },
+      get rows() { return Object.freeze(remaining(choice) > 0 ? [...selections.keys()] : []); },
       closed: lifetime.signal,
       discard: close,
       take(owner, row) {
-        const selected = owner === account && current() && !profilePending(account) ? selections.get(row) : undefined;
+        const selected = owner === account && current(choice) && !profilePending(account) ? selections.get(row) : undefined;
         close();
         if (selected) hold(account, lifetime.signal);
         return selected ?? null;
@@ -214,6 +244,7 @@ export async function confirmDelivery(
     account.observeFailure(reply, permit);
     requireCurrent(permit, signal);
     if (!reply.ok || reply.warnings.length || !currentDelivery(delivery)) return false;
+    if (delivery.lane === "name" && reply.selectionUntil !== undefined) delivery.onSelection?.(reply.selectionUntil);
     if (delivery.lane === "profile" && delivery.ordered) {
       const held = pending.get(account);
       if (!held || held.signal !== delivery.ordered.closed) return false;

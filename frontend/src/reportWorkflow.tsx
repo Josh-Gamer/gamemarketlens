@@ -42,7 +42,7 @@ import {
   type AutomaticReportPresentationData, type AutomaticReportHistoryCaptureStatus
 } from "./automaticResearchReport";
 import { isGameIdentityMatchResolveData, type GameIdentityMatchResolveRequest } from "./gameIdentityMatches";
-import { requireCurrent, staleRequest, type BffOperation, type BffReply } from "./bffTransport";
+import { requireCurrent, staleRequest, type BffOperation, type BffReply, type ChoiceDeadline } from "./bffTransport";
 import { createProductRequests } from "./researchProductRequests";
 import { PRODUCT_REQUEST_MESSAGES, productStatusEnvelope } from "./researchProductStatus";
 import { JOB_ADMISSION_MESSAGES, PRODUCT_ADMISSION_MESSAGES } from "./researchProductAdmission";
@@ -273,15 +273,16 @@ export function createReportWorkflow(account: AccountSession | null) {
         const search = result.data;
         const matches = isTrialSearch(search, input) && search.ends_at === null &&
           search.canonical_sources?.includes("IGDB") ? search.matches : null;
+        let selectionUntil: ChoiceDeadline | null | undefined;
         const confirmed = matches && await confirmDelivery(account, permit, controller.signal, result.resultChallenge,
-          { lane: "name", data: matches, request: input });
+          { lane: "name", data: matches, request: input, onSelection: until => { selectionUntil = until; } });
         if (!permit.current()) await permit.confirmed?.(controller.signal);
         requireCurrent(permit, controller.signal);
         if (matches && result.orderedProfile) {
           const selectable = confirmed && result.orderedProfile !== "ordered-z1-blocked";
           await offer?.(matches, selectable ? result.resultChallenge : undefined,
             result.orderedProfile === "ordered-z1" ? input.game_name : undefined,
-            confirmed ? result.relationStates : undefined, result.orderedUntil);
+            confirmed ? result.relationStates : undefined, result.orderedUntil, selectionUntil);
           if (!permit.current()) await permit.confirmed?.(controller.signal);
           requireCurrent(permit, controller.signal);
         }

@@ -51,9 +51,12 @@ function relationStates(value: string | null, challenge: string): RelationStates
 }
 
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
+export type ChoiceDeadline = Readonly<{ utcMs: number; monotonicMs: number }>;
+export type NameDeadline = ChoiceDeadline & { scope: ChoiceDeadline };
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   resultChallenge?: string;
-  orderedUntil?: { utcMs: number; monotonicMs: number };
+  orderedUntil?: NameDeadline;
+  selectionUntil?: ChoiceDeadline | null;
   relationStates?: RelationStates;
   orderedProfile?: true | "ordered-z1" | "ordered-z1-blocked";
   productState?: { requestId: string; state: ProductStatus["state"] } } |
@@ -366,9 +369,13 @@ export class BffTransport {
     if (!hint || hint[2] === hint[3] || hint.slice(2).includes("0".repeat(64))) return;
     const utcMs = Math.min(Number(hint[1]) * 1000,
       Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at));
-    const date = headers.get("Date");
-    const monotonicMs = started + utcMs - (date ? Math.max(Date.now(), Date.parse(date) + 1000) : Date.now());
+    const monotonicMs = this.#cutoffTick(headers, started, utcMs);
     if (monotonicMs > performance.now()) this.#nameWaits.set(session, { pins: hint.slice(2), utcMs, monotonicMs });
+  }
+
+  #cutoffTick(headers: Headers, started: number, utcMs: number) {
+    const date = headers.get("Date");
+    return started + utcMs - (date ? Math.max(Date.now(), Date.parse(date) + 1000) : Date.now());
   }
 
   async #nameWait(session: SessionSummary, wire: string, permit: RequestPermit) {
@@ -478,6 +485,7 @@ export class BffTransport {
       return await exchange(operation, path, init, permit, maxResponse, deadline, (response, bytes): BffReply<T> => {
           // Capture complete receipt before parsing. Neither validation nor confirmation renews it.
           const until = hint && left > 0 ? {
+            scope: { utcMs: hint.utcMs, monotonicMs: hint.monotonicMs },
             utcMs: Math.min(hint.utcMs, Date.now() + 120_000),
             monotonicMs: Math.min(hint.monotonicMs, performance.now() + 120_000)
           } : undefined;
@@ -560,6 +568,21 @@ export class BffTransport {
                   ...(states && { relationStates: states }),
                   ...(ordered && { orderedProfile: mode === "ordered-v1" ? true as const : mode }) };
               }
+            }
+            const header = response.headers.get("X-GML-Selection-Until");
+            if (operation === "prepareTrial" && header !== null && record(options.body) &&
+                options.body.action === "confirm_delivery" && record(value.data) &&
+                value.data.action === "confirm_delivery" && value.data.challenge === options.body.challenge) {
+              // A malformed or mismatched decision cannot fall back to the legacy offer.
+              const decision = /^z24\.(0[0-9a-f]{63})\.([1-9]\d{9})$/.exec(header);
+              const utcMs = decision && decision[1] === value.data.challenge ? Number(decision[2]) * 1000 : 0;
+              // An absolute lease cannot be extended on the strength of a slow local clock.
+              const date = response.headers.get("Date");
+              const stamped = date !== null && Number.isFinite(Date.parse(date)) &&
+                new Date(date).toUTCString() === date;
+              const monotonicMs = stamped ? this.#cutoffTick(response.headers, requestStarted, utcMs) : 0;
+              return { ok: true, data: value.data, warnings: value.warnings,
+                selectionUntil: monotonicMs > performance.now() && utcMs > Date.now() ? { utcMs, monotonicMs } : null };
             }
             return { ok: true, data: value.data, warnings: value.warnings };
           }

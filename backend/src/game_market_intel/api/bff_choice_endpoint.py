@@ -182,13 +182,22 @@ class Receiver:
             self._next += 2
         try:
             budget = self.remaining(issued, cutoff, reading=reading)
-            async with asyncio.timeout(budget):
+            async with asyncio.timeout(budget) as transfer:
                 # The event loop still has to accept the commit notification.
                 event = await asyncio.to_thread(
                     relay.take, challenge, parent, number=number, until=cutoff
                 )
                 if event.witnessed >= issued:
                     raise Unconfirmed()
+                if event.transfer_end is not None and event.transfer_end < cutoff:
+                    cutoff = event.transfer_end
+                    bound = transfer.when()
+                    if bound is None:
+                        raise Unconfirmed()
+                    current = asyncio.get_running_loop().time()
+                    transfer.reschedule(
+                        min(bound, current + self.remaining(issued, cutoff))
+                    )
                 body = wire.encode_reply(event, data[64:])
                 self.remaining(issued, cutoff)
                 response = Response(

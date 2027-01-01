@@ -7,7 +7,7 @@ import re
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -25,7 +25,7 @@ from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job
 from game_market_intel.api.bff_standing_wait import Handoff, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
-from game_market_intel.api.bff_tenth_wait import WAIT_PROFILES
+from game_market_intel.api.bff_tenth_wait import SC188, SELECTION_SECONDS, WAIT_PROFILES
 from game_market_intel.api.bff_trial_identity import _CAPS
 from game_market_intel.authentication.business_session import current_authorization
 from game_market_intel.identity import transport as igdb
@@ -212,6 +212,8 @@ class StandingConnection:
         parent: ResearchTrialWindow,
         permissions: TrialPermissions,
         remaining: Callable[[], float],
+        *,
+        submitted_at: datetime | None = None,
     ) -> Handoff:
         """Only a short-lived intent. The discovery run has not begun."""
         base = self.controller
@@ -235,13 +237,23 @@ class StandingConnection:
         original = GameIdentityMatchResolveRequest.model_validate(request.model_dump())
         search = Search(mode="name", **original.model_dump())
         key = Key(proof, trial, host.build, operation, search)
-        deadline = min(
-            names._now() + timedelta(seconds=remaining()),
+        authority_end = min(
             proof.admission_deadline,
             parent.ends_at,
             permissions.retention_until or parent.ends_at,
             base.window.ends,
         )
+        now = names._now()
+        deadline = min(now + timedelta(seconds=remaining()), authority_end)
+        selection_end = None
+        if host.contract == SC188 and submitted_at is not None:
+            if submitted_at > now:
+                raise Unconfirmed()
+            selection_end = min(
+                authority_end,
+                base.window.lease_end(submitted_at),
+                submitted_at + timedelta(seconds=SELECTION_SECONDS),
+            )
 
         def active() -> bool:
             return (
@@ -250,7 +262,10 @@ class StandingConnection:
                 and names._now() < deadline
             )
 
-        return await_offer(Job(base, key, proof.session, deadline, active), remaining)
+        job = Job(
+            base, key, proof.session, deadline, active, selection_end=selection_end
+        )
+        return await_offer(job, remaining)
 
     def admit(
         self,

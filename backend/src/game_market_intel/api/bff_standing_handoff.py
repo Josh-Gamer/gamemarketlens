@@ -57,6 +57,8 @@ class SelectionEvent:
     candidate: str
     witnessed: datetime
     qualification: str | None = None
+    # Local send guard only. Never serialized in the choice protocol.
+    transfer_end: datetime | None = None
 
     def __reduce__(self) -> Never:
         raise TypeError("Transient event.")
@@ -135,6 +137,7 @@ class ChoiceRelay:
         self._login: str | None = None
         self._list: tuple[str, IdPairs] | None = None
         self._confirmed = False
+        self._selection_end: datetime | None = None
         self._event: SelectionEvent | None = None
         self._checked: CheckedRow | None = None
         self._ready = False
@@ -155,6 +158,7 @@ class ChoiceRelay:
         timer, self._timer = self._timer, None
         self._list = None
         self._confirmed = False
+        self._selection_end = None
         self._event = None
         self._checked = None
         self._ready = False
@@ -376,6 +380,7 @@ class ChoiceRelay:
         until: datetime,
         *,
         checked: CheckedRow | None = None,
+        selection_end: datetime | None = None,
     ) -> None:
         """Only after the original presentation transaction has committed."""
         with self._step() as at:
@@ -401,11 +406,31 @@ class ChoiceRelay:
             ):
                 raise Unconfirmed()
             self._checked = checked
+            b = self._binding
+            if (
+                checked is not None
+                and isinstance(b, ServiceRound)
+                and b.wait is not None
+                and b.wait.retains(session)
+            ):
+                if selection_end is None or checked.challenge != challenge:
+                    raise Unconfirmed()
+                require_utc(selection_end)
+                if not at < selection_end <= window.lease_end(at):
+                    raise Unconfirmed()
+                # Keep the original deadline through client and SQL confirmation.
+                self._selection_end = selection_end
             self._list = (challenge, pairs)
 
     def confirmed(
-        self, window: Window, session: UUID, challenge: str, receipt: str
-    ) -> None:
+        self,
+        window: Window,
+        session: UUID,
+        challenge: str,
+        receipt: str,
+        *,
+        authorization_end: datetime | None = None,
+    ) -> datetime | None:
         """Require the original client's independent list acknowledgement."""
         with self._step():
             if self._list is None:
@@ -421,6 +446,17 @@ class ChoiceRelay:
             self._confirmed = True
             if not pairs:
                 self._stop()
+            if self._selection_end is None:
+                return None
+            if authorization_end is None or self._checked is None:
+                raise Unconfirmed()
+            require_utc(authorization_end)
+            at = self._check()
+            end = min(self._selection_end, authorization_end)
+            if at >= end:
+                raise Unconfirmed()
+            self._arm(at, end)
+            return end
 
     def select(
         self,
@@ -468,7 +504,14 @@ class ChoiceRelay:
                 raise Unconfirmed()
             self._checked = None
             self._event = SelectionEvent(
-                challenge, parent, pairs, game, selected[0], seen, stamp
+                challenge,
+                parent,
+                pairs,
+                game,
+                selected[0],
+                seen,
+                stamp,
+                self._until if self._selection_end is not None else None,
             )
             self._list = None
             self._confirmed = False
@@ -524,7 +567,7 @@ class ChoiceRelay:
                 raise Unconfirmed()
             self._clear()
             self._slot += 1
-            # The original name deadline governs selection and transfer.
+            # The choice deadline travels with the event until its final write.
             # Once erased, only the profile's own confirmation is outstanding.
             self._profile = parent
             self._arm(at, profile_until)

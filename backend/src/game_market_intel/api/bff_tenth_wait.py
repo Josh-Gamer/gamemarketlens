@@ -16,6 +16,27 @@ SC188 = "gml-security-v188-standing-expired"
 WAIT_PROFILES = (SC184, SC185, SC186, SC187, SC188)
 FORMAT = "standing-choice-z10-v1"
 WAIT_SECONDS = 180
+SELECTION_SECONDS = 600
+_SELECTION_CYCLES = range(24, 28)
+
+
+def selection_login(
+    plan: str, first: str, third: str, original: str, cycle: int
+) -> str:
+    """Decision 25167. Bind both intents to the reviewed per-round plan."""
+    if type(cycle) is not int or cycle not in _SELECTION_CYCLES:
+        raise ValueError("Invalid selection cycle.")
+    return digest(
+        [
+            "standing-selection-v1",
+            cycle,
+            plan,
+            first,
+            third,
+            original,
+            SELECTION_SECONDS,
+        ]
+    )
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -36,7 +57,18 @@ class TenthWait:
         if type(session) is not UUID or not session.int:
             return False
         original = sha256(str(session).encode("ascii")).hexdigest()
-        return self.login == digest(["standing-z10-wait-login-v1", self.plan, original])
+        legacy = digest(["standing-z10-wait-login-v1", self.plan, original])
+        return self.login == legacy or self.retains(session)
+
+    def retains(self, session: UUID) -> bool:
+        if type(session) is not UUID or not session.int:
+            return False
+        original = sha256(str(session).encode("ascii")).hexdigest()
+        return any(
+            self.login
+            == selection_login(self.plan, self.first, self.third, original, n)
+            for n in _SELECTION_CYCLES
+        )
 
     def receipt(self, receiver: str) -> str:
         return digest([FORMAT, receiver, self.first, self.third, self.login])

@@ -86,11 +86,7 @@ export default function ProfileReview({ account, ordered }: ReviewProps) {
   </PrivateSessionGate> : null;
 }
 
-function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }) {
-  const language = useWebsiteLanguage();
-  const t = copy[language];
-  const prompt = orderedCopy[language];
-  const expiry = ordered?.relations?.expires ?? ordered?.closed;
+function useExpired(expiry?: AbortSignal) {
   const [expired, setExpired] = useState(expiry?.aborted ?? false);
   useEffect(() => {
     if (!expiry) return;
@@ -99,8 +95,16 @@ function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }
     else expiry.addEventListener("abort", close);
     return () => expiry.removeEventListener("abort", close);
   }, [expiry]);
-  const closed = expired || ordered?.closed.aborted;
-  const states = expired ? undefined : ordered?.relations?.read(account);
+  return expired || expiry?.aborted;
+}
+
+function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }) {
+  const language = useWebsiteLanguage();
+  const t = copy[language];
+  const prompt = orderedCopy[language];
+  const closed = useExpired(ordered?.closed);
+  const fieldsExpired = useExpired(ordered?.relations?.expires);
+  const states = fieldsExpired ? undefined : ordered?.relations?.read(account);
   const [target, setTarget] = useState({ name: "", id: "" });
   const [phase, setPhase] = useState<"hint" | "busy" | "stop" | "ok">("hint");
   const [result, setResult] = useState<Evidence>();

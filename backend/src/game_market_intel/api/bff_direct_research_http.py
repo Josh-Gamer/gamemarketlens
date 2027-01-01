@@ -507,11 +507,18 @@ async def _authorized_operation(
                         headers=dict(common.SECURITY_HEADERS),
                     )
                 supplement = action_result
+            response_headers = dict(common.SECURITY_HEADERS)
             if operation == "prepare_trial" and type(request) is ConfirmDelivery:
                 from .bff_client_confirmation import confirm
 
                 receipt = await common.await_worker(
-                    partial(confirm, runtime._trial, context.user_id, request)
+                    partial(
+                        confirm,
+                        runtime._trial,
+                        context.user_id,
+                        request,
+                        headers=response_headers,
+                    )
                 )
                 body = encode_envelope(ResearchEnvelope(data=receipt), 512)
                 prepared = None
@@ -652,7 +659,7 @@ async def _authorized_operation(
                 return Response(
                     body,
                     media_type="application/json",
-                    headers=dict(common.SECURITY_HEADERS),
+                    headers=response_headers,
                 )
             return await publish_with_initial_language(
                 runtime, value.metadata, context, prepared, product=product

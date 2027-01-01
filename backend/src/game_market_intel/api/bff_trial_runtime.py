@@ -230,6 +230,7 @@ class BffTrialResearch:
         self.require_owner(owner)
         scheduled = self.source_gate.scheduled
         before = asyncio.get_running_loop()
+        submitted_at = names._now()
         started = before.time()
         source_deadline = started + SEARCH_SCOPE_SECONDS if scheduled else None
         window = await await_worker(partial(self.admission.window, owner, start=True))
@@ -279,6 +280,7 @@ class BffTrialResearch:
                         window,
                         staged_permissions,
                         remaining,
+                        submitted_at=submitted_at if extended else None,
                     ),
                     on_cancel=cancelled.set,
                 )

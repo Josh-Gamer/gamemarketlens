@@ -189,9 +189,23 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   (23856, 23878). Preserve the unknown cause and all 2,100 allocated
   minutes. Decision 24000 covers only rounds 22–27 in order, up to
   100 minutes each and 2,700 cumulative. Round 22 used its predecessor
-  read (24006). No registration or business acceptance is established
-  by that read. Before each successor verify the repair, independent
-  review, matching build, current authority, fresh identity and prior
+  read (24006) and registered. The receiver stopped before READY.
+  The original service was restored (24270). Independent readback
+  confirmed the stop, six empty ledgers and 2,200 minutes allocated
+  (24278). The precise delay remains unknown. Round 23 reached READY after
+  the startup change (24528, 24765, 24773). The submission missed the
+  planned arrival time. No search was sent. The original service was
+  restored (24970). The stop and readback (24978) confirmed six empty
+  ledgers and 2,300 minutes allocated. Round 24 used its predecessor
+  read (25025). That read does not register a round or authorize dispatch.
+  For rounds 24–27 only, decision 25167 allows the original service
+  and same signed-in page to retain the minimal qualified choice in
+  memory after a timely name confirmation. Count at most 600 seconds
+  from search start. Enforce earlier lease and access limits. Clear
+  on use or loss of authority. Keep the original field display and
+  task deadlines. Verify the deployed binding and both transfers.
+  Before each successor verify the repair, independent review,
+  matching build, current authority, fresh identity and prior
   stop without dispatch, in-flight work or outstanding new charges.
   Stop on success or uncertainty. Retain the [heartbeat limits](docs/product/source-support.md#independent-client-receipts)
   and bounded acknowledgment readback (23164, 23206). Production
@@ -446,7 +460,21 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     metadata frame to the approved non-content fields of both exclusions,
     eight historical bindings and five isolation commitments. Retain the
     exclusions below. Checks 16081–16085, 22705, 23582 and 23973 were
-    isolated. The five origin files passed a metadata-only check (24090).
+    isolated. Only file attributes were checked for the five original
+    items (24094). If a verified copy is missing, 24802 permits one
+    non-content check at the original custodian. Use the current
+    independent rights record when available. Only confirmed absence
+    permits one original-session check before the claim (24302, 24350).
+    Decision 25166 permits the existing session check and initialization
+    of one dedicated transaction within that same operation. Require
+    fresh authority without triggering revalidation. Verify rollback
+    and idle status. If the dedicated ledger is also
+    absent, 24803 permits one durable technical marker and independent
+    readback on approved storage. Keep across deployments and restarts.
+    The candidate package (24801, 24821) passed offline checks.
+    The original custodian and Web adapters (24873, 25042, 25203, 25207)
+    used simulated rights and transaction witnesses. Verify the actual
+    existing session and independent isolation and cleanup evidence.
     Production startup, current rights, custody and measurement remain open.
     The eight indexes alone cannot establish execution bindings. Two
     separate metadata checks for generations 3 and 5–11 remain unused.
@@ -600,8 +628,8 @@ inapplicable only with the owner's explicit scope and rationale.
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
 | 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC172 are closed. Verify current permissions and independent commitments for both lanes. |
-| 3 | Partial. SC188 restoration passed (22380). Round 21 stopped after one expired submission (23878). The next predecessor read (24006) covers history only. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. Under §17.1(6), position 0 measures capacity once without dispatch. The signed frame check (23973) was synthetic. Verify both original bindings and the approved exchange (23611, 23901) before issue. Check seals and execution eligibility again before live review. Record actual arbitration, sealing and aggregation before claiming acceptance. |
+| 3 | Partial. SC188 restoration passed (22380). Rounds 22 and 23 stopped without a submission (24278, 24978). The read before round 24 (25025) confirms stopped history only. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
+| 4 | Open. Under §17.1(6), position 0 measures capacity once without dispatch. Checks 23973, 24821, 25042 and 25203 cover isolated stages only. Measure the 46 positions and 33 candidates in both directions. The 66 measurements alone cannot establish the number of calls. Verify both original bindings and the approved exchange (23611, 23901) before issue. Check seals and execution eligibility again before live review. Record actual arbitration, sealing and aggregation before claiming acceptance. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -1478,7 +1506,18 @@ startup and 76.00-second parent ticket age at READY. Record the binding
 deadline at publication separately from each reader's remaining time.
 Distinguish a missing or changed task, a read failure and a failed
 permission check through the final supervisor. Preserve unknown causes.
-Count overlapping work once. Check the next lease boundary before
+Replay the round 22 timeout (24256, 24270) through both Windows
+processes with the reviewed runtime configuration. Separate creation,
+module loading, manifest checks, first frame, transfer and READY.
+Use 24589 and 24773 as isolated controls. Check the earliest cutoff,
+stop and revocation separately. Preserve the first failure, fragment
+number and remaining time through cleanup and the final log.
+In round 23 (24970), startup took 117.32 seconds. Recheck the
+arrival allowance at publication. Correlate independent recording,
+client confirmation and selection expiry across the third and fourth
+tasks. Check fresh transactions, rollback and final receipt per holder
+even when a connection spans multiple snapshots (25232).
+Count overlapping work once and check the next lease boundary before
 issuing tickets, recheck revocation while waiting and preserve time for
 the fourth task and cleanup. Reject a late startup before opening a read.
 Replay the round seventeen timing (19269, 19322) with both readers active

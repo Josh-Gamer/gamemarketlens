@@ -177,6 +177,7 @@ class Job:
     current: Callable[[], bool]
     selection: tuple[str, str] | None = None
     qualification: tuple[str, str] | None = None
+    selection_end: datetime | None = None
     _start: Lock = field(default_factory=Lock, init=False, compare=False)
 
     def _bindings(self) -> tuple[Lane, dict[str, object]]:
@@ -636,6 +637,7 @@ class Submitted:
                         result._pairs,
                         min(until, self.job.deadline),
                         checked=checked,
+                        selection_end=self.job.selection_end,
                     )
                     reply.ordered_profile_selection = bool(result._pairs)
                 elif relay is not None:

@@ -250,6 +250,102 @@ it.each([
   } finally { vi.useRealTimers(); }
 });
 
+const selectionStart = Date.UTC(2027, 0, 1);
+
+async function confirmedChoice(index: number, seconds: number, scope: number, fault = "") {
+  const { data, input, row } = qualifiedList(products[index]);
+  if (fault !== "language") input.language = data.matches.requested_language = "en";
+  if (fault === "template") row.provider_record_id++;
+  const { workflow, account, calls } = await setup(() => {
+    vi.advanceTimersByTime(index === 0 ? 10_000 : 100_000);
+    const result = orderedReply(data, namePin, fault === "blocked" ? "ordered-z1-blocked" : "ordered-z1");
+    result.headers.set("X-GML-Relation-States", namePin + ".nnn");
+    return result;
+  }, () => {
+    if (fault === "late") vi.advanceTimersByTime(80_000);
+    const reply = json({ ...ack, challenge: namePin });
+    const pin = fault === "binding" ? "0" + "b".repeat(63) : namePin;
+    const until = selectionStart / 1000 + seconds;
+    if (fault !== "missingDate") {
+      const utc = new Date(Date.now() - 1000).toUTCString();
+      reply.headers.set("Date", fault === "badDate" ? "invalid" : utc);
+    }
+    reply.headers.set("X-GML-Selection-Until", fault === "malformed" ? "z24" : ["z24", pin, until].join("."));
+    return reply;
+  }, fault === "hint" ? undefined : waitHeader(scope));
+  const result = await workflow.resolveGameIdentityMatches(input);
+  if (!isTrialSearch(result.data, input)) throw Error("Expected the original list.");
+  expect(JSON.stringify(result)).not.toContain(namePin);
+  const offer = orderedProfileFor(account, result.data.matches);
+  if (!offer) throw Error("Expected a scoped offer.");
+  return { account, calls, offer, candidate: row.source_candidate_id };
+}
+
+it.each([0, 1])("clears fields on the original clock but retains one confirmed choice for slot %i", async index => {
+  vi.useFakeTimers({ now: selectionStart });
+  try {
+    const { account, calls, offer, candidate } = await confirmedChoice(index, 400, 600);
+    const { game, title, uid } = products[index];
+    const expected = createHash("sha256").update(JSON.stringify([
+      "z-choice-client-v1", namePin, game, candidate, title, uid, true, true, false, false, false
+    ])).digest("hex");
+    render(<ProfileReview account={account} ordered={offer} />);
+    const end = index === 0 ? 130_000 : 180_000;
+    act(() => vi.advanceTimersByTime(selectionStart + end - Date.now() - 1));
+    expect(screen.getByLabelText("IGDB search fields")).toBeVisible();
+    act(() => vi.advanceTimersByTime(1));
+    expect(offer.relations?.read(account)).toBeUndefined();
+    expect(offer.relations?.expires.aborted).toBe(true);
+    expect(screen.queryByLabelText("IGDB search fields")).toBeNull();
+    act(() => vi.advanceTimersByTime(399_999 - end));
+    expect(screen.getByRole("button", { name: /Check game details/ })).toBeEnabled();
+    const [row] = offer.rows;
+    expect(row).toEqual({ id: game, name: title });
+    act(() => {
+      expect(offer.take(account, row)).toEqual({ challenge: namePin, candidate, qualification: expected });
+    });
+    expect(offer.take(account, row)).toBeNull();
+    expect(offer.rows).toEqual([]);
+    expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+    expect(calls.map(c => c.path)).toEqual([search, prepare]);
+  } finally { vi.useRealTimers(); }
+});
+
+it.each([[360, 800, 360], [800, 300, 300], [800, 900, 600]])(
+  "expires the choice at the earliest of confirmation %i, original hint %i and the request cap", async (held, scope, end) => {
+    vi.useFakeTimers({ now: selectionStart });
+    try {
+      const { account, calls, offer } = await confirmedChoice(0, held, scope);
+      vi.advanceTimersByTime(end * 1000 - 10_001);
+      expect(offer.closed.aborted).toBe(false);
+      const [row] = offer.rows;
+      expect(row.id).toBe(products[0].game);
+      vi.advanceTimersByTime(1);
+      expect(offer.closed.aborted).toBe(true);
+      expect(offer.rows).toEqual([]);
+      expect(offer.take(account, row)).toBeNull();
+      expect(calls.map(c => c.path)).toEqual([search, prepare]);
+    } finally { vi.useRealTimers(); }
+  });
+
+it.each(["binding", "malformed", "expired", "hint", "language", "late", "template", "blocked",
+  "invalidate", "offline", "badDate", "missingDate"])(
+  "does not release a confirmed choice on %s", async fault => {
+    vi.useFakeTimers({ now: selectionStart });
+    try {
+      const { account, calls, offer } = await confirmedChoice(1, fault === "expired" ? 100 : 600, 800, fault);
+      if (fault === "invalidate" || fault === "offline") {
+        vi.advanceTimersByTime(120_000);
+        expect(offer.rows).toHaveLength(1);
+        if (fault === "offline") window.dispatchEvent(new Event("offline"));
+        else account.invalidate();
+      }
+      expect(offer.closed.aborted).toBe(true);
+      expect(offer.rows).toEqual([]);
+      expect(calls.map(c => c.path)).toEqual([search, prepare]);
+    } finally { vi.useRealTimers(); }
+  });
+
 it.each([
   "first", "third", "other", "hint", "language", "scope", "expired", "refresh", "exactLookup", "prepareTrial"
 ])("only extends the two matching searches on the original session (%s)", async scenario => {

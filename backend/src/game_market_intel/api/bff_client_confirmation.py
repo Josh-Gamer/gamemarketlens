@@ -37,6 +37,7 @@ class _ConfirmationTrace(ExchangeTrace):
     # The observer receives only the finite fields in ExchangeTrace.first.
     primary: Exception | None = None
     source: Discovery | None = None
+    selection_end: datetime | None = None
 
     def _capture(self, error: Exception) -> None:
         if self.primary is None:
@@ -47,12 +48,21 @@ class _ConfirmationTrace(ExchangeTrace):
 
 
 def confirm(
-    runtime: BffTrialResearch | None, owner: UUID, value: ConfirmDelivery
+    runtime: BffTrialResearch | None,
+    owner: UUID,
+    value: ConfirmDelivery,
+    *,
+    headers: dict[str, str] | None = None,
 ) -> DeliveryConfirmed:
     """No admission, source queue or automatic retries, even after commit loss."""
     trace = _ConfirmationTrace("client_confirm", "authorize")
     try:
-        return _confirm(runtime, owner, value, trace)
+        result = _confirm(runtime, owner, value, trace)
+        if trace.selection_end is not None and headers is not None:
+            until = int(trace.selection_end.timestamp())
+            headers["X-GML-Selection-Until"] = f"z24.{result.challenge}.{until}"
+            headers["Cache-Control"] = "no-store"
+        return result
     except Exception as error:
         trace.report(error)
         if trace.source is not None:
@@ -184,5 +194,11 @@ def _confirm(
     trace.stage = "receipt"
     if relay is not None and confirm_name:
         check(accepted)
-        relay.confirmed(window, auth.session, value.challenge, value.receipt)
+        trace.selection_end = relay.confirmed(
+            window,
+            auth.session,
+            value.challenge,
+            value.receipt,
+            authorization_end=auth.admission_deadline,
+        )
     return DeliveryConfirmed(action="confirm_delivery", challenge=value.challenge)
