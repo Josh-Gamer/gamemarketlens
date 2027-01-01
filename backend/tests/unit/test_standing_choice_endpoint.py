@@ -363,6 +363,7 @@ def test_edge_preferences_do_not_change_the_signed_body(
         ((12, 16, True), "empty_body", 200, True),
         ((12, 16, True), "soft_timeout", 200, True),
         ((12, 16, True), "no_budget", None, False),
+        ((12, 16, True), "before_lookup", None, False),
         ((12, 16, True), "never_received", 404, False),
         ((12, 16, True), "lost_lookup", 200, False),
         ((12, 16, True), "lookup_connect", None, False),
@@ -455,6 +456,13 @@ def test_lost_presence_acknowledgement_is_read_once(
                         raise TimeoutError()
 
                     link.getresponse.side_effect = wait_for_headers
+                elif loss == "before_lookup":
+
+                    def expired_before_lookup() -> None:
+                        advance(7.75)
+                        raise TimeoutError()
+
+                    link.getresponse.side_effect = expired_before_lookup
                 elif loss == "no_budget":
                     advance(7.75)
                     link.getresponse.side_effect = TimeoutError()
@@ -538,6 +546,14 @@ def test_lost_presence_acknowledgement_is_read_once(
                 assert detail.remaining_us <= 0
             else:
                 assert (detail.stage, detail.status) == ("headers", 404)
+        elif loss == "before_lookup":
+            assert len(links) == 1 and first.reason == "timeout"
+            assert first.stage == "response" and first.write == "returned"
+            detail = first.lookup
+            assert detail is not None and detail.operation == "receipt"
+            assert detail.stage == "before_lookup" and detail.write == "not_started"
+            assert detail.sequence == first.sequence == 2 and detail.status is None
+            assert detail.boundary == "deadline" and detail.remaining_us == 0
         else:
             assert first.lookup is None
         with pytest.raises(Unsettled):

@@ -10,8 +10,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from concurrent.futures import Future
+from contextlib import suppress
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from os import getpid
 from threading import Event, Lock, Thread
 from time import monotonic
@@ -19,7 +20,7 @@ from typing import Never
 from uuid import UUID
 
 from game_market_intel.api import bff_choice_wire as wire
-from game_market_intel.api.bff_choice_presence import Presence
+from game_market_intel.api.bff_choice_presence import Presence, Reading, Refused
 from game_market_intel.api.bff_standing_audit import AuditReceipt
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
@@ -44,6 +45,18 @@ class Readback:
 
     def __reduce__(self) -> Never:
         raise TypeError("Local evidence only.")
+
+
+def _sample() -> float | None:
+    with suppress(Exception):
+        return monotonic()
+    return None
+
+
+def _delta(end: float | None, start: float | None) -> int | None:
+    if end is None or start is None:
+        return None
+    return round((end - start) * 1_000_000)
 
 
 class ChoiceParent:
@@ -74,6 +87,7 @@ class ChoiceParent:
         self._binding = Lock()
         self._closed = Event()
         self._presence_slot = Lock()
+        self._confirmations: dict[int, tuple[object, ...]] = {}
         self._holder: UUID | None = None
         self._identity: tuple[str, str] | None = None
         self._hold: ChoiceHold | None = None
@@ -357,6 +371,91 @@ class ChoiceParent:
             self._switch.release()
             self._binding.release()
 
+    def _confirm(
+        self,
+        signal: tuple[int, datetime, datetime],
+        authorized: Callable[[], bool],
+        trace: local._Attempt,
+    ) -> None:
+        # HTTP has returned. Its last socket deadline cannot describe the
+        # following authority read or a newly armed presence timer.
+        trace.stop = trace.left = None
+        trace.stage = "accept"
+        seq, issued, until = signal
+        reading = Reading()
+        prior: datetime | None = None
+        previous: float | None = None
+        if seq > 1:
+            with suppress(Exception):
+                prior = self._presence._until
+                previous = self._presence._stop
+        started = _sample()
+        accepted: float | None = None
+        phase, rule = "accept", "other"
+        try:
+            self._presence.accept(*signal, reading=reading)
+            accepted = _sample()
+            trace.stage = phase = "recheck"
+            rule = "raised"
+            if not authorized() or self._closed.is_set():
+                rule = "inactive"
+                raise Unsettled()
+            phase, rule = "confirmed", "ok"
+        except Refused as exc:
+            if (
+                phase == "accept"
+                and type(exc.rule) is str
+                and exc.rule
+                in (
+                    "timer_expired",
+                    "closed",
+                    "sequence",
+                    "window",
+                    "age",
+                    "prior_lease",
+                    "interval",
+                )
+            ):
+                rule = exc.rule
+            raise
+        finally:
+            with suppress(Exception):
+                finished = _sample()
+                complete = phase != "accept"
+                point = accepted if complete else finished
+                signed = issued + timedelta(seconds=local.SIGNED_SECONDS)
+                utc = min(signed, until, prior if prior is not None else until)
+                utc_us = None
+                if (
+                    reading.number == seq
+                    and reading.age_us is not None
+                    and (seq == 1 or prior is not None)
+                ):
+                    utc_us = (utc - issued) // timedelta(
+                        microseconds=1
+                    ) - reading.age_us
+                edge = "none"
+                stop = None
+                if complete:
+                    lease = self._presence._stop
+                    end = self._client._end
+                    edge = "process" if end <= lease else "lease"
+                    stop = min(end, lease)
+                if 1 <= seq <= 1080:
+                    self._confirmations.setdefault(
+                        seq,
+                        (
+                            phase,
+                            rule,
+                            _delta(point, started),
+                            utc_us,
+                            _delta(previous, point),
+                            _delta(finished, accepted),
+                            edge,
+                            _delta(stop, finished),
+                        ),
+                    )
+
     def _start_presence(self, cycle: Cycle) -> None:
         """One supervisor per approved boot. The host supplies current local checks."""
         self._parent()
@@ -382,11 +481,7 @@ class ChoiceParent:
                 if self._closed.is_set() or self._stopped.done():
                     raise Unsettled()
                 signal = self._client.heartbeat(authorized, _trace=trace)
-                trace.stage = "accept"
-                self._presence.accept(*signal)
-                trace.stage = "recheck"
-                if not authorized() or self._closed.is_set():
-                    raise Unsettled()
+                self._confirm(signal, authorized, trace)
 
         def watch() -> None:
             try:

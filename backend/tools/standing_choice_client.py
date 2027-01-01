@@ -699,7 +699,17 @@ class ChoiceClient:
                             or not message
                         ):
                             raise
+                        attempt = _Attempt(
+                            "receipt",
+                            "before_lookup",
+                            lookup.append,
+                            sequence=sequence,
+                            started=monotonic(),
+                            stop=stop,
+                        )
+                        query = attempt
                         remaining()
+                        attempt.stage = "setup"
                         question = presence.lookup(message)
 
                         def lookup_remaining(*, full: bool = False) -> float:
@@ -724,15 +734,6 @@ class ChoiceClient:
                                     raise Unsettled()
                                 return self._key.sign(question) + question
 
-                        attempt = _Attempt(
-                            "receipt",
-                            "setup",
-                            lookup.append,
-                            sequence=sequence,
-                            started=monotonic(),
-                            stop=stop,
-                        )
-                        query = attempt
                         answer = _DIRECT_POST(
                             cfg.origin, sign_lookup, _Budget(lookup_remaining, query)
                         )
