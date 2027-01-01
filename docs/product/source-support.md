@@ -544,11 +544,14 @@ A fresh read and the administrator view confirmed both were pending.
 The scheduler caught up the October 2 discovery event at 08:09:49.
 The administrator view at 08:09:58 showed one day-60 entry and removal
 of only its added restriction. Independent readback at 08:10:44 verified
-the chain and unchanged underlying accounting. The next node is due on
-December 31. The December 14 study event remains pending until February 12,
-2027. Both internal reservations, the two original uncertainties and the
-application-wide worst case remain. See restricted receipt
-`Goal-3-SC133-internal-de0239c5`. Neither case authorizes new business.
+the chain and unchanged accounting (`Goal-3-SC133-internal-de0239c5`).
+
+On December 31, independent readback (19641) verified the original
+commands, day-60 event and discovery's day-90 transition to retired.
+That ended only the discovery reservation. The December 14 study
+reservation remained pending, with its first review due February 12,
+2027. Both supplier outcomes remain unknown. Preserve the application-wide
+worst case. Neither event authorizes new business.
 
 #### First standing round
 

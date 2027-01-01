@@ -287,9 +287,9 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   Restricted decision Goal-3-standing-A2-decisions-8f040bde covers the conditional
   handoff and A2. Carry every debit forward. Reserve A2 ahead of the paid report.
   Verify rights, boot, drain, cumulative totals and both reviews before use.
-  Both independent clocks are registered. [Discovery day 60](docs/product/source-support.md#internal-review-in-production)
-  was caught up and verified. Retain both reservations and supplier unknowns.
-  Monitor later scheduled nodes without replaying the registration.
+  Follow the [independent review schedule](docs/product/source-support.md#internal-review-in-production).
+  Only the study reservation remains after discovery retirement (19641).
+  Preserve both supplier unknowns. Do not replay registration or retirement.
   [Saved Factorio Web and downloaded PDF](docs/product/source-support.md#saved-factorio-delivery)
   completed once. Do not repeat. Verify [each entry](docs/product/source-support.md#sc129-acceptance-by-entry)
   against its own parent and prior closure. Identity, new artwork, competition
@@ -655,18 +655,19 @@ owner's explicit scope and rationale.
 | 14 | Partial. This index and the [Goal 4A handoff](#goal-4a-handoff) provide navigation. | Synchronize contracts, evidence, open issues and final build references. Check all eight §21.3 handoff topics and that a new main conversation can resume from them. |
 | 15 | Open. Research seals and partial voting history do not yet support a final judgment. | Deliver the §21.2 independent quality and adoption report with per-game results, uncertainty, exclusions, residual risks and the owner's decision. |
 | 16 | Partial. Checks 7039 and 8347 cover earlier rule and navigation work. The static review at e8ddb54f covered 199 links and eight scenarios. | Show §4.1 before and after for handoff context, task navigation, authority and failure handling, verification environment, fact ownership and scenario regressions. Check model efficiency separately. |
-| 17 | Partial. Owner confirmations 6218/6220 cover four competitor rows and one image only. [Text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) 6760 were isolated. Review 8335 covered a ten-commit delta and sampled 18 Actions jobs. The six standard text checks found no matches across 78 commits through 9c015822 (27670) or the next commit acdbaf43 (29609). | Review meaning and redistribution rights separately. Check remaining and later changes, [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Record exclusions, correct and verify findings, and refer unresolved disclosure decisions to the owner. |
+| 17 | Partial. Owner confirmations 6218/6220 cover four competitor rows and one image only. [Text checks](docs/contracts/contributing/privacy.md#public-git-text-checks) 6760 were isolated. Review 8335 covered ten commits and sampled 18 job logs. The six text checks found no matches in the next 80 commits through c65887fa (27670, 29609, 29610). For runs 1395–1469 the first page listed no artifacts (29800). This excludes their contents and older attempts. | Review meaning and redistribution rights separately. Check remaining and later changes, [custody](docs/project/custody.md), deleted history, Actions logs, artifacts, configuration, docs and samples. Record exclusions, correct and verify findings, and refer unresolved disclosure decisions to the owner. |
 
 **Item 3 required coverage.** For admission (6210) exercise a fresh
 sample in both arms. Verify the original source seals and separate
 settlement records (5385, 5389). Preserve lookup 47's unresolved
 occupancy. For account C verify both names in order, original field
 states, eligibility, profiles, four confirmations and independent books.
-The isolated READY 4 in 21710 covers handoff only. Both receiver roles
-recovered synthetic frames in separate processes (29516). Each rejected
-12 invalid variants. This did not exercise the live transport or reach
-READY. Check 29563 covers diagnostic encoding and filtering only. Verify
-the other four IGDB entries, token lifecycle and risk controls separately.
+The isolated READY 4 in 21710 covers handoff only. Both roles recovered
+synthetic frames (29516, 29728). The replacement history checks covered
+local reconstruction (29733) and isolated PostgreSQL (29768). Verify the
+complete host and its child processes together through READY. Check 29563
+covers diagnostic filtering only. Test the four other entries, token
+lifecycle and risk controls separately.
 For unattended recovery distinguish R4's five autonomous contacts
 (6451–6465) from receipt-loss simulation (6176). Verify structured claims,
 all three check levels, omissions and independent locations in all six
@@ -720,11 +721,16 @@ and at most one signed read per state. Confirm readiness before claiming.
 Read the exit state only after independent verification of rollback, idle,
 connection return and request exit. No polling or retries. Require evidence
 of the original session, exclusive issuer and current deployment before
-use. The isolated build (29608) covered 68 targets including 11 Web files,
-nine supervisor modules, one integration file and three build inputs.
-CI, deployment and activation for that build remain open. Restore and
-independently verify the original configuration after use. Keep historical
-checks and the single measurement distinct.
+use. The isolated build (29608) checked 68 targets including 11 Web
+files, plus nine supervisor modules, wiring and three build inputs.
+The later wiring checks (29773, 29808) used synthetic witnesses.
+Verify both independent sources on the same running instance and
+bind the original session without sending signing material to the page.
+The two status reads do not authorize a pairing request. Before activation
+verify disclosure scope, digests, isolation, both reviews, CI and the
+deployed version for the changed wiring. Restore the original configuration
+after use and verify it independently. Keep historical checks separate
+from measurement.
 Measure 46 positions including both orders of 33 candidates. Derive
 mandatory calls, conditional bounds and elapsed time separately. The
 66 request measurements alone do not determine actual calls. Verify
@@ -1897,12 +1903,14 @@ Check the strict pre-send reserve independently of transaction time
 (27652). Distinguish an identity check from the next margin check.
 Exception-return samples can include cleanup (27546).
 Keep a child refusal ahead of later pipe errors (17631, 17663, 29400).
-Replay canonical UTC times through both receiver roles (29453, 29516).
-Check bytes, instants, precision, permission and expiry across
-serialization. Test the specific refusal through final supervision
-(29563). The historical cause remains unknown.
-Verify each injection, stage, stable cause, transaction state and
-correlation. Reconcile ambiguity first. Prevent replay, duplicate
+Replay both receiver roles with canonical UTC timestamps (29453, 29516).
+Check bytes, instants, precision, permission and expiry after transfer.
+Trace the first refusal to the supervisor (29563, 29728). The historical
+cause remains unknown. Reject reused transaction identifiers across
+rounds (29768) and shared proofs across independent witnesses (29808).
+Keep local attempt, durable claim and business use distinct on failure.
+Correlate each fault with its stage, cause and transaction state.
+Reconcile uncertainty before resuming. Prevent replay, duplicate
 charges and erroneous releases.
 
 **Read-only migration preflight (§4A.9 with §4A.8, pending).** Replay
