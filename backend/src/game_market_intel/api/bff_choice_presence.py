@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 PREFIX = b"gml-choice-active-v1."
+LOOKUP = b"gml-choice-receipt-v1."
+SIGNED_SECONDS = 8
 PERIOD = timedelta(seconds=10)
 # Cap from issue time, not receipt. Reserve five seconds for cleanup.
 LIFE = timedelta(seconds=25)
@@ -42,6 +44,11 @@ def frame(receipt: str, number: int, at: datetime, end: datetime) -> bytes:
 
 def acknowledgement(message: bytes) -> bytes:
     return sha256(b"gml-choice-accepted-v1." + message).digest()
+
+
+def lookup(message: bytes) -> bytes:
+    """A separate signed question about the original frame. Never a renewal."""
+    return LOOKUP + sha256(message).digest()
 
 
 def read(
@@ -104,6 +111,9 @@ class Presence:
         self._stop = 0.0
         self._timer: Timer | None = None
         self._expired = False
+        self._sent = False
+        self._confirm_until = starts
+        self._confirm_stop = 0.0
 
     @property
     def expired(self) -> bool:
@@ -139,6 +149,60 @@ class Presence:
             self._last = now
             return True
 
+    def sent(self, number: int) -> None:
+        """Publish the original receipt only after the response was sent."""
+        with self._lock:
+            if number == self._number:
+                self._sent = True
+
+    def original(
+        self,
+        data: bytes,
+        key: Ed25519PublicKey,
+        receipt: str,
+        reading: Reading,
+    ) -> tuple[datetime, datetime, bytes]:
+        """Claim one read of the most recent ACK without changing either lease."""
+        with self._lock:
+            if not self._sent or self._number <= 0:
+                raise Refused("sequence")
+            message = frame(receipt, self._number, self._issued, self._until)
+            expected = lookup(message)
+            if data[64:] != expected:
+                raise Refused("binding")
+            try:
+                key.verify(data[:64], expected)
+            except Exception as exc:
+                raise Refused("binding") from exc
+            now = self._now()
+            reading.observe(self._number, self._issued, now)
+            if (
+                not self._live(now)
+                or now >= self._confirm_until
+                or monotonic() >= self._confirm_stop
+            ):
+                raise Refused("window")
+            self._sent = False
+            return self._issued, self._confirm_until, acknowledgement(message)
+
+    def receipt_remaining(self, reading: Reading) -> float:
+        """Recheck the original limits after authority checks and header I/O."""
+        with self._lock:
+            now = self._now()
+            left = min(
+                (self._confirm_until - now).total_seconds(),
+                self._confirm_stop - monotonic(),
+            )
+            if (
+                self._sent
+                or reading.number != self._number
+                or not self._live(now)
+                or left <= 0
+            ):
+                raise Refused("window")
+            self._last = now
+            return left
+
     def accept(
         self,
         number: int,
@@ -157,7 +221,8 @@ class Presence:
                 raise Refused("sequence")
             if not self._starts <= issued <= now < until <= self._ends:
                 raise Refused("window")
-            if now - issued >= timedelta(seconds=8) or until > issued + LIFE:
+            confirm = issued + timedelta(seconds=SIGNED_SECONDS)
+            if now >= confirm or until > issued + LIFE:
                 raise Refused("age")
             if self._number:
                 if not self._live(now):
@@ -165,7 +230,14 @@ class Presence:
                 if issued - self._issued < PERIOD:
                     raise Refused("interval")
             seconds = (until - now).total_seconds()
-            stop = monotonic() + seconds
+            at = monotonic()
+            stop = at + seconds
+            # The previous lease also bounds readback after a renewal.
+            confirm = min(confirm, until)
+            confirm_stop = at + (confirm - now).total_seconds()
+            if self._number:
+                confirm = min(confirm, self._until)
+                confirm_stop = min(confirm_stop, self._stop)
             replacement = Timer(seconds, self._expire, args=(number,))
             replacement.daemon = True
             # Keep the old deadline armed until the new timer actually starts.
@@ -176,6 +248,9 @@ class Presence:
             if until < issued + LIFE:
                 self._ends = until
             self._number = number
+            self._sent = False
+            self._confirm_until = confirm
+            self._confirm_stop = confirm_stop
             self._issued = issued
             self._last = now
             self._until = until

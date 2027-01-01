@@ -4,6 +4,19 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC188 production adoption
+
+**January 1, 2027, UTC.** CI 1462 passed on
+`ceba9d903890c8ea4a3e9a7d1fbbd8430da37bf4`. After reconciliation of
+the changed account snapshot and fresh preflight (21873–21875,
+22343–22344), the [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_expired_upgrade.py)
+advanced `r6su0218` to `r6ex0219`. Intake moved from 368 to 369 on pause
+and 370 on resumption. At 05:50 UTC independent checks confirmed Web,
+Worker, intake and claiming, ten snapshots, three confirmations, no
+new charges and six preserved exposures (22370, 22380). A stopped,
+expired first task requires independent proof of the same intent and
+no downstream activity. Each successor requires effective authorization.
+
 ### SC187 production adoption
 
 **December 31, 2026, UTC.** [CI 1459](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/52962567054)

@@ -169,11 +169,24 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   one expired first name task and no downstream activity (19274).
   Preserve both unresolved reads (19269) and all 1,700 allocated minutes.
   Do not reclaim unused time or repeat a registration.
-  Decision 19275 covers round eighteen only, one fresh receiver identity
-  for the same two pairs and a cumulative ceiling of 1,800 minutes.
-  The limited compatibility migration and short maintenance are authorized.
-  Migration, enrolment and unattended acceptance remain pending. Verify
-  authority and reconcile independently before enrolment.
+  [SC188](docs/project/runtime-baseline.md#sc188-production-adoption)
+  is installed. Round eighteen used decision 19275 and stopped with no
+  tasks after a local handoff failure (22517, 22524). Decision 22523
+  covers rounds nineteen through twenty-one sequentially, up to 100
+  minutes each and 2,100 cumulative. Round nineteen used one grant,
+  verified again after an interrupted read (23057, 23066). The eighth
+  heartbeat timed out. Service and interface settings were restored.
+  Independent checks confirmed the stop, one expired first task, no
+  downstream activity, no dispatch and no new charges (23160, 23165).
+  Preserve all 1,900 allocated minutes and unresolved tickets. The
+  separate three-ticket check for round twenty confirmed its stopped
+  predecessor (23205). This consumed the prior read only. Round twenty
+  remains unregistered. Before each successor verify repair, stop,
+  no dispatch, no outstanding work or unsettled new cost, fresh identity
+  and current authority. Stop on success or uncertainty. Use the
+  [heartbeat limits](docs/product/source-support.md#independent-client-receipts)
+  and bounded acknowledgment readback in 23164 and 23206. Neither
+  successor has passed production acceptance.
   Decision 19273 gives newly issued read-only tickets on this IGDB path
   up to 180 seconds each. Keep existing tickets, transaction and write
   limits, strictly more than 12 seconds in reserve and all earlier cutoffs.
@@ -428,7 +441,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     metadata digests, field isolation and dual review. Compare whole-table
     digests inside the database on one consistent snapshot. Return only
     approved commitments to controlled memory and clear after verification.
-    Both checks exclude votes, research content, credentials and previews.
+    The same local claim can also verify four disposition commitments
+    for generations one and two (22425). The same Owner ticket can check
+    the two early exclusions (22005) in that single snapshot. A size
+    check of the two administrative files did not open them. Exclude
+    votes, research content, original response IDs, credentials and
+    previews. Neither check consumes the separate one-time measurement.
     No retry or dispatch.
     Under 10204 verify the original plan, three unique positions, continuous
     skip references and zero new charges before excluding the inherited
@@ -790,9 +808,11 @@ calls, manual recovery and interfaces that block unrelated work.
   tests against known incidents for missing transitions and repeat charges.
   Locate missing arguments, wrong defaults and missed updates. Replay
   SC185 (16426, 17032) against an independent decision and ledger.
-  Share named constants across callers. Derive runtime budgets from
-  the effective grant and actual inputs. Keep approved values and
-  boundary cases independent of the implementation under test.
+  Share named constants. Derive budgets from effective grants and inputs.
+  Apply the [engineering rules](docs/contracts/contributing/engineering.md#proactive-engineering-responsibility)
+  to request, message and startup limits, unit conversions, packet capacity
+  and successor rounds. Keep approved values and boundary cases independent
+  of the implementation under test.
   Check the prior round count and duration separately from the new
   ceiling in Python, SQL, preflight, registration, readback and takeover.
   Compare the host's time estimate with the service's outer wait and
@@ -882,23 +902,26 @@ Verify versions and both inner and outer digests against independently pinned
 bytes. Bind controllers outside the repository to the exact release, review
 and test receipts. Reuse one versioned controller source and check the
 assembled entry against its actual imports, including fallback diagnostics.
-Replay the stale batch (16986) and round sixteen's delayed import of an
-obsolete configuration (19163–19165). Exercise the actual audit and
-comparison before registration. Require the same verified configuration
+Replay the stale batch (16986), delayed import of obsolete settings in
+round sixteen (19163–19165) and denied history access during import
+(22860). Keep imports free of ledger reads. Exercise the actual audit
+and comparison before registration with one verified configuration
 instance throughout. For round seventeen (19256, 19260–19261), derive
 prior launches from independently verified, ordered history. Verify
 each digest, startup binding and stop. Distinguish an omitted record,
 wrong order, service mismatch and reused receiver identity.
-Replay the oversized handoff (17125). Before registration measure both
-serialized payloads and time left as
-history grows. Test fragmented transfer, size rejection and takeover
-in the final Windows package. Start separate child processes for the
-first receiver and the fourth-task replacement (17845, 18160). Each
-must independently read and verify the grant fields and digest in
-isolated PostgreSQL, rebuild the predecessor chain and reach readiness.
-Reject missing or mismatched grants. Measure time to readiness, separating
-transfer from repeated checks on the first read. Preserve freshness,
-revocation and independent checks when removing redundant work.
+Replay the oversized handoff (17125) and incomplete first transfer of an
+81,421-byte payload (22517). Before registration check both sizes and
+time left as history grows. Test fragmentation, oversize rejection and
+takeover in the final Windows package. Run separate receiver processes
+with full authorization checks in isolated PostgreSQL (17845, 18160,
+21710). Each must independently verify its grant fields and digest,
+rebuild the predecessor chain and reach readiness. Before task four the
+replacement must read back three synthetic confirmations. Reject missing
+or mismatched grants. Measure startup through readiness, separating
+synchronous transfer, authorization scans and first read (22694, 22771).
+Compare simulated and actual margins. Remove duplicate scans only within
+one check. Preserve freshness, revocation and independent verification.
 Reuse §§4A.6 and 4A.9 for consistency and access cases. Distinguish local,
 CI and deployed coverage. Recheck affected paths when bindings change.
 Apply the versioned rules in section 4A.6 to the harness and the delivered
@@ -1414,7 +1437,21 @@ after setup, rollback and reuse. Verify the applicable Owner read limit
 (90 seconds in this case), the other roles' 70 seconds and unchanged
 write limits. Check that issuer and verifier agree across units. Measure
 each ticket from issue through rollback and close, including earlier
-deadlines and recovery margins. A callback alone cannot prove completion.
+deadlines and recovery margins. Verify completion after callback return.
+Check SC188's technical cutoff (21236) across planning, issue, supervision
+and independent readback. Reject mismatched and expired permits. Replay
+the fee scan with delayed processing (20451), checking eligibility at
+entry. Preserve uncertainty about the original refusal.
+Exercise one authorized read-only takeover after an interrupted grant
+(23057–23066). Verify the original grant, stop and reconcile the prior
+executor, and apply both validity periods through handoff. Preserve
+unknowns and reject duplicate recovery. For heartbeat loss (23160,
+23164), test delayed connection, write, reply and final confirmation
+against both the previous lease and the original signature deadline. A server send alone
+cannot prove client acceptance. Check one authorized readback of the
+original acknowledgment (23206), lost replies on both connections,
+revocation after headers, wrong binding and expiry. Preserve the prior
+lease, signal spacing and original deadline.
 Replay the round seventeen timing (19269, 19322) with both readers active
 before READY. Separate preparation, handshake, waiting and each transaction.
 Delay issue where possible. Waiting after rollback still consumes the
@@ -1424,12 +1461,14 @@ Before READY check both readers can cover recheck, handoff and cleanup.
 Test delayed submission and exact boundaries. Record the limiting clock
 and remaining time on success and failure without inferring which reader
 stopped first from the order of log messages.
-For a single-use operation, recheck the earliest deadline immediately before
-claiming it. Reserve time for work, independent readback and cleanup. Test
-the exact boundary and time spent preparing the claim. Before a claim,
-insufficient time must leave the opportunity unused. After a claim,
-reconcile the original attempt before any recovery, including on a lost
-commit acknowledgement. A new process must not reset the claim.
+Recheck the earliest deadline immediately before a single-use claim.
+Budget work, independent readback and cleanup. For position zero (21682),
+measure actual preparation and reserve time to persist and verify the
+claim, hand off and cover the full Owner ticket. Test exact expiry and
+crossing the cutoff during preparation. Insufficient time before a claim
+must leave the opportunity unused. After a claim, reconcile the original
+attempt before recovery, including on lost commit acknowledgment.
+Restart must never reset the claim.
 Ordinary reports must recover without experiment observers or human approval.
 Use the durable task and recovery checks below for both paths.
 Audit password safety at each protected entry and after waits or takeover.
@@ -1626,7 +1665,10 @@ positions as context only. For the package cases in §4A.15, preserve
 the missing module error through a generic wrapper and distinguish each
 prior launch failure. At queue recheck retain the precise ticket,
 transaction, task or lease guard alongside the stage. A later identity
-cleanup cannot replace it. Keep unverified causes unknown.
+cleanup cannot replace it. Preserve the stage and error class when
+offline extraction (15890, 19277) returns a shared exit code. For failed
+transfers record fragment number, bytes sent, authorization and wait
+times, limiting deadline and margin. Keep unverified causes unknown.
 Extend the 7833 output tests to statistics, redaction and `Trace.finish()`
 on success, first failure, commit confirmation, cleanup and independent
 readback. Replay the missing supervisor statistics (17298, 17615) and
@@ -1652,9 +1694,12 @@ Three were confirmed, including one after its fixed cutoff. Replay
 SC185 (16660, 16665) with a frozen historical image and independently
 verified later activity. For SC186 (17400, 17405), distinguish a same-day
 meter update and changed latest observation from a new metering day or
-a session or permission change. In SC187 (17820, 17825, 17971), separate
-prior differences, new activity, cumulative totals and changes after
-the freeze. At preflight and independent readback verify each affected
+a session or permission change. For SC187 (17820, 17825, 17971) and
+SC188 (21852, 21875), distinguish historical differences, cumulative
+totals, changes since reconciliation and changes since the freeze.
+Use each baseline to test a verified same-day recheck and a later
+equal-count substitution. Report untraceable changes as unknown.
+At preflight, maintenance and independent readback verify each affected
 table and binding against the grant, ledger and current snapshot.
 Vary counts and dates without fixing them in policy. Accept verified
 activity and explain its effect on admission. Reject substitutions with
@@ -1672,8 +1717,10 @@ after upgrade and the Owner's independent readback. In one run abort,
 reconcile the transaction and ledger, restore service and intake, then
 verify the coordinator accepts one authorized successor with a new plan
 and ticket. Reject replay of either ticket and preserve the original outcome.
-Compare 12 and 30 seconds for `idle_in_transaction_session_timeout` on the same
-remote read-only path under normal latency, high latency and short stalls.
+Replay SC188 `25P03` (19952, 20643). Compare 12, 20 and 30 seconds for
+`idle_in_transaction_session_timeout` on the same remote read-only path
+under normal latency, high latency and short stalls. Verify the strict
+read reserve independently and preserve write limits.
 Measure transaction lifetime, lock duration and connection occupancy before
 choosing a limit for this path. Move file reads, computation and waits
 outside the transaction wherever snapshot consistency and access checks

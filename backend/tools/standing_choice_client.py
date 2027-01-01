@@ -1,4 +1,4 @@
-"""One receiver parent, two reads. No login, persistent key or retry path.
+"""One receiver parent and two selections. Never replay a signal or selection.
 
 The supervisor independently approves the project origin and installation.
 Its local authorization check pins the live caller, decision, original tasks,
@@ -15,7 +15,7 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
-from http.client import HTTPSConnection
+from http.client import HTTPSConnection, RemoteDisconnected
 from os import getpid
 from threading import Lock, Timer
 from time import monotonic, sleep
@@ -38,6 +38,9 @@ from .standing_choice import WitnessedChoice
 # A receiver worker may change. Its custody parent and key cannot be replaced.
 _PROCESS_SLOT = Lock()
 _MAX = 2048
+SIGNED_SECONDS = presence.SIGNED_SECONDS
+CHOICE_SECONDS = 12
+PRESENCE_SECONDS = 16
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -49,6 +52,14 @@ class Configuration:
     # of an explicitly approved longer whole-request budget.
     timeout_seconds: float
     request_timeout_seconds: float | None = None
+    presence_timeout_seconds: float | None = None
+    recover_presence: bool = False
+
+    @property
+    def presence_seconds(self) -> float:
+        """An explicit grant may change only the whole heartbeat budget."""
+        total = self.presence_timeout_seconds
+        return self.request_seconds if total is None else total
 
     @property
     def request_seconds(self) -> float:
@@ -100,6 +111,7 @@ class _Attempt:
     decision: float | None = None
     boundary: str | None = None
     proposed: int | None = None
+    receipt_lost: bool = False
 
     # Cumulative microseconds from entry. Never change a business decision
     # if the diagnostic clock becomes unavailable.
@@ -190,6 +202,7 @@ class _SignalBudget(_Budget):
     next_write: float
     written: Callable[[], None]
     socket_budget: Remaining
+    recover: bool
 
     def before_write(self) -> None:
         # A slow connection followed by a fast one can compress actual writes.
@@ -270,8 +283,22 @@ def post_once(
         trace.stage, trace.write = "response", "returned"
         if isinstance(remaining, _SignalBudget):
             remaining.written()
-        sock.settimeout(budget())
-        with link.getresponse() as reply, trace.before_cleanup():
+        left = budget()
+        response_stop = None
+        if isinstance(remaining, _SignalBudget) and remaining.recover:
+            # Only partition the wait if another setup of the observed cost
+            # can fit. A slow dial must not starve an ordinary valid reply.
+            now = monotonic()
+            if trace.started is not None and now - trace.started < left / 2:
+                left /= 2
+                response_stop = now + left
+        sock.settimeout(left)
+        try:
+            response = link.getresponse()
+        except (ConnectionResetError, TimeoutError):
+            trace.receipt_lost = True
+            raise
+        with response as reply, trace.before_cleanup():
             trace.mark()  # Received response headers.
             trace.stage = "headers"
             if type(reply.status) is int and 100 <= reply.status <= 599:
@@ -295,8 +322,24 @@ def post_once(
             ):
                 raise Unsettled()
             trace.stage = "body"
-            sock.settimeout(budget())
-            data = reply.read(int(length))
+            left = budget()
+            if isinstance(remaining, _SignalBudget) and remaining.recover:
+                if length != "32":
+                    raise Unsettled()
+                if response_stop is not None:
+                    left = min(left, response_stop - monotonic())
+                    if left <= 0:
+                        trace.receipt_lost = True
+                        raise TimeoutError()
+            sock.settimeout(left)
+            try:
+                data = reply.read(int(length))
+            except (ConnectionResetError, TimeoutError):
+                trace.receipt_lost = True
+                raise
+            if not data and isinstance(remaining, _SignalBudget) and remaining.recover:
+                trace.receipt_lost = True
+                raise RemoteDisconnected("")
             if len(data) != int(length):
                 raise Unsettled()
             trace.stage = "response_close"
@@ -356,13 +399,21 @@ class ChoiceClient:
             _host(config.origin)
             require_utc(config.until)
             window = config.binding.window
+            signed = config.timeout_seconds
             if (
                 window.purpose != "product"
                 or not window.starts < config.until <= window.ends
-                or type(config.timeout_seconds) not in (float, int)
-                or not 0 < config.timeout_seconds <= 8
+                or type(signed) not in (float, int)
+                or not 0 < signed <= SIGNED_SECONDS
                 or type(config.request_seconds) not in (float, int)
-                or not config.timeout_seconds <= config.request_seconds <= 12
+                or not signed <= config.request_seconds <= CHOICE_SECONDS
+                or type(config.presence_seconds) not in (float, int)
+                or not signed <= config.presence_seconds <= PRESENCE_SECONDS
+                or type(config.recover_presence) is not bool
+                or (
+                    config.recover_presence
+                    and config.presence_seconds != PRESENCE_SECONDS
+                )
                 or not callable(authorize)
                 or approved(config) is not True
                 or stopped.done()
@@ -500,13 +551,15 @@ class ChoiceClient:
         *,
         _trace: _Attempt | None = None,
     ) -> tuple[int, datetime, datetime]:
-        """One authorized live signal. There is no retry or recovery on failure."""
+        """One authorized live signal. Never repeat the write."""
         self._parent()
         trace = _trace or _Attempt("presence", "authorize", self._record)
+        lost: list[ChoiceFailure] = []
+        record = trace.record
         cfg = self._config
         try:
             trace.origin = trace.started = monotonic()
-            request_stop = min(self._end, trace.started + cfg.request_seconds)
+            request_stop = min(self._end, trace.started + cfg.presence_seconds)
             trace.stop = request_stop
             with self._lock:
                 trace.proposed = self._sequence + 1
@@ -582,7 +635,12 @@ class ChoiceClient:
                 self._next_write = monotonic() + presence.PERIOD.total_seconds()
 
             budget = _SignalBudget(
-                remaining, trace, self._next_write, written, socket_budget
+                remaining,
+                trace,
+                self._next_write,
+                written,
+                socket_budget,
+                cfg.recover_presence,
             )
 
             def issue() -> bytes:
@@ -619,7 +677,49 @@ class ChoiceClient:
 
             trace.mark()  # Sequence reserved, transport starting.
             trace.stage, trace.write = "transport", "unknown"
-            if self._transport is _DIRECT_POST:
+            recovered = False
+            if self._transport is _DIRECT_POST and budget.recover:
+                # Defer the transport error only while checking this one ACK.
+                # If recovery fails the original failure remains authoritative.
+                trace.record = lost.append
+                try:
+                    try:
+                        answer = _DIRECT_POST(cfg.origin, issue, budget)
+                    except (ConnectionResetError, TimeoutError):
+                        if (
+                            not trace.receipt_lost
+                            or trace.stage not in ("response", "body")
+                            or trace.write != "returned"
+                            or trace.boundary is not None
+                            or not message
+                        ):
+                            raise
+                        remaining()
+                        question = presence.lookup(message)
+
+                        def sign_lookup() -> bytes:
+                            remaining()
+                            with self._lock:
+                                if (
+                                    self._key is None
+                                    or self._stopped.done()
+                                    or self._sequence != sequence
+                                    or self._sent != stamp
+                                ):
+                                    raise Unsettled()
+                                return self._key.sign(question) + question
+
+                        query = _Attempt("receipt", "setup", lambda _: None)
+                        answer = _DIRECT_POST(
+                            cfg.origin, sign_lookup, _Budget(socket_budget, query)
+                        )
+                        if answer != presence.acknowledgement(message):
+                            raise Unsettled()
+                        recovered = True
+                        trace.status = query.status
+                finally:
+                    trace.record = record
+            elif self._transport is _DIRECT_POST:
                 answer = _DIRECT_POST(cfg.origin, issue, budget)
             else:
                 answer = self._transport(cfg.origin, issue(), budget)
@@ -643,15 +743,15 @@ class ChoiceClient:
                     trace.boundary = expiry
                     raise TimeoutError()
                 self._signalling = False
-            trace.stage = "accepted"
+            trace.stage = "accepted_recovered" if recovered else "accepted"
             return self._sequence, stamp, end
-        except Exception as exc:
-            trace.failed(exc)
-            self.close()
         except BaseException as exc:
+            if lost:
+                record(lost[0])
             trace.failed(exc)
             self.close()
-            raise
+            if not isinstance(exc, Exception):
+                raise
         finally:
             self._report(trace)
         raise Unsettled()

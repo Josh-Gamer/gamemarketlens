@@ -151,7 +151,16 @@ def channel(
     monkeypatch.setattr(local, "_PROCESS_SLOT", Lock())
     pair = Pair(tmp_path)
     if hasattr(request, "param"):
-        pair.config = replace(pair.config, request_timeout_seconds=request.param)
+        params = request.param
+        if not isinstance(params, tuple):
+            params = (params, None)
+        choice, signal, recover = (*params, False) if len(params) == 2 else params
+        pair.config = replace(
+            pair.config,
+            request_timeout_seconds=choice,
+            presence_timeout_seconds=signal,
+            recover_presence=recover,
+        )
     initial = pair.now()
 
     def clock() -> float:
@@ -344,8 +353,212 @@ def test_edge_preferences_do_not_change_the_signed_body(
     assert channel.client.heartbeat(lambda: True)[0] == 2
 
 
-@pytest.mark.parametrize("channel", [None, 12], indirect=True)
-def test_delayed_connection_cannot_compress_http_writes(
+@pytest.mark.parametrize(
+    ("channel", "loss", "lookup_status", "recovered"),
+    [
+        ((12, 16, True), "lost_headers", 200, True),
+        ((12, 16, True), "empty_body", 200, True),
+        ((12, 16, True), "soft_timeout", 200, True),
+        ((12, 16, True), "no_budget", None, False),
+        ((12, 16, True), "never_received", 404, False),
+        ((12, 16, True), "lost_lookup", 200, False),
+        ((12, 16, True), "other_ack", 200, False),
+        ((12, 16, True), "wrong_signer", 404, False),
+        ((12, 16, True), "server_revoked", 404, False),
+        ((12, 16, True), "client_revoked", None, False),
+        ((12, 16, True), "signed_expiry", 200, False),
+        ((12, 16, True), "prior_expiry", 200, False),
+        ((12, 16, True), "partial_body", None, False),
+        ((12, 16, True), "partial_body_cleanup", None, False),
+        ((12, 16, True), "bad_length_cleanup", None, False),
+        ((12, 16, True), "invalid_headers", None, False),
+        ((12, 16), "lost_headers", None, False),
+        ((12, 16), "empty_body", None, False),
+        (12, "lost_headers", None, False),
+        (12, "empty_body", None, False),
+    ],
+    indirect=["channel"],
+)
+def test_lost_presence_acknowledgement_is_read_once(
+    channel: Channel,
+    monkeypatch: pytest.MonkeyPatch,
+    loss: str,
+    lookup_status: int | None,
+    recovered: bool,
+) -> None:
+    from http.client import RemoteDisconnected
+
+    pair, client = channel.pair, channel.client
+    lease = channel.server._presence
+    assert lease is not None
+    previous = lease._until
+    pair.batch.rig.at += timedelta(seconds=client.next_signal_delay())
+    metrics = Mock()
+    monkeypatch.setattr(client, "_timing", metrics)
+    monkeypatch.setattr(client, "_transport", local.post_once)
+    links: list[MagicMock] = []
+    writes: list[bytes] = []
+    replies: list[httpx.Response] = []
+    snapshots: list[tuple[int, datetime, datetime, float, object]] = []
+
+    def advance(seconds: float) -> None:
+        pair.batch.rig.at += timedelta(seconds=seconds)
+
+    def connection(*args: object, **kwargs: object) -> MagicMock:
+        link = MagicMock()
+        links.append(link)
+        if len(links) == 1 and loss == "prior_expiry":
+            link.connect.side_effect = lambda: advance(9)
+        else:
+            link.connect.side_effect = lambda: advance(0.25)
+
+        def dispatch(*args: object, body: bytes, **kwargs: object) -> None:
+            writes.append(body)
+            original = len(writes) == 1
+            if original and loss == "never_received":
+                link.getresponse.side_effect = RemoteDisconnected("")
+                return
+            sent = body
+            if not original and loss == "server_revoked":
+                channel.current = False
+            if not original and loss == "wrong_signer":
+                key = Ed25519PrivateKey.generate()
+                sent = key.sign(body[64:]) + body[64:]
+            result = channel.post(sent)
+            replies.append(result)
+            snapshots.append(
+                (lease._number, lease._issued, lease._until, lease._stop, lease._timer)
+            )
+            response = link.getresponse.return_value.__enter__.return_value
+            response.status = result.status_code
+            response.getheader.side_effect = result.headers.get
+            response.read.return_value = result.content
+            if original:
+                advance(0.25)
+                if loss == "soft_timeout":
+
+                    def wait_for_headers() -> None:
+                        timeout = link.sock.settimeout.call_args.args[0]
+                        assert timeout == pytest.approx(3.875)
+                        advance(timeout)
+                        raise TimeoutError()
+
+                    link.getresponse.side_effect = wait_for_headers
+                elif loss == "no_budget":
+                    advance(7.75)
+                    link.getresponse.side_effect = TimeoutError()
+                elif loss == "empty_body":
+                    response.read.return_value = b""
+                elif loss in ("partial_body", "partial_body_cleanup"):
+                    response.read.return_value = result.content[:1]
+                    if loss == "partial_body_cleanup":
+                        cleanup = link.getresponse.return_value.__exit__
+                        cleanup.side_effect = TimeoutError()
+                elif loss == "bad_length_cleanup":
+                    headers = dict(result.headers)
+                    headers["content-length"] = "31"
+                    response.getheader.side_effect = httpx.Headers(headers).get
+                    cleanup = link.getresponse.return_value.__exit__
+                    cleanup.side_effect = ConnectionResetError()
+                elif loss == "invalid_headers":
+                    response.getheader.side_effect = {"Content-Length": "32"}.get
+                    response.read.return_value = b""
+                else:
+                    if loss == "client_revoked":
+                        pair.live = False
+                    link.getresponse.side_effect = RemoteDisconnected("")
+            elif loss == "lost_lookup":
+                link.getresponse.side_effect = RemoteDisconnected("")
+            elif loss == "other_ack":
+                response.read.return_value = presence.acknowledgement(
+                    channel.signals[0][64:]
+                )
+            elif loss == "signed_expiry":
+                pair.batch.rig.at = lease._issued + timedelta(seconds=8)
+            elif loss == "prior_expiry":
+                pair.batch.rig.at = previous
+
+        link.request.side_effect = dispatch
+        return link
+
+    monkeypatch.setattr(local, "HTTPSConnection", connection)
+    monkeypatch.setattr(local, "sleep", advance)
+    if recovered:
+        signal = client.heartbeat(lambda: True)
+        assert client.failure is None and not client.closed
+        assert signal == (2, lease._issued, lease._until)
+        assert lease._until == lease._issued + timedelta(seconds=25)
+        assert snapshots[0] == snapshots[1]
+        assert client._sent == lease._issued
+        delay = 6.125 if loss == "soft_timeout" else 10.0
+        assert client.next_signal_delay() == pytest.approx(delay)
+        assert replies[1].content == presence.acknowledgement(writes[0][64:])
+        duplicate = channel.post(writes[1])
+        assert duplicate.status_code == 404 and not duplicate.content
+        assert lease._number == 2 and lease._until == signal[2]
+    else:
+        with pytest.raises(Unsettled):
+            client.heartbeat(lambda: True)
+        first = client.failure
+        assert first is not None and client.closed
+        if loss in ("partial_body_cleanup", "bad_length_cleanup"):
+            assert (first.stage, first.reason) == ("body", "unsettled")
+        with pytest.raises(Unsettled):
+            client.heartbeat(lambda: True)
+        assert client.failure is first
+    assert len(writes) == 1 + int(lookup_status is not None)
+    assert writes[0][64:].startswith(presence.PREFIX)
+    if lookup_status is not None:
+        assert writes[1][64:].startswith(presence.LOOKUP)
+        assert replies[-1].status_code == lookup_status
+        pair.public.verify(writes[1][:64], writes[1][64:])
+    if loss == "never_received":
+        assert len(replies) == 1 and lease._number <= 1
+    else:
+        assert replies[0].status_code == 200 and len(replies[0].content) == 32
+    assert not channel.delivered
+    for link in links:
+        link.close.assert_called_once()
+    successes = [
+        event.args[1:5]
+        for event in metrics.call_args_list
+        if event.args[3] == "accepted_recovered"
+    ]
+    expected = [("presence", 2, "accepted_recovered", 200)] if recovered else []
+    assert successes == expected
+
+
+@pytest.mark.parametrize("stop", ["expired", "revoked"])
+def test_receipt_stops_after_headers(
+    channel: Channel, monkeypatch: pytest.MonkeyPatch, stop: str
+) -> None:
+    from starlette.types import Message
+
+    lease = channel.server._presence
+    key = channel.client._key
+    assert lease is not None and key is not None
+    message = presence.lookup(channel.signals[0][64:])
+    body = key.sign(message) + message
+    sent: list[str] = []
+
+    async def send(event: Message) -> None:
+        sent.append(str(event["type"]))
+        if stop == "revoked":
+            channel.current = False
+        else:
+            # The server UTC clock has not advanced, but its monotonic
+            # readback deadline has elapsed while sending the headers.
+            monkeypatch.setattr(presence, "monotonic", lambda: lease._confirm_stop)
+
+    with pytest.raises(Unconfirmed):
+        asyncio.run(channel.server.respond(body, send))
+    assert sent == ["http.response.start"]
+    channel.current = True
+    assert channel.post(body).status_code == 404
+
+
+@pytest.mark.parametrize("channel", [None, 12, (12, 16, True)], indirect=True)
+def test_consecutive_slow_and_fast_writes_keep_minimum_spacing(
     channel: Channel, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     pair = channel.pair
@@ -370,7 +583,9 @@ def test_delayed_connection_cannot_compress_http_writes(
         response.read.return_value = reply.content
 
     slow = 8.008890 if pair.config.request_seconds == 12 else 7.5
-    link.connect.side_effect = lambda: advance(slow if not writes else 0.0)
+    if pair.config.recover_presence:
+        slow = 10.350302
+    link.connect.side_effect = lambda: advance(slow if len(writes) % 2 == 0 else 0.0)
     link.request.side_effect = dispatch
     monkeypatch.setattr(local, "HTTPSConnection", conn)
     monkeypatch.setattr(local, "sleep", advance)
@@ -399,6 +614,13 @@ def test_delayed_connection_cannot_compress_http_writes(
         (12, 12_000_000, 0, 0, "no_write"),
         (12, 8_008_890, 0, 0, "revoked"),
         (12, 100_000, 7_000_000, 1_000_000, "age"),
+        # Slow preparation leaves 184409 us to receive a reply at the old cap.
+        (12, 11_815_591, 184_409, 0, "late"),
+        ((12, 16), 11_815_591, 882_701, 1_000_000, "ok"),
+        ((12, 16), 11_815_591, 0, 0, "revoked"),
+        ((12, 16), 100_000, 7_000_000, 1_000_000, "age"),
+        # The previous 25-second lease still expires 14.5 s into this renewal.
+        ((12, 16), 14_500_000, 0, 0, "no_write"),
     ],
     indirect=["channel"],
 )
@@ -493,7 +715,7 @@ def test_age_at_verified_write(
     link.close.assert_called_once()
 
 
-@pytest.mark.parametrize("channel", [None, 12], indirect=True)
+@pytest.mark.parametrize("channel", [None, 12, (12, 16)], indirect=True)
 @pytest.mark.parametrize("skew_us", [-250_000, 250_000])
 def test_original_choice_witness_precedes_late_signature(
     channel: Channel, monkeypatch: pytest.MonkeyPatch, skew_us: int

@@ -799,12 +799,20 @@ Keep the three-hour round limit including recovery, earlier cutoffs
 and original quotas. Never restore spent allowances.
 
 For the [temporary handoff](../../backend/tools/standing_choice_client.py)
-allow up to 12 seconds total for a heartbeat or selection retrieval.
-Connect first and sign at write time. Limit the signed message to eight
-seconds within that same budget and respect any earlier lease or cutoff.
+keep selection retrieval within 12 seconds. Round nineteen used a
+12-second heartbeat limit. Only for authorized new heartbeats in rounds
+twenty and twenty-one, decision 23164 permits 16 seconds total. Connect
+first and sign at write time. Confirm within the original total, eight
+seconds from signature, the prior 25-second lease and every earlier
+cutoff. A server write alone cannot prove client acknowledgment.
+On reply loss after a completed write, decision 23206 permits at most
+one separately signed read of that signal's original acknowledgment on
+the same private endpoint. Verify the original receiver and deadlines.
+Never send the signal again, renew the lease or recover a selection this
+way. Stop and reconcile if the original acknowledgment is uncertain.
 The [custody parent](../../backend/tools/standing_choice_parent.py)
 keeps its signing key in memory. Require the first confirmed heartbeat
-before work, at most one send per ten seconds and cleanup within thirty
+before work, at most one heartbeat per ten seconds and cleanup within thirty
 seconds of loss or stop, subject to earlier cutoffs. Keep the live check
 through the last independent read. Use a new [private channel](../../backend/tools/standing_choice_link.py)
 for a verified successor only after the previous worker has retired.

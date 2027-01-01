@@ -142,10 +142,12 @@ class Receiver:
 
     async def respond(self, data: bytes, send: Send) -> None:
         reading = presence.Reading()
-        signal = data[64:].startswith(presence.PREFIX)
+        kind = _kind(data)
         complete = False
         try:
-            if signal:
+            if kind == "receipt":
+                await self._receipt_only(data, send, reading)
+            elif kind == "presence":
                 await self._heartbeat(data, send, reading)
             else:
                 await self._selection(data, send, reading)
@@ -158,7 +160,7 @@ class Receiver:
                     # Use the server's INFO sink without raising SDK verbosity.
                     logging.getLogger("uvicorn.error.gml_choice_clock").info(
                         "choice_clock kind=%s ordinal=%d age_us=%s sent=%s",
-                        "presence" if signal else "selection",
+                        kind,
                         reading.number,
                         reading.age_us,
                         complete,
@@ -258,9 +260,38 @@ class Receiver:
                 )
                 self.remaining(issued, end, signal=True)
                 await send({"type": "http.response.body", "body": reply.body})
+                lease.sent(number)
         except BaseException:
             self.close()
             raise
+
+    async def _receipt_only(
+        self, data: bytes, send: Send, reading: presence.Reading
+    ) -> None:
+        lease = self._presence
+        if lease is None:
+            raise presence.Refused("receiver")
+        issued, until, body = lease.original(data, self._key, self.receipt(), reading)
+        # No call to accept, selection, or any business operation.
+        self.remaining(issued, until, signal=True)
+        async with asyncio.timeout(lease.receipt_remaining(reading)):
+            reply = Response(body, media_type=wire.MIME, headers=PRIVATE_CACHE_HEADERS)
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 200,
+                    "headers": reply.raw_headers,
+                }
+            )
+            self.remaining(issued, until, signal=True)
+            lease.receipt_remaining(reading)
+            await send({"type": "http.response.body", "body": body})
+
+
+def _kind(data: bytes) -> str:
+    if data.startswith(presence.LOOKUP, 64):
+        return "receipt"
+    return "presence" if data.startswith(presence.PREFIX, 64) else "selection"
 
 
 async def _read(scope: Scope, receive: Receive, origin: str) -> bytes:
@@ -395,7 +426,7 @@ class ChoiceEndpoint:
                 raise Unconfirmed()
             stage = "envelope"
             data = await _read(scope, receive, self.receiver.origin)
-            stage = "presence" if data[64:].startswith(presence.PREFIX) else "selection"
+            stage = _kind(data)
             await self.receiver.respond(data, guarded)
         except Exception as exc:
             _diagnose(stage, exc, started)

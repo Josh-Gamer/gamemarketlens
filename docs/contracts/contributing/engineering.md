@@ -45,7 +45,18 @@ to the task's risk, reach and reversibility.
 4. **Fix recurring causes.** Use observed failures to locate shared causes
    across entry points. Make structural repairs within scope when justified.
    Prevent invalid states by design. Turn applicable defects into regression
-   cases, properties or testable invariants and actively try to break them.
+   cases, properties or testable invariants and actively challenge them.
+   Give each variable business parameter one traceable source per purpose
+   and version in the applicable grant or configuration. Use it for time
+   limits, capacity, quotas, call counts, rounds and unit conversions across
+   preflight, execution, receivers, diagnostics, supervision and acceptance,
+   including controllers outside the repository. Keep frozen facts, fixed
+   protocol rules and independent test expectations separate from settings.
+   Automatically check the components actually loaded, including delayed
+   imports. Vary one synthetic parameter and verify behavior and final
+   redacted logs against independent expectations. Detect a stale value,
+   mixed components and a consistent but obsolete package before consuming
+   the affected authorization or incurring costs.
 5. **Plan ahead.** Consider scale, reliability, architecture, cost, research
    quality and maintenance. Inventory AI instructions and documentation.
    Move mechanical rules into types, constraints, static checks, tests or

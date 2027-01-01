@@ -321,8 +321,98 @@ def test_presence_budget_includes_ledger_and_network(
     link.close.assert_called_once()
 
 
+@pytest.mark.parametrize(
+    ("renewal", "elapsed_us", "boundary"),
+    [
+        (False, 15_999_999, None),
+        (False, 16_000_000, "deadline"),
+        (True, 14_428_987, None),
+        (True, 14_428_988, "prior_lease"),
+    ],
+)
+def test_presence_budget_through_confirmation(
+    pair: Pair,
+    monkeypatch: pytest.MonkeyPatch,
+    renewal: bool,
+    elapsed_us: int,
+    boundary: str | None,
+) -> None:
+    pair.config = replace(
+        pair.config, request_timeout_seconds=12, presence_timeout_seconds=16
+    )
+    start = pair.now()
+    monkeypatch.setattr(
+        local, "monotonic", lambda: (pair.now() - start).total_seconds()
+    )
+    link = MagicMock()
+    monkeypatch.setattr(local, "HTTPSConnection", lambda *a, **kw: link)
+    reply: MagicMock = link.getresponse.return_value.__enter__.return_value
+    reply.status = 200
+    client = pair.start(local.post_once)
+
+    def advance(us: int) -> None:
+        pair.batch.rig.at += timedelta(microseconds=us)
+
+    def send(*args: object, body: bytes, **kwargs: object) -> None:
+        pair.public.verify(body[:64], body[64:])
+        ack = presence.acknowledgement(body[64:])
+        headers = {"Content-Type": wire.MIME, "Content-Length": str(len(ack))}
+        reply.getheader.side_effect = headers.get
+        reply.read.return_value = ack
+
+    link.request.side_effect = send
+    if renewal:
+        assert client.heartbeat(lambda: True)[0] == 1
+        # Inject scheduling jitter after the minimum wait.
+        advance(round(client.next_signal_delay() * 1_000_000) + 71_012)
+    began = pair.now()
+
+    def write(*args: object, body: bytes, **kwargs: object) -> None:
+        send(body=body)
+        advance(100_904)
+
+    def headers() -> MagicMock:
+        advance(1_500_000)
+        return reply
+
+    def read(size: int) -> bytes:
+        advance(150_000)
+        return bytes(reply.read.return_value)
+
+    def check() -> bool:
+        if pair.now() == began:
+            advance(720_793)
+        elif pair.now() == began + timedelta(microseconds=11_071_095):
+            advance(643_592)
+        else:
+            advance(elapsed_us - 13_465_591)
+        return True
+
+    # Reuse the measured preparation and write costs. Response times and
+    # final verification are synthetic, including an ACK at exact expiry.
+    link.connect.side_effect = lambda: advance(10_350_302)
+    link.request.side_effect = write
+    link.getresponse.return_value.__enter__.side_effect = headers
+    reply.read.side_effect = read
+    if boundary is None:
+        assert client.heartbeat(check)[0] == 1 + int(renewal)
+        assert not client.closed
+    else:
+        with pytest.raises(Unsettled):
+            client.heartbeat(check)
+        first = client.failure
+        assert first and first.status == 200 and first.stage == "after_transport"
+        assert first.boundary == boundary and first.remaining_us == 0
+        assert first.elapsed_us == elapsed_us
+        with pytest.raises(Unsettled):
+            client.heartbeat(lambda: True)
+        assert client.closed and client.failure is first
+    assert pair.now() - began == timedelta(microseconds=elapsed_us)
+    assert link.request.call_count == 1 + int(renewal)
+
+
 @pytest.mark.parametrize("delay", [6_815_120, 8_000_000])
-def test_initial_check_cannot_restart_request(
+def test_initial_authorization_cannot_restart_request(
     pair: Pair, monkeypatch: pytest.MonkeyPatch, delay: int
 ) -> None:
     start = pair.now()
@@ -544,11 +634,29 @@ def test_only_one_nonserializable_identity(pair: Pair) -> None:
         client.public_bytes_raw()
 
 
-@pytest.mark.parametrize("total", [12.001, 7, float("nan"), float("inf"), True])
+@pytest.mark.parametrize(
+    ("choice", "signal"),
+    [
+        (12.001, None),
+        (7, None),
+        (float("nan"), None),
+        (float("inf"), None),
+        (True, None),
+        (12, 16.001),
+        (12, 7),
+        (12, float("nan")),
+        (12, float("inf")),
+        (12, True),
+    ],
+)
 def test_request_bound_requires_explicit_finite_duration(
-    pair: Pair, total: float
+    pair: Pair, choice: float, signal: float | None
 ) -> None:
-    pair.config = replace(pair.config, request_timeout_seconds=total)
+    pair.config = replace(
+        pair.config,
+        request_timeout_seconds=choice,
+        presence_timeout_seconds=signal,
+    )
     with pytest.raises(Unsettled):
         pair.start(pair.exchange)
     assert not pair.calls
