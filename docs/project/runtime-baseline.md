@@ -4,9 +4,23 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+### SC189 production adoption
+
+**January 1, 2027, UTC.** [CI 1468](https://github.com/Josh-Gamer/gamemarketlens/actions/runs/53192322940)
+passed on `acdbaf4371a0f458daecd8342f130274a1ea4655`. The first preflight
+stopped at a Migration catalog permission denial (27943, 28321).
+The approved successor used equivalent catalog checks with unchanged
+privileges (28320, 28323, 28354–28355). The [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_replacement_upgrade.py)
+advanced `r6ex0219` to `r6rp0220` once. Independent verification at
+21:15 UTC confirmed intake sequence 370 → 371 → 372, Web and Worker
+recovery, claiming, ten snapshots, three confirmations, six preserved
+exposures and no new charges (27980). The [replacement](../../backend/src/game_market_intel/storage/postgresql/standing_replacement.py)
+keeps the original grant. Only a separately authorized unused interval
+may be replaced. See [business acceptance](../../PROJECT_HANDOFF.md#goal-3-acceptance-index).
+
 ### SC188 production adoption
 
-**January 1, 2027, UTC.** CI 1462 passed on
+**January 1, 2027, UTC.** CI run 1462 passed on
 `ceba9d903890c8ea4a3e9a7d1fbbd8430da37bf4`. After reconciliation of
 the changed account snapshot and fresh preflight (21873–21875,
 22343–22344), the [upgrade](../../backend/src/game_market_intel/storage/postgresql/standing_expired_upgrade.py)
