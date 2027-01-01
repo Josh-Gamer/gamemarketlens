@@ -288,7 +288,10 @@ def test_receive_keeps_the_first_safe_stage(
     assert type(error) is Unobserved and not error.args and str(error) == ""
     assert error.__cause__ is None and error.__context__ is None
     assert queue_failure(error) == (stage, reason)
-    assert vars(error) == {"_queue_failure": (stage, reason)}
+    expected = {"_queue_failure": (stage, reason)}
+    if fault == "recheck":
+        expected["_queue_cause"] = ("task_missing", "Unobserved")
+    assert vars(error) == expected
     if stage in ("history", "task", "interval"):
         assert observed == [(stage, reason)]
     # Checkpoints follow the independent pre-GET intent read.

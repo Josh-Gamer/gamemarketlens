@@ -20,7 +20,7 @@ from game_market_intel.api.bff_standing_watch import Work
 from game_market_intel.api.bff_trial_identity import IGDB_SOURCE_SECONDS
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.services.experiment_quiescence import Observation, Population
-from game_market_intel.storage.postgresql.standing_history import Interval
+from game_market_intel.storage.postgresql.standing_history import Interval, Unsettled
 
 from . import standing_tasks
 from .database_diagnostics import Denied
@@ -153,42 +153,58 @@ class Controller:
             raise Unobserved()
         return b, t
 
-    def next_intent(self) -> Intent | None:
+    def next_intent(self, *, ledger: str | None = None) -> Intent | None:
         """Read the next submitted slot. Never infer a task from a free quota."""
-        candidate = self._candidate()
+        candidate = self._candidate(ledger=ledger)
         return candidate[0] if candidate else None
 
     def _candidate(
-        self, sampled: datetime | None = None
+        self, sampled: datetime | None = None, *, ledger: str | None = None
     ) -> tuple[Intent, datetime] | None:
         """Bind the latest start to this task and this lease, including slow checks."""
+        phase = "binding"
         try:
             b, _ = self._target()
+            phase = "reader"
             with self.monitor.watch.reader() as conn:
+                phase = "history"
                 view = b.read(conn)
                 rows = tuple(row for row in view.history if row.cycle == b.cycle)
-                if b.intake is None or any(not row.closed for row in rows):
+                if b.intake is None:
+                    raise Unobserved()
+                pending = any(not row.closed for row in rows)
+                if len(rows) == b.window.turns and not pending:
+                    if ledger is None:
+                        return None
+                    phase = "cycle_complete"
+                    raise Unobserved()
+                if ledger is not None and view.commitment != ledger:
+                    phase = "ledger_changed"
+                    raise Unobserved()
+                if pending:
                     # Resolve an existing observation through its checkpoint.
                     raise Unobserved()
-                if len(rows) == b.window.turns:
-                    return None
                 n = 1 + len(rows)
+                phase = "task"
                 task = standing_tasks.read(conn, b, n)
+                phase = "reader"
             if task is None:
                 return None
+            phase = "intent"
             intent = Intent(
                 task.parent, task.login, task.intent, task.lane, n, view.commitment
             )
             intent.key(b)
             at = self.monitor.watch.now()
+            phase = "eligibility"
             if task.received is not None:
-                raise Unobserved()
-            if at < task.submitted:
+                reason = "received"
+            elif at < task.submitted:
                 reason = "clock"
             elif at >= task.deadline:
                 reason = "task_deadline"
             elif view.next_slot(intent.lane, at) != n:
-                raise Unobserved()
+                reason = "slot_changed"
             elif self.authorized(intent, view) is not True:
                 reason = "authority"
             else:
@@ -208,6 +224,13 @@ class Controller:
             cause: tuple[str, str] | None = (reason, "Unobserved")
         except Exception as error:
             cause = _access_cause(error)
+            if cause is None:
+                if isinstance(error, OSError) or (
+                    isinstance(error, Unsettled) and error.read_reason == "read"
+                ):
+                    cause = ("read_failed", "Unobserved")
+                elif isinstance(error, (Unsettled, Unobserved)):
+                    cause = (phase, "Unobserved")
         stopped = Unobserved()
         if cause is not None:
             vars(stopped)["_queue_cause"] = cause

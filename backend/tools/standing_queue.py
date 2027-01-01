@@ -77,6 +77,27 @@ def queue_failure(error: BaseException) -> tuple[str, str] | None:
     return None
 
 
+_RECHECK = (
+    "task_deadline",
+    "lease_deadline",
+    "authority",
+    "clock",
+    "binding",
+    "reader",
+    "history",
+    "task",
+    "intent",
+    "eligibility",
+    "read_failed",
+    "received",
+    "slot_changed",
+    "task_missing",
+    "cycle_complete",
+    "ledger_changed",
+    "intent_changed",
+)
+
+
 def _checked_cause(stage: str, value: object) -> tuple[str, str] | None:
     if (
         type(value) is tuple
@@ -86,11 +107,7 @@ def _checked_cause(stage: str, value: object) -> tuple[str, str] | None:
         code, kind = value
         if code in _RESERVES and any(kind == cls.__name__ for cls in _READ_ERRORS):
             return code, kind
-        if (
-            stage == "recheck"
-            and kind == "Unobserved"
-            and code in ("task_deadline", "lease_deadline", "authority", "clock")
-        ):
+        if stage == "recheck" and kind == "Unobserved" and code in _RECHECK:
             return code, kind
     return None
 
@@ -250,8 +267,17 @@ def _read(
     # Reuse the same checks as the pre-GET handoff, including the grant
     # and allowance. No call is inferred from quota, even on an empty slot.
     trace.stage = "recheck"
-    if control.next_intent() != intent:
-        raise Unobserved()
+    current = control.next_intent(ledger=intent.ledger)
+    if current != intent:
+        if current is None:
+            reason = "task_missing"
+        elif current.ledger != intent.ledger:
+            reason = "ledger_changed"
+        else:
+            reason = "intent_changed"
+        stopped = Unobserved()
+        vars(stopped)["_queue_cause"] = (reason, "Unobserved")
+        raise stopped
     trace.stage = "checkpoint"
     if any(
         os.path.lexists(root / (key + ext))

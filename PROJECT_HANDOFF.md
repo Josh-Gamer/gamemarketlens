@@ -182,12 +182,18 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   (23205), round twenty registered and stopped before READY. Its lease
   had 152.53 seconds left against a strict 165-second reserve. Service
   and client settings were restored (23404). Independent checks confirmed
-  the stop and six empty ledgers (23436). Keep all 2,000 allocated minutes.
-  Round twenty-one is the last conditional successor. Its predecessor
-  read is spent (23610). It remains unregistered. Verify the repair,
-  stop, absence of dispatch, outstanding work and unsettled new charges,
-  fresh identity and current authority before proceeding. Stop on success
-  or uncertainty. Retain the [heartbeat limits](docs/product/source-support.md#independent-client-receipts)
+  the stop and six empty ledgers (23436). Round twenty-one used its
+  predecessor read (23610), reached READY and submitted the first name.
+  The queue recheck failed. Independent reconciliation confirmed one
+  expired Hades II task, no downstream activity and a stopped round
+  (23856, 23878). Preserve the unknown cause and all 2,100 allocated
+  minutes. Decision 24000 covers only rounds 22–27 in order, up to
+  100 minutes each and 2,700 cumulative. Round 22 used its predecessor
+  read (24006). No registration or business acceptance is established
+  by that read. Before each successor verify the repair, independent
+  review, matching build, current authority, fresh identity and prior
+  stop without dispatch, in-flight work or outstanding new charges.
+  Stop on success or uncertainty. Retain the [heartbeat limits](docs/product/source-support.md#independent-client-receipts)
   and bounded acknowledgment readback (23164, 23206). Production
   acceptance still requires the two searches and eligible profile tasks.
   Decision 19273 gives newly issued read-only tickets on this IGDB path
@@ -436,8 +442,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
     one independent login acceptance check. Bind the reviewed public key
     fingerprint and build manifest. Keep the original identity and session
     at the custodian. Clear on completion, failure, revocation or expiry
-    within ten minutes. Checks 16081–16085, 22705 and 23582 used isolated inputs.
-    Production startup, custody and measurement remain open.
+    within ten minutes. Decision 23901 restricts the original signed
+    metadata frame to the approved non-content fields of both exclusions,
+    eight historical bindings and five isolation commitments. Retain the
+    exclusions below. Checks 16081–16085, 22705, 23582 and 23973 were
+    isolated. The five origin files passed a metadata-only check (24090).
+    Production startup, current rights, custody and measurement remain open.
     The eight indexes alone cannot establish execution bindings. Two
     separate metadata checks for generations 3 and 5–11 remain unused.
     If records are incomplete, 18600 allows the original custodian one
@@ -590,8 +600,8 @@ inapplicable only with the owner's explicit scope and rationale.
 | --- | --- |
 | 1 | Reconcile Goal 1 and 2 against [responsibilities](docs/project/responsibilities.md) and the deployed baseline before final sign-off. |
 | 2 | Partial. Both research lanes sealed on SC161 (5871). All review windows through SC172 are closed. Verify current permissions and independent commitments for both lanes. |
-| 3 | Partial. SC188 restoration passed (22380). Round twenty stopped before READY (23436). Final predecessor read 23610 covers history only. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
-| 4 | Open. Apply §17.1(6) and the conditional authority above. Position 0 measures capacity once without dispatch. Check 23582 used simulated custody. Verify both original bindings and the authorized exchange (23611) before issue. Check seals and execution eligibility again before live review. Record actual arbitration, sealing and aggregation before claiming acceptance. |
+| 3 | Partial. SC188 restoration passed (22380). Round 21 stopped after one expired submission (23878). The next predecessor read (24006) covers history only. Separate synthetic admission (6210) and [isolated continuation](docs/project/runtime-baseline.md#sc169-production-adoption) from production claim and acceptance. Verify source recovery, six IGDB entries, claim graphs, dispatch and unattended recovery in production. See item 3(7) below. |
+| 4 | Open. Under §17.1(6), position 0 measures capacity once without dispatch. The signed frame check (23973) was synthetic. Verify both original bindings and the approved exchange (23611, 23901) before issue. Check seals and execution eligibility again before live review. Record actual arbitration, sealing and aggregation before claiming acceptance. |
 | 5 | Repairs and original failures are recorded above. Regress actual quality findings after scoring. |
 | 6 | Evaluate original final review, automatic revision, first visible delivery and later repairs separately. Keep first delivery primary. |
 | 7 | Open. Check Web, Evidence and downloaded PDF separately per language. The earlier Factorio receipt cannot cover A2. |
@@ -1462,8 +1472,12 @@ reconnection and final authorization together using measured latency.
 In 23272 the 1.945 seconds available could not cover a 6.1-second
 reconnection. Distinguish refusal before lookup from a failed query.
 Measure acceptance and the parent recheck separately (23484).
-Replay rounds nineteen and twenty (23066, 23356, 23404) with the
-registration check, process startup and both readers on one timeline.
+Replay rounds 19–21 (23066, 23356, 23404, 23856, 23878) with registration,
+startup and both readers on one timeline. Account for the 124.80-second
+startup and 76.00-second parent ticket age at READY. Record the binding
+deadline at publication separately from each reader's remaining time.
+Distinguish a missing or changed task, a read failure and a failed
+permission check through the final supervisor. Preserve unknown causes.
 Count overlapping work once. Check the next lease boundary before
 issuing tickets, recheck revocation while waiting and preserve time for
 the fourth task and cleanup. Reject a late startup before opening a read.

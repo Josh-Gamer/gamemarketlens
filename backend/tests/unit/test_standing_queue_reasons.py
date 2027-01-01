@@ -110,7 +110,72 @@ def test_recheck_identifies_the_first_failed_wait_condition(
     assert task.call_count == 2 and not rig.reads and not rig.shared.loop.issued
 
 
-@pytest.mark.parametrize("case", ["conflict", "unknown", "object", "wrong_type"])
+@pytest.mark.parametrize(
+    "reason", ["task_missing", "received", "read_failed", "intent_changed", "task"]
+)
+def test_recheck_distinguishes_a_changed_task_from_read_failure(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, reason: str
+) -> None:
+    rig = Rig(monkeypatch, tmp_path)
+    data, _, task = setup(rig)
+    current: object = None
+    if reason == "received":
+        current = dict(
+            data, received=rig.clock.isoformat(), receipt="c" * 64, observation="d" * 64
+        )
+    elif reason == "read_failed":
+        current = OSError("private")
+    elif reason == "intent_changed":
+        current = dict(data, intent="e" * 64)
+    elif reason == "task":
+        current = dict(data, ordinal=2)
+    task.side_effect = [data, current]
+    control = replace(rig.open(), authorized=lambda *_: True)
+    with pytest.raises(Unobserved) as caught:
+        receive(control, None)
+    error = caught.value
+    assert queue_failure(error) == ("recheck", "rejected")
+    assert queue_cause(error) == (reason, "Unobserved")
+    assert not error.args and error.__cause__ is None and error.__context__ is None
+    assert task.call_count == 2 and not rig.reads and not rig.shared.loop.issued
+
+
+@pytest.mark.parametrize(
+    ("count", "cause"), [(1, "ledger_changed"), (8, "cycle_complete")]
+)
+def test_recheck_distinguishes_ledger_progress_from_missing_task(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, count: int, cause: str
+) -> None:
+    if TYPE_CHECKING:
+        from test_standing_intake import debit
+    else:
+        from tests.unit.test_standing_intake import debit
+
+    rig = Rig(monkeypatch, tmp_path)
+    data, _, task = setup(rig)
+    loop = rig.shared.loop
+
+    def advance(ordinal: int) -> dict[str, object]:
+        assert ordinal == 1
+        rows = tuple(
+            debit(2, n, True, "name" if n <= 5 else "profile").model_copy(
+                update={"expires": rig.clock}
+            )
+            for n in range(1, count + 1)
+        )
+        loop.view = loop.view.model_copy(update={"history": rows})
+        return data
+
+    task.side_effect = advance
+    with pytest.raises(Unobserved) as caught:
+        receive(rig.open(), None)
+    assert queue_failure(caught.value) == ("recheck", "rejected")
+    assert queue_cause(caught.value) == (cause, "Unobserved")
+    task.assert_called_once()
+    assert not rig.reads and not loop.issued
+
+
+@pytest.mark.parametrize("case", ["wrong_type", "conflict", "unknown", "object"])
 def test_untrusted_reason_cannot_escape_the_recheck(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, case: str
 ) -> None:
