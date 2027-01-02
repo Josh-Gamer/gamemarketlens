@@ -116,6 +116,8 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     if fault.startswith("receiver-"):
         s.host.contract = s.worker.contract = delivery.CLIENT_PROFILES[-1]
         relay.matches.return_value = True
+        # This receiver has no extended name-wait binding.
+        relay.tenth_name.return_value = None
         relay.waiting_allowed.return_value = True
         service = replace(service, controller=replace(s.controller, choice_relay=relay))
     run.app = replace(

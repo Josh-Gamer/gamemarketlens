@@ -238,8 +238,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   Decision 19273 gives newly issued read-only tickets on this IGDB path
   up to 180 seconds each. Keep existing tickets, transaction and write
   limits, strictly more than 12 seconds in reserve and all earlier cutoffs.
-  Separately retain the 180-second outer wait for each approved name
-  slot (15984), its shared 120-second source budget and supplier limits.
+  Decision 34623 sets a 240-second outer wait for eligible new name
+  searches under 34450. The page has 15 additional seconds only to receive
+  the receipt. Keep the shared 120-second source budget, supplier limits
+  and 77-second write reserve. Retain 15984's 180 seconds for earlier names.
+  At 205 seconds the original field display has expired even if a confirmed
+  choice remains eligible. Distinguish expiry from missing source fields
+  and from an unobserved result.
   Carry forward 10510, 10629, 10651 and 11373. Check field states on
   the original client only (11524). Require verified proposals, explicit
   `intake=true`, matching deployment, receiver, login, rights, counters

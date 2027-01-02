@@ -123,6 +123,27 @@ if TYPE_CHECKING:
     )
 
 
+def _post_offer_deadline(now: float, offer: float, task_left: float) -> float:
+    """Combine the original deadlines once, after the last receiver check."""
+    deadline, limit = min(
+        (offer, "offer"),
+        (now + SEARCH_SCOPE_SECONDS, "shared_source"),
+        (now + task_left, "task"),
+    )
+    left = deadline - now
+    if left <= IGDB_SOURCE_SECONDS:
+        emit_discovery(
+            {
+                "search_stage": "post_offer_budget",
+                "budget_limit": limit,
+                "remaining_us": round(left * 1_000_000),
+                "required_seconds": IGDB_SOURCE_SECONDS,
+            }
+        )
+        raise JointStop("identity_admission")
+    return deadline
+
+
 @dataclass(frozen=True)
 class BffTrialResearch:
     configuration: ResearchTrialConfiguration
@@ -330,13 +351,11 @@ class BffTrialResearch:
                 # Pin once for admission, both providers and aliases. No source
                 # inherits the offer window or resets the shared source clock.
                 now = before.time()
-                source_deadline = min(
+                source_deadline = _post_offer_deadline(
+                    now,
                     offer_deadline,
-                    now + SEARCH_SCOPE_SECONDS,
-                    now + (handoff.task.job.deadline - names._now()).total_seconds(),
+                    (handoff.task.job.deadline - names._now()).total_seconds(),
                 )
-                if source_deadline - now <= IGDB_SOURCE_SECONDS:
-                    raise JointStop("identity_admission")
         identity = self._discovery(
             pending_transport,
             None,

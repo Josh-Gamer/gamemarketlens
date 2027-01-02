@@ -212,6 +212,31 @@ def test_wait_requires_original_host_login_slot_and_intent(
 
 
 @pytest.mark.parametrize(
+    ("offer", "task_left", "limit"),
+    [(1024.0, 25.0, "offer"), (1025.0, 24.0, "task")],
+)
+def test_final_source_margin(
+    monkeypatch: pytest.MonkeyPatch, offer: float, task_left: float, limit: str
+) -> None:
+    emit = Mock()
+    monkeypatch.setattr(runtime, "emit_discovery", emit)
+    with pytest.raises(JointStop) as stop:
+        runtime._post_offer_deadline(1000.0, offer, task_left)
+    assert stop.value.reason == "identity_admission"
+    emit.assert_called_once_with(
+        {
+            "search_stage": "post_offer_budget",
+            "budget_limit": limit,
+            "remaining_us": 24_000_000,
+            "required_seconds": 24,
+        }
+    )
+    end = runtime._post_offer_deadline(1000.0, offer + 0.001, task_left + 0.001)
+    assert end == 1024.001
+    assert emit.call_count == 1
+
+
+@pytest.mark.parametrize(
     ("contract", "cycle", "outer"),
     [
         *((c, None, 180) for c in (SC184, SC185, SC186, SC187, SC188, SC189)),
