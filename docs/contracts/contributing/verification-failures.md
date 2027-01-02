@@ -103,20 +103,27 @@ and independently allowed. Never execute the same denied action through another
 interpreter, encoding, wrapper or split. OS length-error handling is no authority
 for that bypass.
 
-For an already approved local repository read, file creation, exact edit, or
-offline verification command, allow at most two additional submissions of the
-identical tool arguments after 2 and 5 seconds when all of these conditions hold:
+For an already approved local repository read, file creation, exact edit,
+offline verification command or [eligible native Git step](git-delivery.md#codex-worktree-branch-preparation),
+allow at most two additional submissions of identical tool arguments after
+2 and 5 seconds respectively. Apply any tighter count or time limit. All
+conditions below must hold.
 
 - The tool reports only an opaque `blocked by policy` rejection, without an
   actionable reason, explicit no-retry instruction, or higher-priority prohibition.
 - The tool explicitly confirms rejection before process start. Unknown process
   state, timeout, cancellation, partial execution, and unknown effects do not qualify.
+- The platform explicitly permits that identical resubmission. Silence is
+  insufficient. Preserve all permission, approval and safety requirements.
 - A read-only check proves the same target/worktree authority and unchanged
-  pre-action bytes, or continued absence of a new file. No unrelated change exists.
-- The command contains no credential access, provider/live request, database or
-  infrastructure execution, installation, deletion, Git delivery, or external write.
-- The current tool interface permits resubmission; repository rules never override
-  platform safeguards, permissions, approval requirements, or a stated safety reason.
+  pre-action state, including relevant bytes or continued absence of a new file.
+  No unrelated change exists. Apply the linked Git checks to every Git step.
+- Exclude credential access, live provider requests, database or infrastructure
+  execution, installation and deletion. Remote access is limited to an authorized
+  Git ref read or the specified branch push through the existing approved
+  transport. No other external write qualifies. Never split a refused operation
+  after the fact, combine it with other effects or change its form to obtain
+  execution. The exception never covers mixed Git operations.
 
 Keep the original rejection, safe error text, unchanged-state evidence, attempt
 count and each result. Count attempts across tool calls, turns and continuations;

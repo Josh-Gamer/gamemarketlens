@@ -113,7 +113,9 @@ approved new-worktree workflow.
   is Release-qualified and supplies the exact executable specification, or the
   task separately authorizes that exact tag action.
 - Follow the [stop conditions](authority-and-approval.md#stop-conditions-environment-exception-and-tool-authority).
-  Halt Git delivery on a dirty tree, unexpected detached state, divergence,
+  Allow only the reviewed scope to differ during exact staging and local
+  commit. Require clean worktrees for fast-forward and push. Halt Git
+  delivery on unexpected changes, unexpected detached state, divergence,
   moved main, rejected push or non-fast-forward merge. Failed or incomplete
   checks block dependent delivery. Preserve the failure, correct authorized
   defects and reverify. After a failed CI run, an in-scope corrective commit
@@ -126,7 +128,36 @@ approved new-worktree workflow.
   status-correction commit/push. Meaningful later facts or evidence may justify
   an in-scope follow-up, subject to the same verification and native Git gates.
 
-The default direct non-tag path is:
+For [bounded resubmission](verification-failures.md#bounded-execution-and-evidence-preserving-failure-handling),
+plan separate, verifiable steps by their effects before delivery. Record each
+baseline and result. Resume at the first confirmed incomplete step. Before
+each permitted resubmission, independently confirm the
+same repository, worktree, authority, delivery path and applicable gates by
+authorized read-only checks. Also verify the following for that step.
+
+- **Read-only inspection.** Confirm the same target and inputs. The command
+  must leave files, index and refs unchanged. This excludes fetch.
+- **Exact staging.** Confirm the same branch, HEAD, index, approved literal
+  paths, modes and worktree bytes. Verify the resulting staged diff exactly
+  matches the approved change and preserves unrelated entries.
+- **Local commit.** Confirm the same branch tip, reviewed index tree, working
+  state and commit message. Keep all hooks, signing and checks. Verify the
+  resulting commit's parent, tree and branch tip.
+- **Local fast-forward.** Confirm the clean target worktree, unchanged target
+  and source tips, current pushed main and fast-forward ancestry. Require
+  `--ff-only`. Verify the resulting target equals the reviewed commit.
+- **Remote branch push.** Confirm the same configured remote, single destination
+  branch, refspec, verified source commit and allowed ancestry. Independently
+  re-read the native remote ref and require its original value or original
+  absence. If already delivered, reconcile without pushing again. Retain
+  native remote verification and all required CI and deployment checks.
+
+Mixed operations, fetches, forced updates, deletions, permission changes,
+tags and Releases fall outside this exception. A Git rejection, including
+a rejected push, still stops delivery. Keep the existing
+[transport rules](git-network-recovery.md) separate.
+
+Direct delivery without a tag normally follows this sequence.
 
 ```text
 local feature branch -> verified material commit -> fast-forward main -> push

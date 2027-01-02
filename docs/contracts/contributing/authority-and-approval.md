@@ -200,15 +200,25 @@ defects, fix them and reverify under [failure handling](verification-failures.md
 No second approval is needed for that work. Continue independent authorized
 tasks. If the gate cannot be met safely, report the unresolved blocker.
 
-Stop the affected operation on a moved main, dirty tree or unrelated changes,
-authority, branch or worktree conflict, divergence, non-fast-forward merge,
-rejected push, tag target or Release conflict, login, MFA or permission
-blocker, scope expansion, narrowing or revocation. Stop on secret, fee or
-private-data risk, missing live or credential authority or an unknown mutation
-outcome. Preserve evidence, avoid replay and reconcile only by authorized
-means. Resume the affected action only after the conflict is resolved or
-its risk is controlled under the applicable gate. Never bypass a denial or
-expand scope to obtain a pass.
+For exact staging and local commit, only the expected differences in the
+approved paths and index may be present. Require a clean tree for local
+fast-forward and push. Stop the affected operation on unexpected changes,
+a moved main, an authority, branch or worktree conflict, divergence,
+a non-fast-forward merge, rejected push, tag target or Release conflict,
+a login, MFA or permission blocker, scope expansion, narrowing or revocation.
+Stop on secret, fee or private-data risk, missing live or credential
+authority or an unknown mutation outcome. Preserve evidence. Reconcile
+unknown outcomes independently through authorized read-only checks first. Never replay an uncertain or completed step.
+Resume only after the conflict is resolved or its risk is controlled under the
+applicable gate. Never bypass a denial or expand scope to obtain a pass.
+
+An opaque refusal before a native Git step starts may qualify for
+[bounded resubmission](verification-failures.md#bounded-execution-and-evidence-preserving-failure-handling)
+under the [Git checks](git-delivery.md#codex-worktree-branch-preparation).
+Use existing approval when all conditions hold. User approval alone cannot
+establish platform permission to resubmit.
+This grants no new permissions and changes no verification, remote delivery
+or deployment boundary.
 
 Apply the [common boundaries](../../../AGENTS.md#common-boundaries) to recovery.
 Identify the blocked action and the dependency that makes it unsafe. State
