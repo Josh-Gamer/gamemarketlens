@@ -12,7 +12,7 @@ import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import ProfileReview from "./ProfileReview";
 import { createReportWorkflow } from "./reportWorkflow";
-import { confirmDelivery, identityReceipt, nameReceipt, orderedProfileFor, profileReceipt } from "./standingDelivery";
+import { beginProfileSearch, confirmDelivery, identityReceipt, nameReceipt, orderedProfileFor, profileReceipt } from "./standingDelivery";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { createGameIdentityMatchResolveData, createRankedGameIdentityMatches } from "./test/gameIdentityMatchFixture";
 import { isTrialSearch } from "./trialResearch";
@@ -217,11 +217,13 @@ function waitHeader(seconds: number) {
 
 const readbackNotice = "This search supports a separate result check.";
 
-async function installedSearch() {
+const bindNotice = "Search once to wait for the service. The search will start automatically when it is ready.";
+
+async function installedSearch(pair?: (step: number, release: (ms: number) => void) => Promise<void>) {
   // The original page is already open when the temporary receiver comes up.
   const { account } = await setup(() => { throw Error("Unexpected legacy call."); });
   const session = account.snapshot().session;
-  const capability = { hint: waitHeader(600), method: "" };
+  const capability = { hint: waitHeader(600), method: "", ready: "" };
   const calls: { path: string; id: string | null; step: string | null; body: Record<string, unknown> }[] = [];
   let tick = performance.now();
   const timer = vi.spyOn(performance, "now");
@@ -233,6 +235,7 @@ async function installedSearch() {
       const reply = json({ authenticated: true, csrf_token: csrf, session });
       if (capability.hint) reply.headers.set("X-GML-Name-Wait", capability.hint);
       if (capability.method) reply.headers.set("X-GML-Standing-Read", capability.method);
+      if (capability.ready) reply.headers.set("X-GML-Standing-Ready", capability.ready);
       return reply;
     }
     const headers = new Headers(init?.headers);
@@ -249,6 +252,15 @@ async function installedSearch() {
       return response;
     }
     if (!id) throw Error("Unexpected long request.");
+    if (pair && step === "ready-v1") {
+      const date = new Date(Date.now()).toUTCString();
+      await pair(body.step, ms => { tick += ms; });
+      const until = Math.floor(Date.now() / 1000) + 8;
+      return new Response("   " + JSON.stringify({ step: body.step, request: id, until }), {
+        headers: { "Content-Type": "application/json", Date: date, "Cache-Control": "no-store",
+          "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store", "X-GML-Standing-Ready": "pair-v1" }
+      });
+    }
     if (step === "submit-v1") {
       ids.set(id, ids.size);
       tick += 1100; // The response crosses the read interval.
@@ -278,12 +290,94 @@ async function installedSearch() {
   expect(screen.queryByText(readbackNotice)).toBeNull();
   const check = () => act(async () => { await account.check(); });
   capability.method = "bound-v1";
+  if (pair) capability.ready = "pair-v1";
   await check();
-  expect(await screen.findByText(readbackNotice)).toBeVisible();
+  expect(await screen.findByText(pair ? bindNotice : readbackNotice)).toBeVisible();
   return { calls, check, capability, account, change, timer };
 }
 
-it("uses one short submission, a bound read and one confirmation for each of the four form actions", async () => {
+it("stops a disconnected readiness wait during a session check without claiming a search was sent", async () => {
+  const { calls, account, timer } = await installedSearch(() => new Promise<void>(() => undefined));
+  const fresh = deferred<void>();
+  try {
+    const submit = screen.getByRole("button", { name: "Search games" });
+    fireEvent.click(submit);
+    await waitFor(() => expect(calls.map(c => c.step)).toEqual(["ready-v1"]));
+    const waiting = "Waiting for the service. No search sent yet.";
+    expect(screen.getByText(waiting)).toBeVisible();
+    expect(screen.queryByText("Searching")).toBeNull();
+    expect(screen.queryByText(/Looking up the game identity/)).toBeNull();
+    const original = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (input === "/api/v1/session") await fresh.promise;
+      return original(input, init);
+    });
+    let check!: Promise<void>;
+    await act(async () => {
+      check = account.check();
+      expect(account.snapshot().status).toBe("checking");
+      window.dispatchEvent(new Event("offline"));
+    });
+    await act(async () => { fresh.resolve(); await check; });
+    expect(account.snapshot().status).toBe("authenticated");
+    expect(await screen.findByText(/The previous action is unconfirmed. Do not repeat it./)).toBeVisible();
+    expect(screen.queryByText(waiting)).toBeNull();
+    expect(screen.queryByText("Searching")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cancel game search" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Clear game research" })).toBeEnabled();
+    expect(calls.map(c => c.step)).toEqual(["ready-v1"]);
+  } finally { fresh.resolve(); timer.mockRestore(); }
+});
+
+it("prebinds only steps one and four across 31 s and 80 s waits, with one submission each", async () => {
+  const first = deferred<void>(), fourth = deferred<void>();
+  const now = vi.spyOn(Date, "now");
+  const { calls, change, check, timer } = await installedSearch(async (step, advance) => {
+    const ms = step === 1 ? 31_000 : 80_000;
+    await (step === 1 ? first : fourth).promise;
+    advance(ms);
+    now.mockReturnValue(Date.now() + ms);
+  });
+  try {
+    const submit = screen.getByRole("button", { name: "Search games" });
+    fireEvent.click(submit);
+    fireEvent.click(submit);
+    await screen.findByText("Waiting for the service. No search sent yet.");
+    await waitFor(() => expect(calls).toHaveLength(1));
+    await check();
+    expect(calls).toHaveLength(1);
+    await act(async () => first.resolve());
+    const choice = await screen.findByRole("button", { name: /Check game details/ });
+    fireEvent.click(choice);
+    await screen.findByText("Profile received.");
+    change(products[1].title);
+    expect(await screen.findByText(readbackNotice)).toBeVisible();
+    fireEvent.click(submit);
+    await screen.findByText("Choose once to wait for the service. The profile check will start automatically when it is ready.");
+    const last = screen.getByRole("button", { name: /Check game details/ });
+    fireEvent.click(last);
+    fireEvent.click(last);
+    await screen.findByText("Waiting for the service. No profile request sent yet.");
+    await waitFor(() => expect(calls).toHaveLength(11));
+    await check();
+    await act(async () => fourth.resolve());
+    await screen.findByText("Profile received.");
+    expect(calls.map(c => c.step)).toEqual([
+      "ready-v1", "submit-v1", "read-v1", null, "submit-v1", "read-v1", null,
+      "submit-v1", "read-v1", null, "ready-v1", "submit-v1", "read-v1", null
+    ]);
+    expect(new Set(calls.map(c => c.id).filter(Boolean)).size).toBe(4);
+    for (const [index, step, path] of [[0, 1, search], [10, 4, prepare]] as const) {
+      const sent = calls[index + 1];
+      expect(calls[index]).toStrictEqual({ path, step: "ready-v1", id: sent.id, body: {
+        action: "standing_ready", step, intent: createHash("sha256").update(JSON.stringify(sent.body)).digest("hex")
+      } });
+      expect(calls[index + 2].id).toEqual(sent.id);
+    }
+  } finally { timer.mockRestore(); now.mockRestore(); }
+});
+
+it("uses one short submission, a bound read and one confirmation for each legacy form action", async () => {
   const { calls, change, check, timer } = await installedSearch();
   try {
     change("Different title");
@@ -385,6 +479,31 @@ it.each([
 });
 
 const selectionStart = Date.UTC(2027, 0, 1);
+
+it("starts both field and choice limits at submission after an 80-second wait", async () => {
+  vi.useFakeTimers({ now: selectionStart });
+  try {
+    const { data, input } = qualifiedList(products[0]);
+    const { account } = await setup(() => { throw Error("No request expected."); });
+    const deliver = beginProfileSearch(account);
+    const at = (seconds: number) => ({ utcMs: selectionStart + seconds * 1000, monotonicMs: seconds * 1000 });
+    vi.advanceTimersByTime(80_000 + 145_000);
+    const bindChoice = vi.fn(() => ({ confirmed() {} }));
+    await deliver(data.matches, namePin, input.game_name, ["n", "n", "n"],
+      { ...at(345), submitted: at(80), scope: at(900), bindChoice }, at(800));
+    const offer = orderedProfileFor(account, data.matches);
+    expect(bindChoice).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(34_999);
+    expect(offer?.relations?.read(account)).toEqual(["n", "n", "n"]);
+    vi.advanceTimersByTime(1);
+    expect(offer?.relations?.read(account)).toBeUndefined();
+    vi.advanceTimersByTime(419_999);
+    expect(offer?.rows).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(offer?.closed.aborted).toBe(true);
+    expect(offer?.rows).toHaveLength(0);
+  } finally { vi.useRealTimers(); }
+});
 
 async function confirmedChoice(index: number, seconds: number, scope: number, fault = "") {
   const { data, input, row } = qualifiedList(products[index]);

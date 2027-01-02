@@ -46,7 +46,7 @@ function profile(id: string) {
   });
 }
 async function setup(step: (call: Call, n: number) => Response | Promise<Response>,
-  seconds = 600, capability = "bound-v1") {
+  seconds = 600, capability = "bound-v1", ready?: { mode: string }) {
   const calls: Call[] = [];
   const date = (ms: number) => new Date(Date.now() + ms).toISOString();
   const session = { session_id: randomUUID(), created_at: date(-1000), last_seen_at: date(0),
@@ -57,7 +57,8 @@ async function setup(step: (call: Call, n: number) => Response | Promise<Respons
   const hint = ["z10", "180", Date.now() / 1000 + seconds, ...pins].join(".");
   vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
     if (path === "/api/v1/session") return ok({ authenticated: true, csrf_token: csrf, session }, {
-      "X-GML-Name-Wait": hint, "X-GML-Standing-Read": capability
+      "X-GML-Name-Wait": hint, "X-GML-Standing-Read": capability,
+      ...(ready?.mode ? { "X-GML-Standing-Ready": ready.mode } : {})
     });
     const headers = new Headers(init.headers);
     const call = { path, headers, id: headers.get("Idempotency-Key") ?? "", init };
@@ -302,7 +303,100 @@ it("caps continued eight-second status reads at the original name transport dead
   bound(calls, search, first);
 });
 
-it("rejects a changed login before dispatching a read", async () => {
+function readyReply(id: string, date: number, fault = "") {
+  const until = Date.now() / 1000 + (fault === "expired" ? 0 : fault === "extended" ? 12 : 8);
+  const json = JSON.stringify({ step: fault === "wrong slot" ? 4 : 1,
+    request: fault === "wrong id" ? randomUUID() : id, until });
+  return new Response(fault === "duplicate" ? json.replace("{", '{"step":1,') : "   " + json, {
+    headers: { "Content-Type": "application/json", Date: new Date(date).toUTCString(),
+      "X-GML-Standing-Ready": fault === "version" ? "pair-v2" : "pair-v1",
+      "Cloudflare-CDN-Cache-Control": "no-store", "CDN-Cache-Control": "no-store",
+      "Cache-Control": fault === "cached" ? "public" : "no-store" }
+  });
+}
+
+it.each(["expired", "extended", "wrong slot", "wrong id", "duplicate", "version", "cached", "lost", "late", "offline", "revoked"])(
+  "stops the ready wait on %s without submitting, recovering, or resetting on a session refresh", async fault => {
+    const ready = { mode: "pair-v1" };
+    const { account, transport, calls, permit } = await setup(async ({ id }) => {
+      const start = Date.now();
+      if (fault === "lost") throw new TypeError("Lost ready response");
+      await new Promise(resolve => setTimeout(resolve, fault === "late" ? 90_000 : 31_000));
+      return readyReply(id, start, fault);
+    }, 90, "bound-v1", ready);
+    const run = () => transport.request("search", guard, permit, { body: first });
+    const result = run();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].headers.get("X-GML-Standing-Action")).toBe("ready-v1");
+    expect((await run()).ok).toBe(false);
+    if (fault === "revoked") ready.mode = "";
+    if (fault === "offline") {
+      window.dispatchEvent(new Event("offline"));
+      expect((await result).ok).toBe(false);
+    }
+    await account.check();
+    if (fault === "offline" || fault === "revoked") expect(calls[0].init.signal?.aborted).toBe(true);
+    await vi.advanceTimersByTimeAsync(89_000);
+    expect((await result).ok).toBe(false);
+    ready.mode = "pair-v1";
+    await account.check();
+    expect((await run()).ok).toBe(false);
+    expect(calls).toHaveLength(1);
+  });
+
+it("rejects a disconnected ready stream while its original session is still being checked", async () => {
+  const { calls, account, transport, permit } = await setup(() => new Promise<Response>(() => undefined),
+    600, "bound-v1", { mode: "pair-v1" });
+  const result = transport.request("search", guard, permit, { body: first });
+  await vi.advanceTimersByTimeAsync(1000);
+  const original = globalThis.fetch;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (input === "/api/v1/session") await new Promise(resolve => setTimeout(resolve, 2000));
+    return original(input, init);
+  });
+  const checking = account.check();
+  expect(account.snapshot().status).toBe("checking");
+  window.dispatchEvent(new Event("offline"));
+  await expect(result).rejects.toHaveProperty("name", "AbortError");
+  expect(calls[0].init.signal?.aborted).toBe(true);
+  await vi.advanceTimersByTimeAsync(2000);
+  await checking;
+  expect((await transport.request("search", guard, permit, { body: first })).ok).toBe(false);
+  expect(calls).toHaveLength(1);
+});
+
+it("refuses wrong order, mismatched inputs and a foreign selection before a ready request", async () => {
+  const { transport, permit, calls, start } = await setup(() => { throw Error("unexpected"); },
+    600, "bound-v1", { mode: "pair-v1" });
+  for (const body of [third, { ...first, region: "US" }, { ...first, language: "zh-Hans" }]) {
+    expect((await transport.request("search", guard, permit, { body })).ok).toBe(false);
+  }
+  expect((await start()).ok).toBe(false);
+  expect(calls).toHaveLength(0);
+});
+
+it("starts the original transport timer only after readiness and keeps one key beyond the ready deadline", async () => {
+  const origin = Date.now();
+  const { calls, transport, permit } = await setup(async ({ id }, n) => {
+    if (n === 1) {
+      await new Promise(resolve => setTimeout(resolve, 80_000));
+      return readyReply(id, origin);
+    }
+    if (n > 2) await new Promise(resolve => setTimeout(resolve, 8000));
+    return response({ request: id, state: "registered" }, 202);
+  }, 600, "bound-v1", { mode: "pair-v1" });
+  const result = transport.request("search", guard, permit, { body: first });
+  await vi.advanceTimersByTimeAsync(79_999);
+  expect(calls).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(195_001);
+  expect(await result).toMatchObject({ ok: false, failure: { code: "response_timeout" } });
+  expect(calls).toHaveLength(27);
+  expect(calls[0].id).toBe(calls[1].id);
+  bound(calls.slice(1), search, first);
+});
+
+it("rejects a changed login before dispatching a profile read", async () => {
   const { account, calls, start } = await setup(({ id }) => response({ request: id, state: "registered" }, 202));
   const result = expect(start()).rejects.toHaveProperty("name", "AbortError");
   await vi.advanceTimersByTimeAsync(500);

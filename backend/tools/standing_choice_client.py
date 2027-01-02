@@ -26,6 +26,7 @@ import certifi
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from game_market_intel.api import bff_choice_presence as presence
+from game_market_intel.api import bff_choice_ready as ready
 from game_market_intel.api import bff_choice_wire as wire
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.bff_standing_handoff import SelectionEvent
@@ -377,6 +378,7 @@ class ChoiceClient:
         self._pid = getpid()
         self._timing = timing
         self._lock = Lock()
+        self._clock_lock = Lock()
         self._failure_lock = Lock()
         self._first: ChoiceFailure | None = None
         self._key: Ed25519PrivateKey | None = None
@@ -387,6 +389,8 @@ class ChoiceClient:
         self._sequence = 0
         self._signalling = False
         self._sent: datetime | None = None
+        self._confirmed_lease: tuple[datetime, float] | None = None
+        self._next_ready = 1
         self._earliest = 0.0
         self._next_write = 0.0
         self._config = config
@@ -511,19 +515,22 @@ class ChoiceClient:
             deny("identity_approval")
         if wire.commitment(cfg.binding) != self._pin:
             deny("identity_binding")
-        at = self._now()
-        require_utc(at)
-        with self._lock:
-            if self._key is None:
-                deny("identity_erased")
-            if at < self._last:
-                deny("identity_rollback")
-            if at >= cfg.until:
-                deny("identity_expired")
-            if monotonic() >= self._end:
-                deny("identity_elapsed")
-            self._last = at
-        return at
+        # Concurrent notices and heartbeats publish samples in clock order.
+        # Stop callbacks can still erase the key while the clock is sampled.
+        with self._clock_lock:
+            at = self._now()
+            require_utc(at)
+            with self._lock:
+                if self._key is None:
+                    deny("identity_erased")
+                if at < self._last:
+                    deny("identity_rollback")
+                if at >= cfg.until:
+                    deny("identity_expired")
+                if monotonic() >= self._end:
+                    deny("identity_elapsed")
+                self._last = at
+            return at
 
     def public_bytes_raw(self) -> bytes:
         try:
@@ -612,6 +619,7 @@ class ChoiceClient:
                 sequence = self._sequence
 
             message = b""
+            lease_stop = 0.0
 
             def socket_budget() -> float:
                 trace.boundary = "identity"
@@ -651,7 +659,7 @@ class ChoiceClient:
             def issue() -> bytes:
                 # Keep the original timeout and prior lease through acceptance.
                 # The new lease and its ACK both use the actual wire timestamp.
-                nonlocal stamp, end, message, stop, cutoff, expiry
+                nonlocal stamp, end, message, stop, cutoff, expiry, lease_stop
                 socket_budget()
                 with self._lock:
                     if (
@@ -674,6 +682,7 @@ class ChoiceClient:
                         stop = trace.stop = signed + cfg.timeout_seconds
                     cutoff = min(cutoff, stamp + timedelta(seconds=cfg.timeout_seconds))
                     end = min(cfg.until, stamp + presence.LIFE)
+                    lease_stop = signed + (end - stamp).total_seconds()
                     message = presence.frame(receipt, sequence, stamp, end)
                     frame = self._key.sign(message) + message
                     self._sent = stamp
@@ -767,7 +776,9 @@ class ChoiceClient:
                     trace.left = min(stop - at, (cutoff - verified).total_seconds())
                     trace.boundary = expiry
                     raise TimeoutError()
+                # A concurrent ready notice cannot borrow an unconfirmed renewal.
                 self._signalling = False
+                self._confirmed_lease = end, lease_stop
             trace.stage = "accepted_recovered" if recovered else "accepted"
             return self._sequence, stamp, end
         except BaseException as exc:
@@ -791,8 +802,142 @@ class ChoiceClient:
             self._report(trace)
         raise Unsettled()
 
+    def notify_ready(
+        self, receipt: str, step: int, until: datetime, live: Callable[[], bool]
+    ) -> None:
+        """One local reservation, one signed POST, no renewal or recovery."""
+        self._parent()
+        trace = _Attempt("ready", "authorize", self._record)
+        cfg = self._config
+        try:
+            trace.started = trace.origin = monotonic()
+            end = trace.stop = min(self._end, trace.started + cfg.request_seconds)
+            require_utc(until)
+            if (
+                type(step) is not int
+                or step not in (1, 4)
+                or type(receipt) is not str
+                or cfg.binding.cycle not in ready.READY_CYCLES
+            ):
+                raise Unsettled()
+            trace.sequence = step
+            with self._lock:
+                # Do not hold a lock during authorization or network I/O.
+                if (
+                    self._key is None
+                    or self._confirmed_lease is None
+                    or self._busy
+                    or self._completed
+                    or self._next_ready != step
+                    or (self._prior is None) != (step == 1)
+                    or receipt
+                    != wire.boot_receipt(
+                        cfg.origin,
+                        self._key.public_key().public_bytes_raw().hex(),
+                        self._pin,
+                        cfg.binding.boot,
+                    )
+                ):
+                    raise Unsettled()
+                self._next_ready = 0
+                lease, limit = self._confirmed_lease
+            cutoff = min(until, cfg.until, lease)
+            end = trace.stop = min(end, limit)
+            message = b""
+
+            def remaining() -> float:
+                nonlocal end
+                trace.boundary = "identity"
+                now = self._current(trace)
+                at = monotonic()
+                # A stalled UTC clock must not reissue the remaining interval.
+                end = trace.stop = min(end, at + (cutoff - now).total_seconds())
+                left = end - at
+                trace.left = left
+                if left <= 0:
+                    trace.decision = at
+                    trace.boundary = "deadline"
+                    raise TimeoutError()
+                trace.boundary = None
+                return left
+
+            def authorize() -> None:
+                trace.boundary = "authority"
+                if live() is not True:
+                    trace.decision = monotonic()
+                    raise Unsettled()
+                remaining()
+
+            def issue() -> bytes:
+                nonlocal cutoff, end, message
+                authorize()
+                with self._lock:
+                    issued = self._last
+                    signed = monotonic()
+                    if (
+                        self._key is None
+                        or self._stopped.done()
+                        or self._busy
+                        or self._completed
+                        or (self._prior is None) != (step == 1)
+                        or message
+                        or not cfg.binding.window.starts <= issued < cutoff
+                        or signed >= end
+                    ):
+                        raise Unsettled()
+                    end = trace.stop = min(end, signed + cfg.timeout_seconds)
+                    cutoff = min(
+                        cutoff,
+                        issued + timedelta(seconds=cfg.timeout_seconds),
+                        issued + timedelta(microseconds=int((end - signed) * 1e6)),
+                    )
+                    message = ready.message(receipt, step, issued, cutoff)
+                    return self._key.sign(message) + message
+
+            authorize()
+            trace.mark()
+            budget = _Budget(remaining, trace)
+            trace.stage, trace.write = "transport", "unknown"
+            if self._transport is _DIRECT_POST:
+                answer = _DIRECT_POST(cfg.origin, issue, budget)
+            else:
+                frame = issue()
+                remaining()
+                answer = self._transport(cfg.origin, frame, budget)
+            trace.mark()
+            trace.stage = "acknowledgement"
+            if (
+                not message
+                or type(answer) is not bytes
+                or answer != ready.acknowledgement(message)
+            ):
+                raise Unsettled()
+            trace.stage = "after_transport"
+            authorize()
+            trace.mark()
+            with self._lock:
+                if (
+                    self._key is None
+                    or self._stopped.done()
+                    or self._last >= cutoff
+                    or monotonic() >= end
+                ):
+                    raise Unsettled()
+                if step == 1:
+                    self._next_ready = 4
+                trace.stage = "accepted"
+            return
+        except BaseException as exc:
+            trace.failed(exc)
+            self.close()
+            if not isinstance(exc, Exception):
+                raise
+        finally:
+            self._report(trace)
+        raise Unsettled()
+
     def receive(self, challenge: str, parent: UUID) -> WitnessedChoice:
-        """Callback for ChoiceHold. Even a missing reply consumes this attempt."""
+        """ChoiceHold callback. A missing reply still consumes this attempt."""
         self._parent()
         with self._lock:
             if self._busy or self._completed or self._key is None:

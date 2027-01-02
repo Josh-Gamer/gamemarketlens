@@ -154,6 +154,8 @@ def test_legacy_route_cannot_start_bound_work(
         "handover",
         "parallel",
         "recover_overlap",
+        "recover_idle",
+        "recover_arrives",
         "recover_revoked",
         "recover_timeout",
         "role",
@@ -275,6 +277,16 @@ def test_only_original_service_can_complete_the_same_request(
         with pytest.raises(Unconfirmed):
             requests.lookup(relay, replace(context, session_id=uuid4()), key, name=True)
         item = requests.lookup(relay, context, key, name=True)
+        reauthorizing, resume = asyncio.Event(), asyncio.Event()
+        if fault.startswith("recover_"):
+
+            async def pause(*args: object) -> SafeAuthenticatedSessionContext:
+                if not reauthorizing.is_set():
+                    reauthorizing.set()
+                    await resume.wait()
+                return context
+
+            monkeypatch.setattr(http, "completion_authorization", pause)
         active = asyncio.create_task(send(read=True))
         async with asyncio.timeout(2):
             while not item.reading:
@@ -290,20 +302,40 @@ def test_only_original_service_can_complete_the_same_request(
             assert item._handover is None
             with pytest.raises(Unconfirmed):
                 await send(read=True, recover=True)
-        elif fault in {"recover_overlap", "recover_revoked"}:
+        elif fault.startswith("recover_"):
+            with pytest.raises(Unconfirmed):
+                await http._standing(
+                    requests,
+                    borrow,
+                    runtime,
+                    _Input(Mock(), None, uuid4()),
+                    "search",
+                    "recover-v1",
+                    b'{"action":"standing_status"}',
+                )
+            assert item._waiting is not None and not item._waiting.is_set()
+            assert not item.recovery_used and not reauthorizing.is_set()
             recovery = asyncio.create_task(send(read=True, recover=True))
-            async with asyncio.timeout(2):
-                while item._handover is None:
-                    await asyncio.sleep(0)
+            await asyncio.wait_for(reauthorizing.wait(), 2)
+            assert item._handover is not None and item.reading
+            assert not active.done() and not recovery.done()
+            assert not item.available.is_set() and item.readers.empty()
             with pytest.raises(Unconfirmed):
                 await send(read=True, recover=True)
             with pytest.raises(Unconfirmed):
                 await send(read=True)
             if fault == "recover_revoked":
                 relay.close()
-        active.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await active
+        if fault in {"recover_idle", "recover_arrives"}:
+            if fault == "recover_arrives":
+                release.set()
+                await asyncio.wait_for(item.available.wait(), 2)
+            resume.set()
+            assert (await asyncio.wait_for(active, 2)).status_code == 202
+        else:
+            active.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await active
         if fault in {"revoked", "recover_timeout"}:
             relay.close()
         release.set()

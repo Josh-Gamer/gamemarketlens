@@ -124,7 +124,10 @@ class ChoiceRelay:
             or window.purpose != "product"
         ):
             raise Unconfirmed()
+        from .bff_standing_ready import Rendezvous
+
         self._binding = binding
+        self.notices = Rendezvous(now)
         self._window = window
         self._now = now
         self._current = current
@@ -194,6 +197,7 @@ class ChoiceRelay:
             )
 
     def _stop(self) -> None:
+        self.notices.close()
         self._drained = False
         self._login = None
         self._slot = 0
@@ -276,6 +280,38 @@ class ChoiceRelay:
             and self.matches(owner, b.trial, b.build)
             and b.wait.supports_readback(session, b.contract)
         )
+
+    def requires_ready(self, owner: UUID, session: UUID) -> bool:
+        b = self._binding
+        return (
+            type(b) is ServiceRound
+            and b.qualification
+            and b.wait is not None
+            and self.matches(owner, b.trial, b.build)
+            and b.wait.requires_ready(session, b.contract)
+        )
+
+    def ready_until(self, step: int, *, preparing: bool = False) -> datetime:
+        # Prebinding may precede the first heartbeat. Release and submission
+        # must each still have a live lease and the correct untouched slot.
+        if not preparing and self._current() is not True:
+            raise Unconfirmed()
+        with self._lock:
+            self._check()
+            if self._event is not None:
+                raise Unconfirmed()
+            if step == 1 and self._slot == 1 and self._list is None:
+                return self._until
+            if (
+                step == 4
+                and self._slot == 3
+                and self._confirmed
+                and self._list is not None
+                and self._checked is not None
+                and self._selection_end is not None
+            ):
+                return min(self._until, self._selection_end)
+            raise Unconfirmed()
 
     def request_slot(
         self,

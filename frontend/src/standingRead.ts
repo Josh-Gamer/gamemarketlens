@@ -90,9 +90,8 @@ export async function standingRead<T>(
   initial: RequestInit, name: boolean, permit: RequestPermit, remaining: () => number,
   send: (init: RequestInit, wait: number, accept: Accept<Step<T>>,
     inspect: (response: Response) => void) => Promise<BffReply<Step<T>>>,
-  interrupted: (error: unknown) => boolean, accept: Accept<T>
+  interrupted: (error: unknown) => boolean, accept: Accept<T>, request: string = crypto.randomUUID()
 ): Promise<BffReply<T>> {
-  const request = crypto.randomUUID();
   if (!isRequestId(request)) throw new Error("Missing request binding.");
   const headers = { ...initial.headers as Record<string, string>, "Idempotency-Key": request };
   const expired = { ok: false, failure: { code: "response_timeout", status: null, outcomeUncertain: true } } as const;

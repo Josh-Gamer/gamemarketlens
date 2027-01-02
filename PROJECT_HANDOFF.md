@@ -639,7 +639,7 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
 
 Read each row against [current evidence](#acceptance-by-workstream) and
 the [runtime record](docs/project/runtime-baseline.md). January 2, 2027 UTC
-checkpoint through round 29 closure (31720, 31732). Historical evidence grants
+checkpoint through round 30 closure (32350, 32363). Historical evidence grants
 no execution rights. Record any §21.1 exception with the
 owner's explicit scope and rationale.
 
@@ -647,7 +647,7 @@ owner's explicit scope and rationale.
 | --- | --- | --- |
 | 1 | Partial. Retain the Goal 2 freeze GML-G2-EVAL-20261213-B, CI 1172, five-stage default and six-stage candidate. SC188 and SC189 restoration passed (22380, 27980). | Reconcile Goals 1 and 2, subsequent amendments, [responsibilities](docs/project/responsibilities.md) and the actual delivery build before sign-off. |
 | 2 | Partial. SC161 readback 5871 sealed 46 A2 positions across both games, with 42 answers and four protocol skips. Lifecycle and rollback checks 5710 were isolated. All review windows through SC172 closed. | Verify both lanes' present rights, original seals, independent commitments and recovery against the frozen inputs. Keep the original failures and charges. Do not collect or generate again. |
-| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). | Complete the seven parts of §21(3). Verify the original page's short submission and matching status read before round 30. Confirm both searches, eligible profiles, receipts and settlement in production. |
+| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). | Complete the seven parts of §21(3). Verify the original page waits for signed readiness, submits once and reads back that same request. Confirm both searches, eligible profiles, receipts and settlement in production. |
 | 4 | Open. A2 blind review of Return of the Obra Dinn and Against the Storm has one complete R4 English unit eligible for revalidation and eleven outstanding units. Checks 23973, 24821, 25042, 25203, the Web factory (26254), wheel (26258), alternative evidence (27172, 27473), startup and response checks (29339, 29352), witness checks (29689), source review (29710) and the physical install (29608) cover offline stages only. The original login check (31562) is isolated. Verify the temporary Web build and original sign-in before consuming any opportunity. | See the position 0 decision below. Establish measured feasibility and current paid-execution eligibility separately. Verify original signatures, independent ballots, omissions, objections, arbitration, sealing and aggregation before unblinding. |
 | 5 | Partial. Preserve the two charged failures at position 12, English recheck at 19 and the second game's citation failure at 8. Check 5649 found three unlocatable excerpts among 42 references. The replacement at 8 passed (5871). | Classify actual quality defects after scoring. Compare original and repaired outputs and regress each change on affected and unseen inputs without tuning to held-out games. |
 | 6 | Partial. Sealed research (5871) and individual repair records cover distinct stages. R1–R3 and late votes remain excluded. | Score the original final review, automatic revision, first visible delivery and later repairs separately for each game, arm and language. Keep first delivery primary and execution failures outside valid votes. |
@@ -693,10 +693,17 @@ page restoration are recorded in 31720. Independent checks confirmed
 one expired first task, no downstream activity or unsettled new charges,
 the stop and 2,890 booked minutes (31732). No live profile or takeover
 passed. Do not repeat either predecessor check, search or stop.
-Rounds 30–33 remain conditional under 29820. Test the actual form and
-receipt path offline. After the current service takes over, check the
-original login and the exact name's result check capability. Separately
-confirm receiver readiness before the single submission.
+In round 30 the first receiver completed handoff in 9.82 seconds and
+reached READY 1 after 116.10 seconds. The operator saw it 31 seconds
+later and withheld the late submission. The read ticket reached its
+reserve. The original service and page were restored (32350). All six
+counts were zero before and after the verified stop. Booked time is
+2,990 minutes (32363). Rounds 31–33 remain conditional under 29820.
+Decision 32500 permits one signed notice and one same-origin wait for
+each of READY 1 and READY 4 per eligible round. Bind the original login,
+exact intent and request before waiting. Check the receiver, lease,
+authority and remaining time before one submission. Never poll, retry
+or renew a lease through a notice. Stop on uncertainty.
 
 For unattended recovery distinguish R4's five autonomous contacts
 (6451–6465) from receipt-loss simulation (6176). Verify structured claims,
@@ -772,12 +779,16 @@ read of the original login after verification of its independent basis.
 Verify uniqueness, validity, rollback and idle state. Share only the
 in-memory commitment and expiry. Under 31045 and 31103 the dedicated
 same-site page may replace the single load only if necessary. Require
-the same approved build, original login, readiness and request list.
-Keep the route closed by default. Stop on mismatch without loading the
-home page, prompting for a password or retrying. Preserve the previous
-unknown outcome. Confirm earlier paths are closed and nothing is in
-flight. No added business or historical reads, preflight, model
-dispatch or fees. Verify the zero-dispatch measurement separately.
+the same approved build, original login evidence, readiness and request
+list. Decision 31803 permits an inert page for that one load. Verify the
+current login against its independent commitment before mounting any
+control. Exercise delayed arrival and closure of the signed frame (32615)
+on the actual build. Keep the route closed by default. Stop on mismatch
+without loading the home page, prompting for a password or retrying.
+Preserve the previous unknown outcome. Confirm earlier paths are closed
+and nothing is in flight. No added business or historical reads,
+preflight, model dispatch or fees. Verify the zero-dispatch measurement
+separately.
 Measure 46 positions including both orders of 33 candidates. Derive
 mandatory calls, conditional bounds and elapsed time separately. The
 66 request measurements alone do not determine actual calls. Verify
@@ -1644,6 +1655,11 @@ failure across the page, service, receiver and supervisor. Test intent
 registration, independent admission, dispatch and delivery separately.
 Verify bounded status recovery under the original request, cancellation
 before admission and no duplicate dispatch or charge after cleanup.
+Reproduce late supervision at 31 and 80 seconds (32350, 24978).
+Check that the signed signal, original login and live lease coincide.
+Keep waiting separate from the search and choice clocks. Exercise the
+overlapping read in 32241 and 32513. One recovery may wake a result
+wait, but must wait for the original authorization checks and cleanup.
 Compare each renewal with a matched workload. The following observed
 baseline includes attempts that reached temporary deployment. Count
 only owner decisions granting rounds in the second column. Count other
@@ -1658,6 +1674,7 @@ restoration. Exclude code releases and report those separately.
 | SC189, round 27 replacement | 0 new rounds (27700) | 1 (27980) | 2 | about 198 | 0/1 (29406) |
 | SC189, round 28 | 1 (29820) | 0 | 2 (30900) | about 85 | 0/1 (30932) |
 | SC189, round 29 | 0 new decisions (29820) | 0 | 2 (31720) | about 104 | 0/1 (31732) |
+| SC189, round 30 | 0 new decisions (29820) | 0 | 2 (32350) | about 105 | 0/1 (32363) |
 
 Read the SC188 row against 24270, 24970, 25470, 25970, 26370 and
 27501. The replacement needed a separate window decision. See 29400

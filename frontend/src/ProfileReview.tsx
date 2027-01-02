@@ -58,14 +58,18 @@ const sent = new WeakMap<AccountSession, { epoch: number; ids: Set<number> }>();
 const orderedCopy = {
   en: { choose: "Choose the approved game to check its details once. This will not start a report.",
     closed: "This selection is no longer available. Check the original request before continuing.",
+    bind: "Choose once to wait for the service. The profile check will start automatically when it is ready.",
+    waiting: "Waiting for the service. No profile request sent yet.", submitting: "Service ready. Checking game details.",
     fields: "IGDB search fields", title: "Version title", version: "Version parent", parent: "Parent game",
     m: "Field missing", n: "Explicitly empty", v: "Value present", u: "Unknown" },
   "zh-CN": { choose: "请选择已批准的游戏，核对一次资料。不会生成报告。",
     closed: "本次选择已失效。请先核对原请求。",
+    bind: "选择一次即可。服务就绪后将自动核对资料。", waiting: "正在等待服务就绪，尚未提交资料请求。", submitting: "服务已就绪，正在核对资料。",
     fields: "IGDB 搜索字段", title: "版本标题", version: "版本所属游戏", parent: "父游戏",
     m: "字段缺失", n: "明确为空", v: "有值", u: "未知" },
   "zh-TW": { choose: "請選擇已核准的遊戲，核對一次資料。不會產生報告。",
     closed: "本次選擇已失效。請先核對原請求。",
+    bind: "選擇一次即可。服務就緒後將自動核對資料。", waiting: "正在等待服務就緒，尚未提交資料請求。", submitting: "服務已就緒，正在核對資料。",
     fields: "IGDB 搜尋欄位", title: "版本標題", version: "版本所屬遊戲", parent: "父遊戲",
     m: "欄位缺失", n: "明確為空", v: "有值", u: "未知" }
 };
@@ -159,12 +163,15 @@ function ReviewForm({ account, epoch, ordered }: ReviewProps & { epoch: number }
 
   const held = useSyncExternalStore(subscribeProfile, () => profilePending(account));
   const locked = phase !== "hint" || held;
+  const notice = ordered?.ready?.notice;
+  const stage = useSyncExternalStore(notice?.subscribe ?? subscribeProfile, notice?.snapshot ?? (() => undefined));
   const flag = (value: boolean) => value ? t.yes : t.no;
   return <section className={styles.study}>
     <h2>{t.heading}</h2>
     {ordered ? <>
-      <p role="status">{locked ? t[phase] : closed ? prompt.closed :
-        ordered.rows.some(selectable) ? prompt.choose : t.used}</p>
+      <p role="status">{phase === "busy" && notice ? prompt[stage ?? "waiting"]
+        : locked ? t[phase] : closed ? prompt.closed : !ordered.rows.some(selectable) ? t.used
+        : notice ? prompt.bind : prompt.choose}</p>
       {states && <dl aria-label={prompt.fields}>
         <dt>{prompt.title}</dt><dd>{prompt[states[0]]}</dd>
         <dt>{prompt.version}</dt><dd>{prompt[states[1]]}</dd>

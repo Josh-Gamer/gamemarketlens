@@ -1,4 +1,5 @@
 import type { AccountSession } from "./accountSession";
+import type { ReadyOffer } from "./standingReady";
 import {
   requireCurrent, sha256Hex, type ChoiceDeadline, type NameDeadline, type RelationStates, type RequestPermit
 } from "./bffTransport";
@@ -48,6 +49,7 @@ async function receiptFor(challenge: string, value: Delivery): Promise<string> {
 export type ProfileRow = Readonly<{ name: string; id: number }>;
 type Selection = { challenge: string; candidate: string; qualification?: string };
 export interface OrderedProfile {
+  readonly ready?: ReadyOffer;
   readonly rows: readonly ProfileRow[];
   readonly closed: AbortSignal;
   readonly relations?: { expires: AbortSignal; read(owner: AccountSession): RelationStates | undefined };
@@ -121,12 +123,15 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
   searches.set(account, lifetime);
   const { session, epoch } = account.snapshot();
   const checkChoice = session ? account.transport.choiceCheck?.(session) : undefined;
-  const started = Date.now(), startTick = performance.now();
+  const opened = Date.now(), openedTick = performance.now();
   const sessionEnd = session ? Math.min(Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at)) : 0;
 
   return async (data: GameIdentityMatchResolveData, challenge?: string, qualifiedName?: string,
     states?: RelationStates, received?: NameDeadline, retained?: ChoiceDeadline | null) => {
-    // Receipt, qualification and field visibility always use the original clocks.
+    // A ready wait precedes the actual search. It does not spend the result
+    // or selection lifetime. The original login cutoff remains in force.
+    const started = received?.submitted?.utcMs ?? opened;
+    const startTick = received?.submitted?.monotonicMs ?? openedTick;
     const limit = (budget: number, ...bounds: ChoiceDeadline[]): ChoiceDeadline => {
       const utcMs = Math.min(started + budget, sessionEnd, ...bounds.map(b => b.utcMs));
       return { utcMs, monotonicMs: Math.min(startTick + utcMs - started, ...bounds.map(b => b.monotonicMs)) };
@@ -204,8 +209,14 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
       lifetime.signal.addEventListener("abort", () => window.removeEventListener("offline", close), { once: true });
       selectionTimer = setTimeout(close, remaining(choice));
     }
+    let ready: ReadyOffer | undefined;
+    if (received?.bindChoice) {
+      if (!received.submitted || qualifiedName === undefined || selections.size !== 1) return;
+      const [row, selected] = [...selections][0];
+      ready = received.bindChoice(selected, row, choice);
+    }
     const offer: OrderedProfile = {
-      relations,
+      ready, relations,
       get rows() { return Object.freeze(remaining(choice) > 0 ? [...selections.keys()] : []); },
       closed: lifetime.signal,
       discard: close,
@@ -257,6 +268,7 @@ export async function confirmDelivery(
     if (delivery.lane === "profile" && delivery.ordered) {
       const held = pending.get(account);
       if (!held || held.signal !== delivery.ordered.closed) return false;
+      delivery.ordered.ready?.confirmed();
       held.clear();
     }
     return true;

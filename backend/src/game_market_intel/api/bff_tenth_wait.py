@@ -89,7 +89,21 @@ class TenthWait:
             for cycle in SUCCESSOR_CYCLES
         )
 
+    def requires_ready(self, session: UUID, contract: str) -> bool:
+        """The installed login, not a client header, selects the protocol."""
+        from .bff_choice_ready import READY_CYCLES
+
+        if not self.supports_readback(session, contract):
+            return False
+        original = sha256(str(session).encode("ascii")).hexdigest()
+        return any(
+            self.login
+            == selection_login(self.plan, self.first, self.third, original, cycle)
+            for cycle in READY_CYCLES
+        )
+
     def receipt(self, receiver: str) -> str:
+        # Keep historical receipts independent of the transient ready gate.
         fields = [FORMAT, receiver, self.first, self.third, self.login]
         return digest(fields)
 

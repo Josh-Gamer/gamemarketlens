@@ -379,7 +379,7 @@ async def _standing(
     serial = None if trial is None else trial.serial_search
     if (
         operation not in ("search", "prepare_trial")
-        or action not in ("submit-v1", "read-v1", "recover-v1")
+        or action not in ("ready-v1", "submit-v1", "read-v1", "recover-v1")
         or key is None
         or key.version != 4
         or type(serial) is not StandingConnection
@@ -394,10 +394,10 @@ async def _standing(
         raise common.RejectedRequest()
     reading = action != "submit-v1"
     selected = None
-    if reading:
+    if action in ("read-v1", "recover-v1"):
         if validate_json_object(body, 65_536) != {"action": "standing_status"}:
             raise common.RejectedRequest()
-    else:
+    elif not reading:
         selected = validate_json_body(body, operation)
         if type(selected) not in (GameIdentityMatchResolveRequest, ProfileRequest):
             raise common.RejectedRequest()
@@ -413,8 +413,29 @@ async def _standing(
         or not relay.supports_readback(owner, session)
     ):
         raise common.RejectedRequest(403)
+    if action == "ready-v1":
+        from .bff_standing_ready import wait_for_receiver
+
+        async def verify() -> SafeAuthenticatedSessionContext | Response:
+            async with borrow() as current:
+                current.require_available()
+                if (
+                    current is not runtime
+                    or current._trial is not trial
+                    or trial.serial_search is not serial
+                    or serial.controller.choice_relay is not relay
+                    or not serial.intake
+                    or serial.pending is not None
+                    or not trial.source_gate.scheduled
+                    or not relay.requires_ready(owner, session)
+                ):
+                    raise common.RejectedRequest(403)
+                return await completion_authorization(current, value.metadata, context)
+
+        step = 1 if operation == "search" else 4
+        return wait_for_receiver(relay, step, key, context, body, verify)
     bind_session(context)
-    if reading:
+    if action in ("read-v1", "recover-v1"):
         original = requests.lookup(relay, context, key, name=operation == "search")
         return await original.read(
             partial(completion_authorization, runtime, value.metadata, context),
@@ -439,6 +460,9 @@ async def _standing(
     else:
         raise common.RejectedRequest()
     ordinal = relay.request_slot(owner, session, choice)
+    if ordinal in (1, 4) and relay.requires_ready(owner, session):
+        await common.await_worker(partial(relay.ready_until, ordinal))
+        relay.notices.consume(ordinal, key, context, body)
 
     async def execute(item: StandingRequest) -> None:
         # Own a separate resource borrow through completion. Disconnect only

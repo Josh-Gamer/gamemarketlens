@@ -129,8 +129,12 @@ def test_original_session_hint_before_heartbeat_and_no_authority(
             assert response.headers.get("X-GML-Standing-Read") == (
                 "bound-v1" if bound else None
             )
+            assert response.headers.get("X-GML-Standing-Ready") == (
+                "pair-v1" if bound and cycle == 33 else None
+            )
             return response.headers.get(key)
 
+        # Neither session hint can enable a task before the signed signal.
         end = int(b.window.ends.timestamp())
         assert read(first) is None
         ready = True

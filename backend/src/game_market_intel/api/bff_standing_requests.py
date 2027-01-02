@@ -56,7 +56,16 @@ class Request:
     reading: bool = False
     recovery_used: bool = False
     _handover: asyncio.Event | None = None
+    _waiting: asyncio.Event | None = None
     failure: Response | None = None
+
+    def _wake_reader(self) -> None:
+        if self._waiting is not None:
+            self._waiting.set()
+
+    def mark_available(self) -> None:
+        self.available.set()
+        self._wake_reader()
 
     async def _take_read(self, recover: bool, end: float) -> None:
         """Only a lost status read may wait behind its draining predecessor."""
@@ -70,6 +79,9 @@ class Request:
             if not recover:
                 raise Unconfirmed()
             released = self._handover = asyncio.Event()
+            # The original read must still authorize and release its slot.
+            # Interrupt only its idle result wait, never a presentation.
+            self._wake_reader()
             try:
                 async with asyncio.timeout_at(end):
                     await released.wait()
@@ -118,7 +130,7 @@ class Request:
         elif reply.challenge is None:
             raise Unconfirmed()
         response.headers["X-GML-Standing-Result"] = str(self.key)
-        self.available.set()
+        self.mark_available()
         while self.live():
             if reply is not None and (
                 not reply.in_time() or not relay.readable(ordinal)
@@ -161,11 +173,17 @@ class Request:
         end = loop.time() + min(_READ_WAIT, left)
         await self._take_read(recover, end)
         try:
-            try:
-                async with asyncio.timeout_at(end):
-                    await self.available.wait()
-            except TimeoutError:
-                pass
+            if not self.available.is_set():
+                self._waiting = asyncio.Event()
+                try:
+                    async with asyncio.timeout_at(end):
+                        await self._waiting.wait()
+                except TimeoutError:
+                    pass
+                finally:
+                    self._waiting = None
+            # A later result belongs to the next reader if we woke early.
+            ready = self.available.is_set()
             completed = await authorize()
             if isinstance(completed, Response):
                 self.progress.relay.discard_pending(self.progress.ordinal)
@@ -180,7 +198,7 @@ class Request:
                 raise Unconfirmed()
             if self.failure is not None:
                 return self.failure
-            if not self.available.is_set() or loop.time() >= end:
+            if not ready or loop.time() >= end:
                 return self.pending(initial=False)
             reader: asyncio.Future[Response] = loop.create_future()
             self.readers.put_nowait(reader)
@@ -234,7 +252,7 @@ class Requests:
             item.progress.release()
             item.finished.set()
             item.progress.committed.set()
-            item.available.set()
+            item.mark_available()
             if self._item is item:
                 _, deadline = item.progress.snapshot()
                 if item.failure is None or deadline is None:

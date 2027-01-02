@@ -82,32 +82,34 @@ interface GameResearchWorkspaceProps {
   onUseManualResearch?: (title: string, sourceRevision: string) => void;
 }
 
-function StandingSearchNotice({ account, values }: {
-  account: NonNullable<ReturnType<typeof useAccountSession>>;
-  values: GameIdentityMatchInputValues;
-}) {
-  const snapshot = useSyncExternalStore(account.subscribe, account.snapshot);
-  const session = snapshot.status === "authenticated" && !snapshot.busy ? snapshot.session : null;
-  const [match, setMatch] = useState<{ session: typeof session; values: typeof values; left: () => number }>();
+function useStandingSearch(account: ReturnType<typeof useAccountSession>, values: GameIdentityMatchInputValues,
+  pending: boolean) {
+  const snapshot = useSyncExternalStore(account?.subscribe ?? subscribeProfile, () => account?.snapshot());
+  const session = snapshot?.status === "authenticated" && !snapshot.busy ? snapshot.session : null;
+  const [match, setMatch] = useState<{
+    session: typeof session; values: typeof values; left: () => number; notice?: import("./standingReady").ReadyNotice;
+  }>();
+  const stage = useSyncExternalStore(match?.notice?.subscribe ?? subscribeProfile, match?.notice?.snapshot ?? (() => undefined));
   useEffect(() => {
-    setMatch(undefined);
-    if (!session || !account.transport.standingSearch) return;
+    if (!pending) setMatch(undefined);
+    if (!session || !account?.transport.standingSearch) return;
     const { request } = validateGameIdentityMatchInput({ ...values, language: "en" });
     if (!request) return;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    void account.transport.standingSearch(session, request).then(end => {
-      if (!end || disposed || account.snapshot().session !== session) return;
+    void account.transport.standingSearch(session, request, pending).then(end => {
+      if (disposed || account.snapshot().session !== session) return;
+      if (!end) return setMatch(undefined);
       const left = () => Math.min(end.utcMs - Date.now(), end.monotonicMs - performance.now());
-      if (left() <= 0) return;
-      setMatch({ session, values, left });
+      if (left() <= 0) return setMatch(undefined);
+      setMatch({ session, values, left, notice: end.notice });
       timer = setTimeout(() => setMatch(undefined), left());
-    }).catch(() => undefined);
+    }).catch(() => { if (!disposed) setMatch(undefined); });
     return () => { disposed = true; clearTimeout(timer); };
-  }, [account, session, values]);
-  return match && match.session === session && match.values === values && match.left() > 0
-    ? <p className={styles.fieldHelper} role="status"><UiText text="This search supports a separate result check." /></p>
-    : null;
+  }, [account, session, values, pending]);
+  if (!account || !match || match.values !== values || !(match.left() > 0)) return;
+  if (pending && match.notice) return stage === "submitting" ? "submitting" : "waiting";
+  if (!pending && session === match.session) return match.notice ? "bind" : "readback";
 }
 
 const INITIAL_VALUES: GameIdentityMatchInputValues = {
@@ -445,6 +447,9 @@ export function GameResearchWorkspace({
   const account = useAccountSession();
   const held = useSyncExternalStore(subscribeProfile, () => profilePending(account));
   const identityBusy = identityPending || held;
+  const showHint = active && !held && interfaceLanguage === "en" && (state === "idle" || state === "pending");
+  const standing = useStandingSearch(showHint ? account : null, values, state === "pending");
+  const waiting = standing === "waiting";
   const ordered = account && privateSearch && result ? orderedProfileFor(account, result) : undefined;
   useLayoutEffect(() => () => ordered?.discard(), [ordered]);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
@@ -582,7 +587,8 @@ export function GameResearchWorkspace({
     if (identityBusy || profilePending(account)) return;
     const requestValues = { ...values, language: interfaceLanguage === "zh-CN"
       ? "zh-Hans" : interfaceLanguage === "zh-TW" ? "zh-Hant" : "en" };
-    setValues(requestValues);
+    // Keep the exact visible intent during the transition to its single readiness wait.
+    if (values.language !== requestValues.language) setValues(requestValues);
     const validation = validateGameIdentityMatchInput(requestValues);
     setInputErrors(validation.errors);
     if (!validation.request) {
@@ -639,9 +645,13 @@ export function GameResearchWorkspace({
         setAnnouncement("The match search failed safely. A prior result remains reviewable.");
       }
     } catch (error) {
-      if (!isAbortError(error) && revision === requestRevision.current) {
+      // The transport can abort while a foreground login check is still in progress.
+      // Only a local cancellation or a newer request already owns its next state.
+      if (!controller.signal.aborted && revision === requestRevision.current) {
         setState("failed");
-        setAnnouncement("The match search failed safely. A prior result remains reviewable.");
+        setAnnouncement(isAbortError(error)
+          ? "The previous action is unconfirmed. Do not repeat it. Check the existing task status only."
+          : "The match search failed safely. A prior result remains reviewable.");
       }
     } finally {
       if (revision === requestRevision.current) controllerRef.current = null;
@@ -1251,8 +1261,12 @@ export function GameResearchWorkspace({
             />
             <p className={styles.fieldHelper} id="game-match-name-helper"><UiText text={"Search with an English, Simplified Chinese or Traditional Chinese game name. The interface language does not restrict your search. Results depend on the names and aliases available from each source."} /></p>
             {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error"><UiText text={inputErrors.gameName} /></p> : null}
-            {account && active && interfaceLanguage === "en" && !identityBusy && state === "idle" &&
-              <StandingSearchNotice account={account} values={values} />}
+            {standing && <p className={styles.fieldHelper} role="status">{
+              standing === "readback" ? <UiText text="This search supports a separate result check." />
+                : standing === "bind" ? "Search once to wait for the service. The search will start automatically when it is ready."
+                : waiting ? "Waiting for the service. No search sent yet."
+                : "Service ready. Submitting your search."
+            }</p>}
           </div>
         </div>
 
@@ -1276,7 +1290,7 @@ export function GameResearchWorkspace({
         }} />}
     </Card>
 
-    {state === "pending" ? <ProviderStatusRows heading="Current provider status" searching statuses={pendingStatuses} /> : null}
+    {state === "pending" && !waiting ? <ProviderStatusRows heading="Current provider status" searching statuses={pendingStatuses} /> : null}
     {result ? <>
       {state === "pending" ? <Typography component="p"><UiText text={"Previous completed result remains reviewable while this new request is pending."} /></Typography> : null}
       <ProviderStatusRows
@@ -1388,8 +1402,8 @@ export function GameResearchWorkspace({
         onInspect={inspectReportEvidence}
         onTabChange={changeReportTab}
       /> : null}
-    <div className={styles.announcement} data-state={announcement ? "populated" : "empty"}>
-      {announcement && <ActivityStatus compact busy={identityBusy || reportState === "pending" || steamRunStatus === "running"}>
+    <div className={styles.announcement} data-state={announcement && !waiting ? "populated" : "empty"}>
+      {announcement && !waiting && <ActivityStatus compact busy={identityBusy || reportState === "pending" || steamRunStatus === "running"}>
         <UiText text={announcement} />
       </ActivityStatus>}
     </div>

@@ -145,7 +145,9 @@ class Receiver:
         kind = _kind(data)
         complete = False
         try:
-            if kind == "receipt":
+            if kind == "ready":
+                await self._notice(data, send, reading)
+            elif kind == "receipt":
                 await self._receipt_only(data, send, reading)
             elif kind == "presence":
                 await self._heartbeat(data, send, reading)
@@ -168,9 +170,43 @@ class Receiver:
                 except Exception:
                     pass
 
+    async def _notice(self, data: bytes, send: Send, reading: presence.Reading) -> None:
+        from . import bff_choice_ready as ready
+
+        step, issued, end = ready.read(data, self._key, self.receipt())
+        reading.number = step
+        relay = self._relay
+        if relay is None or self._next != (2 if step == 1 else 4):
+            raise Unconfirmed()
+        async with asyncio.timeout(self.remaining(issued, end, reading=reading)):
+            bound = await asyncio.to_thread(relay.ready_until, step)
+            relay.notices.reserve(step, min(end, bound))
+            try:
+                reply = Response(
+                    ready.acknowledgement(data[64:]),
+                    media_type=wire.MIME,
+                    headers=PRIVATE_CACHE_HEADERS,
+                )
+                self.remaining(issued, end)
+                await send(
+                    {
+                        "type": "http.response.start",
+                        "status": 200,
+                        "headers": reply.raw_headers,
+                    }
+                )
+                self.remaining(issued, end)
+                await send({"type": "http.response.body", "body": reply.body})
+                self.remaining(issued, end)
+                relay.notices.publish(step)
+            except BaseException:
+                relay.notices.close()
+                raise
+
     async def _selection(
         self, data: bytes, send: Send, reading: presence.Reading
     ) -> None:
+        # A readiness signal never advances this sequence.
         number, challenge, parent, issued, cutoff = wire.verify_request(
             data, self._key, self._plan, self.origin
         )
@@ -298,6 +334,10 @@ class Receiver:
 
 
 def _kind(data: bytes) -> str:
+    from . import bff_choice_ready as ready
+
+    if data.startswith(ready.PREFIX, 64):
+        return "ready"
     if data.startswith(presence.LOOKUP, 64):
         return "receipt"
     return "presence" if data.startswith(presence.PREFIX, 64) else "selection"

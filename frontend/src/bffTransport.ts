@@ -11,6 +11,8 @@ import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researc
 import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ControlledDelivery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { qualifiedProfile, standingRead } from "./standingRead";
+import { READY_HEADER, READY_MODE, ReadyPair, readyDeadline, readyRequest, timeLeft,
+  type BindChoice, type ReadyNotice } from "./standingReady";
 import { csrfToken, reportId, isReportCursor, keys, record, utc, uuid, envelopeGuard, HISTORY_ERRORS,
   isAuthenticatedSession, type SessionSummary, type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
@@ -53,7 +55,9 @@ function relationStates(value: string | null, challenge: string): RelationStates
 
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
 export type ChoiceDeadline = Readonly<{ utcMs: number; monotonicMs: number }>;
-export type NameDeadline = ChoiceDeadline & { scope: ChoiceDeadline };
+export type NameDeadline = ChoiceDeadline & {
+  scope: ChoiceDeadline; submitted?: ChoiceDeadline; bindChoice?: BindChoice;
+};
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   resultChallenge?: string;
   orderedUntil?: NameDeadline;
@@ -364,7 +368,8 @@ export class BffTransport {
   // Only the exact session object adopted from the original GET carries this hint.
   // The wait alone never enables status reads. The service independently checks slot and authority.
   readonly #nameWaits = new WeakMap<SessionSummary, {
-    pins: string[]; bound: boolean; continuity: AbortController; withdrawn?: true; utcMs: number; monotonicMs: number;
+    pins: string[]; bound: boolean; continuity: AbortController; withdrawn?: true; pair?: ReadyPair;
+    utcMs: number; monotonicMs: number;
   }>();
 
   // A same-login refresh may remove both headers. Remember the refusal only,
@@ -376,25 +381,41 @@ export class BffTransport {
     const same = previous.session_id === next.session_id && previous.created_at === next.created_at &&
       previous.absolute_expires_at === next.absolute_expires_at &&
       prior.utcMs > Date.now() && prior.monotonicMs > performance.now();
-    if (same && prior.bound && current?.bound && current.pins.every((pin, i) => pin === prior.pins[i])) {
+    if (same && prior.bound && current?.bound && !!prior.pair === !!current.pair &&
+        current.pins.every((pin, i) => pin === prior.pins[i])) {
       current.continuity = prior.continuity;
+      if (prior.pair) {
+        current.pair = prior.pair;
+        current.utcMs = Math.min(prior.utcMs, current.utcMs);
+        current.monotonicMs = Math.min(prior.monotonicMs, current.monotonicMs);
+      }
       return;
     }
-    // Once broken, this chain cannot be restored by a later matching header.
+    // A matching login cannot renew a spent or interrupted ready wait.
     prior.continuity.abort();
-    if (same && !current?.bound) this.#nameWaits.set(next, { ...prior, bound: false, withdrawn: true });
+    if ((same && !current?.bound) || (prior.pair && previous.session_id === next.session_id)) {
+      this.#nameWaits.set(next, { ...prior, bound: false, withdrawn: true });
+    }
   }
 
   #observeWait(session: SessionSummary, headers: Headers, started: number) {
     const hint = /^z10\.180\.([1-9]\d{9})\.([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(
       headers.get("X-GML-Name-Wait") ?? "");
-    if (!hint || hint[2] === hint[3] || hint.slice(2).includes("0".repeat(64))) return;
-    const utcMs = Math.min(Number(hint[1]) * 1000,
+    const ready = headers.get(READY_HEADER);
+    const invalid = !hint || hint[2] === hint[3] || hint.slice(2).includes("0".repeat(64));
+    if (invalid && ready === null) return;
+    const utcMs = Math.min(Number(hint?.[1]) * 1000,
       Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at));
     const monotonicMs = this.#cutoffTick(headers, started, utcMs);
-    if (monotonicMs > performance.now()) this.#nameWaits.set(session, {
-      pins: hint.slice(2), utcMs, monotonicMs, continuity: new AbortController(),
-      bound: headers.get("X-GML-Standing-Read") === "bound-v1"
+    const bound = headers.get("X-GML-Standing-Read") === "bound-v1";
+    if (ready !== null && (invalid || !bound || ready !== READY_MODE || !(monotonicMs > performance.now()))) {
+      this.#nameWaits.set(session, { pins: [], utcMs: 0, monotonicMs: 0, bound: false,
+        withdrawn: true, pair: new ReadyPair(), continuity: new AbortController() });
+      return;
+    }
+    if (hint && monotonicMs > performance.now()) this.#nameWaits.set(session, {
+      pins: hint.slice(2), utcMs, monotonicMs, continuity: new AbortController(), bound,
+      pair: ready === READY_MODE ? new ReadyPair() : undefined
     });
   }
 
@@ -404,11 +425,14 @@ export class BffTransport {
   }
 
   // A local match for presentation only. Never expose the pins or infer receiver readiness.
-  async standingSearch(session: SessionSummary, input: unknown): Promise<ChoiceDeadline | undefined> {
+  async standingSearch(session: SessionSummary, input: unknown, pending = false):
+    Promise<(ChoiceDeadline & { notice?: ReadyNotice }) | undefined> {
     if (!this.#nameWaits.get(session)?.bound) return;
     const hint = await this.#nameWait(session, JSON.stringify(input));
-    if (hint?.bound && hint.utcMs > Date.now() && hint.monotonicMs > performance.now()) {
-      return { utcMs: hint.utcMs, monotonicMs: hint.monotonicMs };
+    if (hint?.bound && timeLeft(hint) > 0 && !hint.continuity.signal.aborted) {
+      const notice = hint.step === 1 ? hint.pair?.first : undefined;
+      if (pending ? !notice : hint.pair && !hint.pair.available(hint.step)) return;
+      return { utcMs: hint.utcMs, monotonicMs: hint.monotonicMs, notice };
     }
   }
 
@@ -438,7 +462,7 @@ export class BffTransport {
     const pin = await sha256Hex(new TextEncoder().encode(JSON.stringify(intent))).catch(() => "");
     if (!pin && (hint.bound || hint.withdrawn)) throw staleRequest();
     if (!hint.pins.includes(pin)) return;
-    return hint;
+    return { ...hint, step: pin === hint.pins[0] ? 1 as const : 3 as const };
   }
 
   constructor(readonly profile: Extract<ApplicationProfile, { kind: "protected" }>,
@@ -511,7 +535,12 @@ export class BffTransport {
       if (bootstrap && permit.session?.() !== session) throw staleRequest();
       const eligible = !!hint || (operation === "prepareTrial" && typeof init.body === "string" &&
         qualifiedProfile(init.body));
-      if (eligible && bootstrap?.withdrawn) return { ok: false, failure: {
+      // During paired intake a wrong language, extra hint or mismatched selection
+      // cannot fall through to the unbound legacy POST.
+      const pairedAction = bootstrap?.pair && (operation === "search" ||
+        (record(options.body) && options.body.action === "review_profile"));
+      if ((eligible && bootstrap?.withdrawn) ||
+          (pairedAction && (!eligible || !bootstrap?.bound || !navigator.onLine))) return { ok: false, failure: {
         code: "response_unavailable", status: null, outcomeUncertain: false
       } };
       const bound = bootstrap?.bound && eligible;
@@ -541,9 +570,12 @@ export class BffTransport {
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       const requestStarted = performance.now();
-      const dispatch = (accept: (response: Response, bytes: Uint8Array) => BffReply<T>) => {
+      let submitted: ChoiceDeadline | undefined;
+      const dispatch = async (accept: (response: Response, bytes: Uint8Array) => BffReply<T>): Promise<BffReply<T>> => {
         if (!bound || !bootstrap || !session) return exchange(operation, path, init, permit, maxResponse, deadline, accept);
-        const end = requestStarted + deadline;
+        // Waiting and submission share the original login and intent. Only
+        // actual submission starts the task clock.
+        let end = Infinity;
         const remaining = () => {
           requireCurrent(permit, options.signal);
           this.#verifyOrigin();
@@ -560,13 +592,61 @@ export class BffTransport {
           return Math.min(Math.min(bootstrap.utcMs, latest.utcMs) - Date.now(),
             Math.min(end, bootstrap.monotonicMs, latest.monotonicMs) - performance.now());
         };
+        const wire = init.body;
+        if (typeof wire !== "string") throw staleRequest();
+        const pair = bootstrap.pair;
+        const slot = pair?.claim(hint?.step, options.body, wire);
+        const request = crypto.randomUUID();
+        const preflight = () => Math.min(remaining(), slot?.choice ? timeLeft(slot.choice) : Infinity);
+        let ready: ChoiceDeadline | undefined;
+        if (pair && slot && (slot.step === 1 || slot.step === 4)) {
+          const step = slot.step;
+          const notice = step === 1 ? pair.first : pair.fourth;
+          notice.update("waiting");
+          const intent = await sha256Hex(new TextEncoder().encode(wire));
+          const control = readyRequest(init, step, request, intent);
+          const room = preflight();
+          if (!(room > 0) || !navigator.onLine) throw staleRequest();
+          // The original tab may lose eligibility during a long wait. Abort
+          // that stream immediately, even if no further bytes ever arrive.
+          const pending = new AbortController();
+          const cancel = () => pending.abort();
+          const continuity = bootstrap.continuity.signal;
+          options.signal?.addEventListener("abort", cancel, { once: true });
+          continuity.addEventListener("abort", cancel, { once: true });
+          window.addEventListener("offline", cancel, { once: true });
+          control.signal = pending.signal;
+          const start = performance.now();
+          const confirmed = await exchange<ChoiceDeadline>(operation, path, control, permit, SMALL, room,
+            (response, bytes) => ({ ok: true, data: readyDeadline(response, bytes, step, request, start), warnings: [] }),
+            response => {
+              if (response.status !== 200 || !privateResponseCache(response.headers)) {
+                throw new Error("Unverified ready response.");
+              }
+            }).finally(() => {
+              window.removeEventListener("offline", cancel);
+              continuity.removeEventListener("abort", cancel);
+              options.signal?.removeEventListener("abort", cancel);
+            });
+          if (!confirmed.ok) return confirmed;
+          ready = confirmed.data;
+          if (!(timeLeft(ready) > 0 && preflight() > 0) || !navigator.onLine) throw staleRequest();
+          notice.update("submitting");
+        }
+        submitted = { utcMs: Date.now(), monotonicMs: performance.now() };
+        end = submitted.monotonicMs + deadline;
         return standingRead<T>(init, operation === "search", permit, remaining,
-          (step, wait, receive, inspect) => exchange(operation, path, step, permit, maxResponse, wait, receive, inspect),
+          (leg, wait, receive, inspect) => {
+            if (slot && leg.body === wire && (!(preflight() > 0) || (ready && !(timeLeft(ready) > 0)))) {
+              throw staleRequest();
+            }
+            return exchange(operation, path, leg, permit, maxResponse, wait, receive, inspect);
+          },
           error => error instanceof ResponseBoundaryFailure && error.status === null &&
             (error.diagnostic.reason === "network" || error.diagnostic.reason === "timeout") &&
             ((error.diagnostic.phase === "waiting_headers" && error.diagnostic.httpStatus === null) ||
              (error.diagnostic.phase === "reading_body" &&
-              (error.diagnostic.httpStatus === 200 || error.diagnostic.httpStatus === 202))), accept);
+              (error.diagnostic.httpStatus === 200 || error.diagnostic.httpStatus === 202))), accept, request);
       };
       return await dispatch((response, bytes): BffReply<T> => {
           // Capture complete receipt before parsing. Neither validation nor confirmation renews it.
@@ -650,7 +730,10 @@ export class BffTransport {
                 const states = mode === "ordered-z1" || mode === "ordered-z1-blocked"
                   ? relationStates(response.headers.get("X-GML-Relation-States"), resultChallenge) : undefined;
                 return { ok: true, data: value.data, warnings: value.warnings, resultChallenge,
-                  ...(until && (mode === "ordered-z1" || mode === "ordered-z1-blocked") && { orderedUntil: until }),
+                  ...(until && hint && (mode === "ordered-z1" || mode === "ordered-z1-blocked") && {
+                    orderedUntil: hint.pair ? { ...until, submitted,
+                      bindChoice: hint.pair.binder(hint.step, resultChallenge) } : until
+                  }),
                   ...(states && { relationStates: states }),
                   ...(ordered && { orderedProfile: mode === "ordered-v1" ? true as const : mode }) };
               }

@@ -535,6 +535,12 @@ def build_bff_session_router(
                                         response.headers["X-GML-Standing-Read"] = (
                                             "bound-v1"
                                         )
+                                        if relay.requires_ready(
+                                            context.user_id, context.session_id
+                                        ):
+                                            response.headers["X-GML-Standing-Ready"] = (
+                                                "pair-v1"
+                                            )
                     return response
             except _RejectedRequest as error:
                 if operation == "revocation_intent":
