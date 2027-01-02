@@ -181,7 +181,7 @@ def test_pinned_instance(tmp_path: Path, change: str) -> None:
     pin = digest(
         [
             "standing-instance-id-v1",
-            "srv-elsewhere12" if change == "service" else T.service,
+            T.service + "x" if change == "service" else T.service,
             "0" * 40 if change == "build" else T.build,
             JOB if change == "boot" else T.boot,
             full,

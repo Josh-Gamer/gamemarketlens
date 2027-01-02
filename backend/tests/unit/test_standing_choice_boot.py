@@ -134,7 +134,8 @@ def test_installed_binding(
             with pytest.raises(Unconfirmed):
                 standing_boot({"gml-security-v183-position-zero"}, *args[1:])
         pinned = tenth and contract == "gml-security-v189-standing-replacement"
-        service, full = "srv-offline1234", "example-Full_123"
+        service = f"srv-{plan[:16]}"
+        full = "example-Full_123"
         if pinned:
             with pytest.raises(Unconfirmed):
                 standing_boot(*args)
