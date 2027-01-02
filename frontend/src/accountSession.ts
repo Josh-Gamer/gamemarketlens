@@ -112,6 +112,9 @@ export class AccountSession {
     return { csrf, current: () => !this.#disposed && this.#snapshot.epoch === epoch };
   }
   #adopt(data: AuthenticatedSession): void {
+    if (this.#authenticated && this.transport instanceof BffTransport) {
+      this.transport.checkReplacement(this.#authenticated.session, data.session);
+    }
     this.#authenticated = data;
     this.#publish({ status: "authenticated", reviewingAccess: false, session: data.session,
       accountEmail: data.account_email ?? null, sessionPolicy: data.session_policy ?? "r5-fresh-auth-300-v1",

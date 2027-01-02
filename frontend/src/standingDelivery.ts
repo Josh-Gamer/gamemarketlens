@@ -120,6 +120,7 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
   const lifetime = new AbortController();
   searches.set(account, lifetime);
   const { session, epoch } = account.snapshot();
+  const checkChoice = session ? account.transport.choiceCheck?.(session) : undefined;
   const started = Date.now(), startTick = performance.now();
   const sessionEnd = session ? Math.min(Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at)) : 0;
 
@@ -134,7 +135,8 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
     const remaining = (end: ChoiceDeadline) => Math.min(end.utcMs - Date.now(), end.monotonicMs - performance.now());
     const current = (end = original) => !lifetime.signal.aborted && !signal?.aborted &&
       searches.get(account) === lifetime && account.snapshot().epoch === epoch &&
-      account.snapshot().status === "authenticated" && remaining(end) > 0;
+      account.snapshot().status === "authenticated" && remaining(end) > 0 &&
+      (!checkChoice || checkChoice.current(account.snapshot().session));
     // Declared results stay read-only even if name confirmation failed or timed out.
     offers.set(data, { owner: account, epoch, offer: unavailable });
     if (!current() || (!challenge && !states)) return;
@@ -147,6 +149,7 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
     const close = () => lifetime.abort();
     const unregister = account.cleanupOnInvalidation(close);
     signal?.addEventListener("abort", close, { once: true });
+    checkChoice?.signal.addEventListener("abort", close, { once: true });
     let selectionTimer: ReturnType<typeof setTimeout> | undefined;
     const timer = setTimeout(() => {
       clearFields();
@@ -158,6 +161,7 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
       clearTimeout(timer);
       clearTimeout(selectionTimer);
       signal?.removeEventListener("abort", close);
+      checkChoice?.signal.removeEventListener("abort", close);
       unregister();
     }, { once: true });
     // A confirmed list can carry field states even when selection stays closed.
@@ -173,7 +177,12 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
       if (qualifiedName !== undefined) {
         if (qualifiedName !== data.requested_name || seen.has(choice.id)) return;
         seen.add(choice.id);
+        const permit = checkChoice ? account.lease() : undefined;
         const pin = await qualify(row, qualifiedName, challenge).catch(() => undefined);
+        if (permit && !permit.current() && permit.inFlight?.()) {
+          // Await only the foreground check already in progress, within the original lifetime.
+          await permit.confirmed?.(lifetime.signal).catch(() => undefined);
+        }
         if (!current()) return;
         if (!pin) continue;
         selection.qualification = pin;

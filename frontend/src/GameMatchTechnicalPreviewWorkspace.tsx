@@ -82,6 +82,34 @@ interface GameResearchWorkspaceProps {
   onUseManualResearch?: (title: string, sourceRevision: string) => void;
 }
 
+function StandingSearchNotice({ account, values }: {
+  account: NonNullable<ReturnType<typeof useAccountSession>>;
+  values: GameIdentityMatchInputValues;
+}) {
+  const snapshot = useSyncExternalStore(account.subscribe, account.snapshot);
+  const session = snapshot.status === "authenticated" && !snapshot.busy ? snapshot.session : null;
+  const [match, setMatch] = useState<{ session: typeof session; values: typeof values; left: () => number }>();
+  useEffect(() => {
+    setMatch(undefined);
+    if (!session || !account.transport.standingSearch) return;
+    const { request } = validateGameIdentityMatchInput({ ...values, language: "en" });
+    if (!request) return;
+    let disposed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void account.transport.standingSearch(session, request).then(end => {
+      if (!end || disposed || account.snapshot().session !== session) return;
+      const left = () => Math.min(end.utcMs - Date.now(), end.monotonicMs - performance.now());
+      if (left() <= 0) return;
+      setMatch({ session, values, left });
+      timer = setTimeout(() => setMatch(undefined), left());
+    }).catch(() => undefined);
+    return () => { disposed = true; clearTimeout(timer); };
+  }, [account, session, values]);
+  return match && match.session === session && match.values === values && match.left() > 0
+    ? <p className={styles.fieldHelper} role="status"><UiText text="This search supports a separate result check." /></p>
+    : null;
+}
+
 const INITIAL_VALUES: GameIdentityMatchInputValues = {
   gameName: "",
   language: "en",
@@ -1223,6 +1251,8 @@ export function GameResearchWorkspace({
             />
             <p className={styles.fieldHelper} id="game-match-name-helper"><UiText text={"Search with an English, Simplified Chinese or Traditional Chinese game name. The interface language does not restrict your search. Results depend on the names and aliases available from each source."} /></p>
             {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error"><UiText text={inputErrors.gameName} /></p> : null}
+            {account && active && interfaceLanguage === "en" && !identityBusy && state === "idle" &&
+              <StandingSearchNotice account={account} values={values} />}
           </div>
         </div>
 

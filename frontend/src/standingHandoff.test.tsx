@@ -215,6 +215,140 @@ function waitHeader(seconds: number) {
   return ["z10", "180", Math.floor(Date.now() / 1000) + seconds, ...pins].join(".");
 }
 
+const readbackNotice = "This search supports a separate result check.";
+
+async function installedSearch() {
+  // The original page is already open when the temporary receiver comes up.
+  const { account } = await setup(() => { throw Error("Unexpected legacy call."); });
+  const session = account.snapshot().session;
+  const capability = { hint: waitHeader(600), method: "" };
+  const calls: { path: string; id: string | null; step: string | null; body: Record<string, unknown> }[] = [];
+  let tick = performance.now();
+  const timer = vi.spyOn(performance, "now");
+  timer.mockImplementation(() => tick);
+  const ids = new Map<string, number>();
+  vi.stubGlobal("fetch", withEmptyCapacity(async (input, init) => {
+    const path = String(input);
+    if (path === "/api/v1/session") {
+      const reply = json({ authenticated: true, csrf_token: csrf, session });
+      if (capability.hint) reply.headers.set("X-GML-Name-Wait", capability.hint);
+      if (capability.method) reply.headers.set("X-GML-Standing-Read", capability.method);
+      return reply;
+    }
+    const headers = new Headers(init?.headers);
+    const step = headers.get("X-GML-Standing-Action"), id = headers.get("Idempotency-Key");
+    const body = JSON.parse(String(init?.body));
+    calls.push({ path, step, id, body });
+    if (!step && body.action === "confirm_delivery") {
+      const response = json({ ...ack, challenge: body.challenge });
+      if (body.challenge.startsWith("0")) {
+        response.headers.set("Date", new Date().toUTCString());
+        response.headers.set("X-GML-Selection-Until",
+          ["z24", body.challenge, Math.floor(Date.now() / 1000) + 450].join("."));
+      }
+      return response;
+    }
+    if (!id) throw Error("Unexpected long request.");
+    if (step === "submit-v1") {
+      ids.set(id, ids.size);
+      tick += 1100; // The response crosses the read interval.
+      return new Response(JSON.stringify({ state: "registered", request: id }), {
+        status: 202, headers: { "Cache-Control": "no-store", "Content-Type": "application/json" }
+      });
+    }
+    if (step !== "read-v1" || !ids.has(id)) throw Error("Unexpected read.");
+    const order = ids.get(id)!;
+    const product = products[Math.floor(order / 2)];
+    const { data } = qualifiedList(product);
+    data.matches.requested_language = "en";
+    const suffix = "abcd"[order].repeat(63);
+    const reply = path === search ? orderedReply(data, "0" + suffix, "ordered-z1")
+      : json({ ...profile, igdb_id: product.game, title: product.title }, "1" + suffix);
+    if (path === search) reply.headers.set("X-GML-Relation-States", "0" + suffix + ".nnn");
+    reply.headers.set("X-GML-Standing-Result", id);
+    reply.headers.set("Cache-Control", "no-store");
+    return reply;
+  }));
+  render(<MemoryRouter><AccountSessionProvider account={account}>
+    <GameResearchWorkspace active />
+  </AccountSessionProvider></MemoryRouter>);
+  await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+  const change = (value: string) => fireEvent.change(screen.getByLabelText("Game name"), { target: { value } });
+  change(products[0].title);
+  expect(screen.queryByText(readbackNotice)).toBeNull();
+  const check = () => act(async () => { await account.check(); });
+  capability.method = "bound-v1";
+  await check();
+  expect(await screen.findByText(readbackNotice)).toBeVisible();
+  return { calls, check, capability, account, change, timer };
+}
+
+it("uses one short submission, a bound read and one confirmation for each of the four form actions", async () => {
+  const { calls, change, check, timer } = await installedSearch();
+  try {
+    change("Different title");
+    expect(screen.queryByText(readbackNotice)).toBeNull();
+    for (const { title } of products) {
+      change(title);
+      expect(await screen.findByText(readbackNotice)).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+      await screen.findByRole("button", { name: /Check game details/ });
+      await check();
+      expect(screen.getByLabelText("IGDB search fields")).toBeVisible();
+      fireEvent.click(screen.getByRole("button", { name: /Check game details/ }));
+      expect(await screen.findByText("Profile received.")).toBeVisible();
+    }
+    expect(calls).toHaveLength(12);
+    expect(new Set(calls.map(c => c.id).filter(Boolean)).size).toBe(4);
+    for (const [index, path] of [search, prepare, search, prepare].entries()) {
+      const [send, read, confirm] = calls.slice(index * 3, index * 3 + 3);
+      const { title } = products[Math.floor(index / 2)];
+      expect(send).toMatchObject({ path, step: "submit-v1" });
+      if (path === search) expect(send.body).toStrictEqual({ game_name: title, language: "en" });
+      else expect(send.body).toMatchObject({ action: "review_profile", selected_title: title });
+      expect(read).toEqual({ path, step: "read-v1", id: send.id, body: { action: "standing_status" } });
+      expect(confirm).toMatchObject({ path: prepare, step: null, id: null, body: { action: "confirm_delivery" } });
+    }
+  } finally { timer.mockRestore(); }
+});
+
+it.each(["both", "read", "hint"])("fails closed after a same-login check loses %s headers", async fault => {
+  const { calls, check, account, capability, timer } = await installedSearch();
+  try {
+    const epoch = account.snapshot().epoch;
+    if (fault !== "read") capability.hint = "";
+    if (fault !== "hint") capability.method = "";
+    await check();
+    expect(account.snapshot().epoch).toBe(epoch);
+    expect(screen.queryByText(readbackNotice)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Search games" })).toBeEnabled());
+    expect(calls).toHaveLength(0);
+  } finally { timer.mockRestore(); }
+});
+
+it.each(["withdrawn", "rebound"])("rejects a %s delivery before taking or locking the choice", async fault => {
+  const { calls, check, capability, timer } = await installedSearch();
+  try {
+    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    const old = await screen.findByRole("button", { name: /Check game details/ });
+    const original = { ...capability };
+    expect(screen.getByLabelText("IGDB search fields")).toBeVisible();
+    if (fault === "withdrawn") capability.method = "";
+    else capability.hint = capability.hint.slice(0, -64) + "b".repeat(64);
+    await check();
+    expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+    expect(screen.queryByLabelText("IGDB search fields")).toBeNull();
+    Object.assign(capability, original);
+    await check();
+    fireEvent.click(old);
+    expect(screen.queryByLabelText("IGDB search fields")).toBeNull();
+    expect(screen.queryByRole("button", { name: /Check game details/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Search games" })).toBeEnabled();
+    expect(calls).toHaveLength(3);
+  } finally { timer.mockRestore(); }
+});
+
 it.each([
   [0, 145_000, 180_000], [1, 10_000, 130_000], [0, 110_000, 150_000], [1, 110_000, 150_000]
 ])("bounds slot %i selection after a %i ms search, including confirmation", async (index, delay, end) => {

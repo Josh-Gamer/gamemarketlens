@@ -511,6 +511,7 @@
   "Read the evidence": "阅读证据",
   "Search and selection do not generate a report or call the model. Your selection stays in this tab until you explicitly generate.": "搜索与选择不会生成报告，也不会调用模型。在你明确生成之前，所选内容仅保留在当前标签页。",
   "Search games": "搜索游戏",
+  "This search supports a separate result check.": "本次搜索可单独查询结果。",
   "Search provider-neutral game matches": "搜索跨提供商游戏匹配",
   "Game name": "游戏名称",
   "Search & metadata language": "搜索与资料语言",

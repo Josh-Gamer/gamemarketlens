@@ -88,7 +88,14 @@ def _service(
     return ServiceRound(window, trial, build, audience, boot, True, wait)
 
 
-def test_original_session_hint_before_heartbeat_and_no_authority() -> None:
+@pytest.mark.parametrize(
+    ("cycle", "split"), [(None, False), (27, False), (28, True), (33, True)]
+)
+def test_original_session_hint_before_heartbeat_and_no_authority(
+    cycle: int | None, split: bool
+) -> None:
+    from game_market_intel.api.bff_tenth_wait import selection_login
+
     db = sessions._Memory()
     first = db.seed(sessions.OWNER_A, 1)
     other = db.seed(sessions.OWNER_A, 2)
@@ -96,6 +103,11 @@ def test_original_session_hint_before_heartbeat_and_no_authority() -> None:
     b = _service(sessions.OWNER_A, UUID(int=1), uuid4(), db.now, "a" * 40)
     assert b.wait is not None
     wait = b.wait
+    if cycle is not None:
+        original = sha256(str(UUID(int=1)).encode("ascii")).hexdigest()
+        login = selection_login(wait.plan, wait.first, wait.third, original, cycle)
+        wait = replace(wait, login=login)
+        b = replace(b, contract=SC189, wait=wait)
     with pytest.raises(ValueError):
         Receiver(sessions.ORIGIN, "1" * 64, digest("other"), wait=wait)
     receiver = Receiver(
@@ -104,19 +116,25 @@ def test_original_session_hint_before_heartbeat_and_no_authority() -> None:
     relay = receiver.bind(b, lambda: True)
     assert not relay.waiting_allowed()
     app = db.app()
-    app.add_middleware(ChoiceEndpoint, receiver=receiver, ready=lambda: True)
+    ready = False
+    app.add_middleware(ChoiceEndpoint, receiver=receiver, ready=lambda: ready)
     with TestClient(app, base_url=sessions.ORIGIN) as client:
         key = "X-GML-Name-Wait"
 
-        def read(token: str) -> str | None:
+        def read(token: str, *, bound: bool = False) -> str | None:
             response = client.get("/api/v1/session", headers=sessions._headers(token))
             assert response.status_code == 200
             assert wait.login not in str(response.headers)
             assert wait.first not in response.text
+            assert response.headers.get("X-GML-Standing-Read") == (
+                "bound-v1" if bound else None
+            )
             return response.headers.get(key)
 
         end = int(b.window.ends.timestamp())
-        assert read(first) == f"z10.180.{end}.{wait.first}.{wait.third}"
+        assert read(first) is None
+        ready = True
+        assert read(first, bound=split) == f"z10.180.{end}.{wait.first}.{wait.third}"
         assert read(other) is None and read(foreign) is None
         assert not relay.waiting_allowed()
         receiver.close()

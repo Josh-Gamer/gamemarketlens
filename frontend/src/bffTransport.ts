@@ -364,8 +364,26 @@ export class BffTransport {
   // Only the exact session object adopted from the original GET carries this hint.
   // The wait alone never enables status reads. The service independently checks slot and authority.
   readonly #nameWaits = new WeakMap<SessionSummary, {
-    pins: string[]; bound: boolean; utcMs: number; monotonicMs: number;
+    pins: string[]; bound: boolean; continuity: AbortController; withdrawn?: true; utcMs: number; monotonicMs: number;
   }>();
+
+  // A same-login refresh may remove both headers. Remember the refusal only,
+  // never copy a grant or extend its clocks to the new session projection.
+  checkReplacement(previous: SessionSummary, next: SessionSummary): void {
+    const prior = this.#nameWaits.get(previous);
+    if (!prior || !(prior.bound || prior.withdrawn)) return;
+    const current = this.#nameWaits.get(next);
+    const same = previous.session_id === next.session_id && previous.created_at === next.created_at &&
+      previous.absolute_expires_at === next.absolute_expires_at &&
+      prior.utcMs > Date.now() && prior.monotonicMs > performance.now();
+    if (same && prior.bound && current?.bound && current.pins.every((pin, i) => pin === prior.pins[i])) {
+      current.continuity = prior.continuity;
+      return;
+    }
+    // Once broken, this chain cannot be restored by a later matching header.
+    prior.continuity.abort();
+    if (same && !current?.bound) this.#nameWaits.set(next, { ...prior, bound: false, withdrawn: true });
+  }
 
   #observeWait(session: SessionSummary, headers: Headers, started: number) {
     const hint = /^z10\.180\.([1-9]\d{9})\.([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(
@@ -375,7 +393,8 @@ export class BffTransport {
       Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at));
     const monotonicMs = this.#cutoffTick(headers, started, utcMs);
     if (monotonicMs > performance.now()) this.#nameWaits.set(session, {
-      pins: hint.slice(2), utcMs, monotonicMs, bound: headers.get("X-GML-Standing-Read") === "bound-v1"
+      pins: hint.slice(2), utcMs, monotonicMs, continuity: new AbortController(),
+      bound: headers.get("X-GML-Standing-Read") === "bound-v1"
     });
   }
 
@@ -384,7 +403,31 @@ export class BffTransport {
     return started + utcMs - (date ? Math.max(Date.now(), Date.parse(date) + 1000) : Date.now());
   }
 
-  async #nameWait(session: SessionSummary, wire: string, permit: RequestPermit) {
+  // A local match for presentation only. Never expose the pins or infer receiver readiness.
+  async standingSearch(session: SessionSummary, input: unknown): Promise<ChoiceDeadline | undefined> {
+    if (!this.#nameWaits.get(session)?.bound) return;
+    const hint = await this.#nameWait(session, JSON.stringify(input));
+    if (hint?.bound && hint.utcMs > Date.now() && hint.monotonicMs > performance.now()) {
+      return { utcMs: hint.utcMs, monotonicMs: hint.monotonicMs };
+    }
+  }
+
+  // Keep only the original public intent commitments and the two cutoffs.
+  // The owning account epoch enforces login continuity separately.
+  choiceCheck(session: SessionSummary) {
+    const original = this.#nameWaits.get(session);
+    if (!original?.bound) return;
+    const signal = original.continuity.signal;
+    return { signal, current: (active: SessionSummary | null) => {
+      const latest = active && this.#nameWaits.get(active);
+      return !signal.aborted && !!latest?.bound && latest.continuity === original.continuity &&
+        Math.min(original.utcMs, latest.utcMs) > Date.now() &&
+        Math.min(original.monotonicMs, latest.monotonicMs) > performance.now();
+    } };
+  }
+
+  async #nameWait(session: SessionSummary, wire: string) {
+    // Use the exact JSON body sent by the form.
     const hint = this.#nameWaits.get(session);
     if (!hint) return;
     const body: unknown = JSON.parse(wire);
@@ -393,7 +436,8 @@ export class BffTransport {
     const intent = ["ordinary-name-search-v1", { game_name: body.game_name, language: "en",
       mode: "name", platform: null, region: null, release_or_edition: null }];
     const pin = await sha256Hex(new TextEncoder().encode(JSON.stringify(intent))).catch(() => "");
-    if (permit.session?.() !== session || !hint.pins.includes(pin)) return;
+    if (!pin && (hint.bound || hint.withdrawn)) throw staleRequest();
+    if (!hint.pins.includes(pin)) return;
     return hint;
   }
 
@@ -462,11 +506,15 @@ export class BffTransport {
       const session = operation === "search" || operation === "prepareTrial" ? permit.session?.() : null;
       const bootstrap = session && this.#nameWaits.get(session);
       const hint = operation === "search" && session && bootstrap && typeof init.body === "string"
-        ? await this.#nameWait(session, init.body, permit) : undefined;
-      // A change during asynchronous intent hashing cannot downgrade an opted-in submission.
-      if (bootstrap?.bound && permit.session?.() !== session) throw staleRequest();
-      const bound = bootstrap?.bound && (hint !== undefined || (operation === "prepareTrial" &&
-        typeof init.body === "string" && qualifiedProfile(init.body)));
+        ? await this.#nameWait(session, init.body) : undefined;
+      // A change during hashing must never turn a split submission into a long POST.
+      if (bootstrap && permit.session?.() !== session) throw staleRequest();
+      const eligible = !!hint || (operation === "prepareTrial" && typeof init.body === "string" &&
+        qualifiedProfile(init.body));
+      if (eligible && bootstrap?.withdrawn) return { ok: false, failure: {
+        code: "response_unavailable", status: null, outcomeUncertain: false
+      } };
+      const bound = bootstrap?.bound && eligible;
       const left = hint ? Math.min(hint.utcMs - Date.now(), hint.monotonicMs - performance.now()) : 0;
       const reading = operation === "studyReading" && record(options.body) && options.body;
       let controlled: ControlledDelivery | undefined;
@@ -505,7 +553,8 @@ export class BffTransport {
           const latest = active && this.#nameWaits.get(active);
           if (!active || !latest?.bound || active.session_id !== session.session_id ||
               active.created_at !== session.created_at || active.absolute_expires_at !== session.absolute_expires_at ||
-              permit.csrf !== headers["X-GMI-CSRF"] || latest.pins.some((pin, i) => pin !== bootstrap.pins[i])) {
+              permit.csrf !== headers["X-GMI-CSRF"] || bootstrap.continuity.signal.aborted ||
+              latest.continuity !== bootstrap.continuity) {
             throw staleRequest();
           }
           return Math.min(Math.min(bootstrap.utcMs, latest.utcMs) - Date.now(),

@@ -475,6 +475,20 @@ async def _submission_operation(
     if isinstance(context, Response):
         return context
     bind_session(context)
+    if operation == "search" or type(request) is ProfileRequest:
+        from .bff_standing_connection import StandingConnection
+
+        # This route has no standing action. A stale page or a stripped header
+        # must not bind the installed pair to a cancellable HTTP request.
+        trial = runtime._trial
+        serial = None if trial is None else trial.serial_search
+        if isinstance(serial, StandingConnection) and serial.intake:
+            relay = serial.controller.choice_relay
+            if relay is not None and relay.supports_readback(
+                context.user_id, context.session_id
+            ):
+                emit_discovery({"standing_http": "action_required"})
+                return safe_research_error(400, "invalid_request")
     if operation == "search" or type(request) in (ProfileRequest, TrialSelection):
         return await _receiving(runtime, value, operation, request, context)
     if products is None or control:

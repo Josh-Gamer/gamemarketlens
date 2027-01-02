@@ -25,7 +25,7 @@ from game_market_intel.api.bff_lookup_host import Search
 from game_market_intel.api.bff_research_http_common import _Input
 from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job, Submitted
-from game_market_intel.api.bff_standing_handoff import ServiceRound
+from game_market_intel.api.bff_standing_handoff import ChoiceRelay, ServiceRound
 from game_market_intel.api.bff_standing_progress import admitted, registered
 from game_market_intel.api.bff_standing_wait import Handoff
 from game_market_intel.api.bff_tenth_wait import SC189, selection_login
@@ -41,6 +41,106 @@ if TYPE_CHECKING:
 else:
     from tests.unit.test_standing_runtime import Run
     from tests.unit.test_standing_tenth_wait import _install
+
+
+def _bound(
+    run: Run, slot: int, cycle: int
+) -> tuple[ChoiceRelay, Mock, SafeAuthenticatedSessionContext]:
+    relay = _install(run, slot, SC189)
+    b = relay._binding
+    assert type(b) is ServiceRound and b.wait
+    session = run.session.session
+    assert not relay.supports_readback(run.owner, session)
+    w = b.wait
+    original = sha256(str(session).encode("ascii")).hexdigest()
+    login = selection_login(w.plan, w.first, w.third, original, cycle)
+    relay._binding = replace(b, contract=SC189, wait=replace(w, login=login))
+    assert not relay.supports_readback(run.owner, uuid4())
+    assert relay.supports_readback(run.owner, session) is (cycle != 27)
+    context = SafeAuthenticatedSessionContext(
+        run.owner,
+        "user",
+        session,
+        run.now,
+        run.now,
+        run.now + timedelta(minutes=10),
+        run.now + timedelta(hours=1),
+        bytes(32),
+    )
+    runtime = Mock(spec=BffDirectResearchRuntime)
+    runtime._trial = run.app
+    from game_market_intel.authentication.mutation_guard import (
+        SessionMutationAuthorizationResult,
+    )
+
+    guard = runtime.history.authentication.session.mutation_guard
+    guard.authorize.return_value = SessionMutationAuthorizationResult(
+        "authorized", "retain_cookie", context
+    )
+    return relay, runtime, context
+
+
+@pytest.mark.parametrize("slot", [1, 3])
+@pytest.mark.parametrize("cycle", [27, 28, 33])
+def test_legacy_route_cannot_start_bound_work(
+    monkeypatch: pytest.MonkeyPatch, slot: int, cycle: int
+) -> None:
+    from unittest.mock import AsyncMock
+
+    from game_market_intel.api.bff_delivery_models import ConfirmDelivery
+
+    run = Run(monkeypatch)
+    relay, runtime, _ = _bound(run, slot, cycle)
+    error = Mock()
+    monkeypatch.setattr(http, "emit_discovery", error)
+    work = AsyncMock(return_value=Response(status_code=200))
+    monkeypatch.setattr(http, "_authorized_operation", work)
+
+    async def exercise() -> None:
+        profile = http.validate_json_body(
+            json.dumps(
+                {
+                    "action": "review_profile",
+                    "igdb_id": 7,
+                    "selected_title": "Synthetic",
+                    "selection": {
+                        "challenge": "0" + "1" * 63,
+                        "candidate": "idc-111111111111",
+                        "qualification": "2" * 64,
+                    },
+                }
+            ).encode(),
+            "prepare_trial",
+        )
+        for key in (None, uuid4()):
+            value = _Input(Mock(), None, key)
+            name = await http._operation(runtime, value, "search", run.original)
+            selection = await http._operation(runtime, value, "prepare_trial", profile)
+            for response in (name, selection):
+                if cycle == 27:
+                    assert response.status_code == 200
+                else:
+                    assert response.status_code == 400
+                    assert b"invalid_request" in bytes(response.body)
+        guard = runtime.history.authentication.session.mutation_guard
+        assert guard.authorize.call_count == 4
+        if cycle == 27:
+            assert work.await_count == 4
+            error.assert_not_called()
+        else:
+            work.assert_not_awaited()
+            assert error.call_count == 4
+            error.assert_called_with({"standing_http": "action_required"})
+        assert relay._slot == slot and not relay.closed
+        confirm = ConfirmDelivery(
+            action="confirm_delivery", challenge="1" * 64, receipt="2" * 64
+        )
+        done = await http._operation(runtime, value, "prepare_trial", confirm)
+        assert done.status_code == 200
+
+    with authorization_scope():
+        asyncio.run(exercise())
+    relay.close()
 
 
 @pytest.mark.parametrize(
@@ -64,43 +164,14 @@ def test_only_original_service_can_complete_the_same_request(
     monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
     run = Run(monkeypatch)
-    relay = _install(run, 1, SC189)
-    b = relay._binding
-    assert type(b) is ServiceRound and b.wait
+    relay, runtime, context = _bound(run, 1, 29)
     session = run.session.session
-    assert not relay.supports_readback(run.owner, session)
-    w = b.wait
-    original = sha256(str(session).encode("ascii")).hexdigest()
-    login = selection_login(w.plan, w.first, w.third, original, 29)
-    relay._binding = replace(b, contract=SC189, wait=replace(w, login=login))
-    assert not relay.supports_readback(run.owner, uuid4())
-    assert relay.supports_readback(run.owner, session)
-    context = SafeAuthenticatedSessionContext(
-        run.owner,
-        "user",
-        session,
-        run.now,
-        run.now,
-        run.now + timedelta(minutes=10),
-        run.now + timedelta(hours=1),
-        bytes(32),
-    )
-    runtime = Mock(spec=BffDirectResearchRuntime)
-    runtime._trial = run.app
     key = uuid4()
     value = _Input(Mock(), None, key)
     waiting, release, end = asyncio.Event(), asyncio.Event(), asyncio.Event()
     invocations: list[str] = []
     challenge = "0" + "b" * 63
     requests = status.Requests()
-    from game_market_intel.authentication.mutation_guard import (
-        SessionMutationAuthorizationResult,
-    )
-
-    guard = runtime.history.authentication.session.mutation_guard
-    guard.authorize.return_value = SessionMutationAuthorizationResult(
-        "authorized", "retain_cookie", context
-    )
 
     @asynccontextmanager
     async def borrow() -> AsyncIterator[BffDirectResearchRuntime]:
