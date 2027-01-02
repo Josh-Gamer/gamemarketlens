@@ -95,10 +95,9 @@ export async function standingRead<T>(
   const request = crypto.randomUUID();
   if (!isRequestId(request)) throw new Error("Missing request binding.");
   const headers = { ...initial.headers as Record<string, string>, "Idempotency-Key": request };
-  const read: RequestInit = { ...initial, body: STATUS, headers: { ...headers, "X-GML-Standing-Action": "read-v1" } };
   const expired = { ok: false, failure: { code: "response_timeout", status: null, outcomeUncertain: true } } as const;
   let next = 0;
-  let recoveredRead = false;
+  let recovery: "available" | "next" | "spent" = "available";
   for (let submit = true; ; submit = false) {
     const budget = remaining();
     const tick = performance.now();
@@ -121,9 +120,11 @@ export async function standingRead<T>(
     }
     const wait = Math.min(LEG_MS, remaining());
     if (!(wait > 0)) return expired;
-    const init = submit
-      ? { ...initial, headers: { ...headers, "X-GML-Standing-Action": "submit-v1" } }
-      : read;
+    const action = submit ? "submit-v1" : recovery === "next" ? "recover-v1" : "read-v1";
+    const init = { ...initial, body: submit ? initial.body : STATUS,
+      headers: { ...headers, "X-GML-Standing-Action": action } };
+    // A pending response returns to ordinary reads without renewing recovery.
+    if (recovery === "next") recovery = "spent";
     next = performance.now() + READ_INTERVAL_MS;
     try {
       const result = await send(init, wait, (response, bytes) => {
@@ -149,8 +150,8 @@ export async function standingRead<T>(
       if (!(remaining() > 0)) return expired;
       if (result.data !== null) return { ...result, data: result.data.complete };
     } catch (error) {
-      if (!interrupted(error) || recoveredRead || initial.signal?.aborted || !(remaining() > 0)) throw error;
-      if (!submit) recoveredRead = true;
+      if (!interrupted(error) || recovery !== "available" || initial.signal?.aborted || !(remaining() > 0)) throw error;
+      if (!submit) recovery = "next";
     }
   }
 }

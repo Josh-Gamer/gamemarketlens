@@ -72,7 +72,7 @@ async function setup(step: (call: Call, n: number) => Response | Promise<Respons
   return { calls, account, permit, transport, start: () => transport.request("prepareTrial", guard, permit, { body: selected }) };
 }
 
-function bound(calls: Call[], path: string, input: unknown) {
+function bound(calls: Call[], path: string, input: unknown, recoveryIndex?: number) {
   const id = calls[0].id;
   expect(isRequestId(id)).toBe(true);
   expect(new Set(calls.map(c => c.headers.get("X-GML-Request-ID"))).size).toBe(calls.length);
@@ -81,7 +81,8 @@ function bound(calls: Call[], path: string, input: unknown) {
     expect(c.id).toBe(id);
     expect(c.init).toMatchObject({ method: "POST", redirect: "error", credentials: "same-origin", cache: "no-store" });
     expect(c.headers.get("X-GMI-CSRF")).toBe(csrf);
-    expect(c.headers.get("X-GML-Standing-Action")).toBe(i ? "read-v1" : "submit-v1");
+    const action = i === 0 ? "submit-v1" : i === recoveryIndex ? "recover-v1" : "read-v1";
+    expect(c.headers.get("X-GML-Standing-Action")).toBe(action);
     expect(JSON.parse(String(c.init.body))).toStrictEqual(i ? { action: "standing_status" } : input);
   });
 }
@@ -145,7 +146,7 @@ it.each(["headers", "body", "timeout"])("recovers one interrupted profile read (
   await vi.advanceTimersByTimeAsync(fault === "timeout" ? 16000 : 2000);
   expect(await result).toMatchObject({ ok: true, data: { action: "review_profile" } });
   expect(calls).toHaveLength(3);
-  bound(calls, prepare, selected);
+  bound(calls, prepare, selected, 2);
 });
 
 it("cannot reset a spent read recovery with another pending receipt", async () => {
@@ -157,7 +158,37 @@ it("cannot reset a spent read recovery with another pending receipt", async () =
   await vi.advanceTimersByTimeAsync(4000);
   expect(await result).toMatchObject({ ok: false, failure: { code: "network_unavailable", outcomeUncertain: true } });
   expect(calls).toHaveLength(4);
-  bound(calls, prepare, selected);
+  bound(calls, prepare, selected, 2);
+});
+
+it("recovers only the lost status read after a lost submit acknowledgement", async () => {
+  const { start, calls } = await setup(({ id }, n) => {
+    if (n === 1 || n === 3) throw new TypeError("Lost response");
+    if (n === 2 || n === 4) return response({ request: id, state: "registered" }, 202);
+    return profile(id);
+  });
+  const result = start();
+  await vi.advanceTimersByTimeAsync(2999);
+  expect(calls).toHaveLength(3);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(calls).toHaveLength(4);
+  expect(calls[3].headers.get("X-GML-Standing-Action")).toBe("recover-v1");
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(await result).toMatchObject({ ok: true });
+  expect(calls).toHaveLength(5);
+  bound(calls, prepare, selected, 3);
+});
+
+it("never retries an interrupted recovery", async () => {
+  const { start, calls } = await setup(({ id }, n) => {
+    if (n === 1) return response({ request: id, state: "registered" }, 202);
+    throw new TypeError("Lost status response");
+  });
+  const result = start();
+  await vi.advanceTimersByTimeAsync(4000);
+  expect(await result).toMatchObject({ ok: false, failure: { code: "network_unavailable", outcomeUncertain: true } });
+  expect(calls).toHaveLength(3);
+  bound(calls, prepare, selected, 2);
 });
 
 it.each(["wrong key", "incorrect state", "extra field", "wrong result", "missing challenge", "wrong key broken body",

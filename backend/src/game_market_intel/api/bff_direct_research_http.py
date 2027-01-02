@@ -379,7 +379,7 @@ async def _standing(
     serial = None if trial is None else trial.serial_search
     if (
         operation not in ("search", "prepare_trial")
-        or action not in ("submit-v1", "read-v1")
+        or action not in ("submit-v1", "read-v1", "recover-v1")
         or key is None
         or key.version != 4
         or type(serial) is not StandingConnection
@@ -392,7 +392,7 @@ async def _standing(
     relay = serial.controller.choice_relay
     if type(relay) is not ChoiceRelay:
         raise common.RejectedRequest()
-    reading = action == "read-v1"
+    reading = action != "submit-v1"
     selected = None
     if reading:
         if validate_json_object(body, 65_536) != {"action": "standing_status"}:
@@ -417,7 +417,8 @@ async def _standing(
     if reading:
         original = requests.lookup(relay, context, key, name=operation == "search")
         return await original.read(
-            partial(completion_authorization, runtime, value.metadata, context)
+            partial(completion_authorization, runtime, value.metadata, context),
+            recover=action == "recover-v1",
         )
 
     choice = None

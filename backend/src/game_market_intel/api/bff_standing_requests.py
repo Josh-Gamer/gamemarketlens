@@ -54,7 +54,32 @@ class Request:
         default_factory=lambda: asyncio.Queue(maxsize=1)
     )
     reading: bool = False
+    recovery_used: bool = False
+    _handover: asyncio.Event | None = None
     failure: Response | None = None
+
+    async def _take_read(self, recover: bool, end: float) -> None:
+        """Only a lost status read may wait behind its draining predecessor."""
+        if not self.live() or self._handover is not None:
+            raise Unconfirmed()
+        if recover:
+            if self.recovery_used:
+                raise Unconfirmed()
+            self.recovery_used = True
+        if self.reading:
+            if not recover:
+                raise Unconfirmed()
+            released = self._handover = asyncio.Event()
+            try:
+                async with asyncio.timeout_at(end):
+                    await released.wait()
+            except TimeoutError:
+                raise Unconfirmed() from None
+            finally:
+                self._handover = None
+        if self.reading or asyncio.get_running_loop().time() >= end or not self.live():
+            raise Unconfirmed()
+        self.reading = True
 
     def live(self) -> bool:
         _, deadline = self.progress.snapshot()
@@ -126,12 +151,15 @@ class Request:
     async def read(
         self,
         authorize: Callable[[], Awaitable[SafeAuthenticatedSessionContext | Response]],
+        *,
+        recover: bool = False,
     ) -> Response:
-        if self.reading or not self.live():
-            raise Unconfirmed()
-        self.reading = True
         loop = asyncio.get_running_loop()
-        end = loop.time() + _READ_WAIT
+        _, deadline = self.progress.snapshot()
+        cutoff = min(self.until, deadline or self.until)
+        left = (cutoff - datetime.now(UTC)).total_seconds()
+        end = loop.time() + min(_READ_WAIT, left)
+        await self._take_read(recover, end)
         try:
             try:
                 async with asyncio.timeout_at(end):
@@ -172,7 +200,14 @@ class Request:
                 raise Unconfirmed()
             return response
         finally:
+            # A cancelled future may still occupy the single presentation slot.
+            # Only this reader can have enqueued it, and no other reader can
+            # enter until the handover is signalled.
+            if not self.readers.empty():
+                self.readers.get_nowait().cancel()
             self.reading = False
+            if self._handover is not None:
+                self._handover.set()
 
 
 class Requests:

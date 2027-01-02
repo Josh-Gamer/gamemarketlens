@@ -153,6 +153,9 @@ def test_legacy_route_cannot_start_bound_work(
         "mismatch",
         "handover",
         "parallel",
+        "recover_overlap",
+        "recover_revoked",
+        "recover_timeout",
         "role",
         "expiry",
         "unavailable",
@@ -230,14 +233,17 @@ def test_only_original_service_can_complete_the_same_request(
 
     monkeypatch.setattr(http, "_authorized_operation", execution)
 
-    async def send(*, read: bool, wrong: bool = False) -> Response:
+    async def send(
+        *, read: bool, wrong: bool = False, recover: bool = False
+    ) -> Response:
+        action = "recover-v1" if recover else "read-v1"
         return await http._standing(
             requests,
             borrow,
             runtime,
             value,
             "search",
-            "read-v1" if read else "submit-v1",
+            action if read else "submit-v1",
             b'{"action":"standing_status"}'
             if read and not wrong
             else run.original.model_dump_json().encode("utf8"),
@@ -275,12 +281,39 @@ def test_only_original_service_can_complete_the_same_request(
                 await asyncio.sleep(0)
         with pytest.raises(Unconfirmed):
             await send(read=True)
+        recovery = None
+        if fault == "recover_timeout":
+            monkeypatch.setattr(status, "_READ_WAIT", 0.03)
+            with pytest.raises(Unconfirmed):
+                await send(read=True, recover=True)
+            assert item.recovery_used and item.reading and not active.done()
+            assert item._handover is None
+            with pytest.raises(Unconfirmed):
+                await send(read=True, recover=True)
+        elif fault in {"recover_overlap", "recover_revoked"}:
+            recovery = asyncio.create_task(send(read=True, recover=True))
+            async with asyncio.timeout(2):
+                while item._handover is None:
+                    await asyncio.sleep(0)
+            with pytest.raises(Unconfirmed):
+                await send(read=True, recover=True)
+            with pytest.raises(Unconfirmed):
+                await send(read=True)
+            if fault == "recover_revoked":
+                relay.close()
         active.cancel()
         with pytest.raises(asyncio.CancelledError):
             await active
-        if fault == "revoked":
+        if fault in {"revoked", "recover_timeout"}:
             relay.close()
         release.set()
+        if fault in {"recover_revoked", "recover_timeout"}:
+            if recovery is not None:
+                with pytest.raises(Unconfirmed):
+                    await recovery
+            await asyncio.wait_for(end.wait(), 2)
+            assert not item.reading and invocations == ["stage"]
+            return
         if fault in {"revoked", "mismatch"}:
             await asyncio.wait_for(end.wait(), 2)
             with pytest.raises(Unconfirmed):
@@ -335,13 +368,19 @@ def test_only_original_service_can_complete_the_same_request(
             await asyncio.wait_for(end.wait(), 2)
             assert relay.closed
             return
+        elif recovery is not None:
+            result = await asyncio.wait_for(recovery, 2)
+            with pytest.raises(Unconfirmed):
+                await send(read=True, recover=True)
         else:
             result = await send(read=True)
         assert result.headers["X-GML-Standing-Result"] == str(key)
         assert result.status_code == 200
         assert result.headers[delivery.HEADER] == challenge
         if fault == "lost":
-            recovered = await send(read=True)
+            recovered = await send(read=True, recover=True)
+            with pytest.raises(Unconfirmed):
+                await send(read=True, recover=True)
             assert bytes(result.body) == bytes(recovered.body)
             assert recovered.headers[delivery.HEADER] == challenge
         assert invocations == ["stage", "admitted", "result"]
