@@ -529,6 +529,12 @@ def build_bff_session_router(
                                 )
                                 if hint is not None:
                                     response.headers["X-GML-Name-Wait"] = hint
+                                    if relay.supports_readback(
+                                        context.user_id, context.session_id
+                                    ):
+                                        response.headers["X-GML-Standing-Read"] = (
+                                            "bound-v1"
+                                        )
                     return response
             except _RejectedRequest as error:
                 if operation == "revocation_intent":

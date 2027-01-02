@@ -1,0 +1,296 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { createHash, randomUUID } from "node:crypto";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { AccountSession } from "./accountSession";
+import { BffTransport } from "./bffTransport";
+import { envelopeGuard, keys } from "./bffWire";
+import { isRequestId } from "./transportDiagnostics";
+import { createReportWorkflow } from "./reportWorkflow";
+import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+
+const first = { game_name: "Synthetic Lantern", language: "en" };
+const third = { ...first, game_name: "Signalrush!" };
+const challenge = "0" + "a".repeat(63);
+const selected = { action: "review_profile", selected_title: first.game_name, igdb_id: 23,
+  selection: { challenge, candidate: "idc-" + "b".repeat(12), qualification: "c".repeat(64) } };
+const csrf = "c1.test." + "z".repeat(43);
+const search = "/api/v1/game-identities/matches/resolve";
+const prepare = "/api/v1/game-identities/trial/prepare";
+const guard = envelopeGuard((v: unknown): v is { action: "review_profile" } =>
+  keys(v, ["action"]) && v.action === "review_profile", ["forbidden"]);
+const accounts: AccountSession[] = [];
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: Date.UTC(2027, 0, 1) });
+  // Keep hashing on this fake clock, with the same SHA-256 input and output.
+  vi.stubGlobal("crypto", { randomUUID, subtle: { digest: async (algorithm: string, bytes: ArrayBuffer) =>
+    Uint8Array.from(createHash(algorithm).update(new Uint8Array(bytes)).digest()).buffer } });
+});
+afterEach(() => {
+  accounts.splice(0).forEach(account => account.dispose());
+  vi.useRealTimers();
+});
+
+type Call = { path: string; headers: Headers; id: string; init: RequestInit };
+function response(value: unknown, status = 200, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify(value), { status, headers: {
+    "Content-Type": "application/json", "Cache-Control": "no-store", ...extra
+  } });
+}
+function ok(data: unknown, extra: Record<string, string> = {}) {
+  return response({ data, warnings: [], errors: [] }, 200, extra);
+}
+function profile(id: string) {
+  return ok({ action: "review_profile" }, {
+    "X-GML-Standing-Result": id, "X-GML-Result-Challenge": "1" + "b".repeat(63)
+  });
+}
+async function setup(step: (call: Call, n: number) => Response | Promise<Response>,
+  seconds = 600, capability = "bound-v1") {
+  const calls: Call[] = [];
+  const date = (ms: number) => new Date(Date.now() + ms).toISOString();
+  const session = { session_id: randomUUID(), created_at: date(-1000), last_seen_at: date(0),
+    idle_expires_at: date(1800000), absolute_expires_at: date(14400000) };
+  const pins = [first, third].map(input => createHash("sha256").update(JSON.stringify([
+    "ordinary-name-search-v1", { ...input, mode: "name", platform: null, region: null, release_or_edition: null }
+  ])).digest("hex"));
+  const hint = ["z10", "180", Date.now() / 1000 + seconds, ...pins].join(".");
+  vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
+    if (path === "/api/v1/session") return ok({ authenticated: true, csrf_token: csrf, session }, {
+      "X-GML-Name-Wait": hint, "X-GML-Standing-Read": capability
+    });
+    const headers = new Headers(init.headers);
+    const call = { path, headers, id: headers.get("Idempotency-Key") ?? "", init };
+    calls.push(call);
+    return step(call, calls.length);
+  });
+  const transport = new BffTransport({ kind: "protected", origin: location.origin });
+  const account = new AccountSession(transport);
+  accounts.push(account);
+  await account.check();
+  const permit = account.lease();
+  return { calls, account, permit, transport, start: () => transport.request("prepareTrial", guard, permit, { body: selected }) };
+}
+
+function bound(calls: Call[], path: string, input: unknown) {
+  const id = calls[0].id;
+  expect(isRequestId(id)).toBe(true);
+  expect(new Set(calls.map(c => c.headers.get("X-GML-Request-ID"))).size).toBe(calls.length);
+  calls.forEach((c, i) => {
+    expect(c.path).toBe(path);
+    expect(c.id).toBe(id);
+    expect(c.init).toMatchObject({ method: "POST", redirect: "error", credentials: "same-origin", cache: "no-store" });
+    expect(c.headers.get("X-GMI-CSRF")).toBe(csrf);
+    expect(c.headers.get("X-GML-Standing-Action")).toBe(i ? "read-v1" : "submit-v1");
+    expect(JSON.parse(String(c.init.body))).toStrictEqual(i ? { action: "standing_status" } : input);
+  });
+}
+
+it.each([first, third])("keeps one $game_name request through a lost acknowledgement and one delivery confirmation", async input => {
+  const matches = createGameIdentityMatchResolveData();
+  matches.requested_name = input.game_name;
+  matches.requested_language = input.language;
+  const { account, calls } = await setup(({ id }, n) => {
+    if (n === 1) throw new TypeError("synthetic interruption");
+    if (n <= 4) return response({ request: id, state: ["preparing", "registered", "admitted"][n - 2] }, 202);
+    if (n === 5) return ok({ operation: "trial_game_search", matches, ends_at: null,
+      canonical_sources: ["IGDB", "Wikidata"] }, { "X-GML-Standing-Result": id,
+      "X-GML-Result-Challenge": challenge, "X-GML-Profile-Selection": "ordered-z1-blocked" });
+    return ok({ action: "confirm_delivery", challenge });
+  });
+  const result = createReportWorkflow(account).resolveGameIdentityMatches(input);
+  await vi.advanceTimersByTimeAsync(999);
+  expect(calls).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(3001);
+  expect(await result).toMatchObject({ data: { matches }, warnings: [] });
+  expect(calls).toHaveLength(6);
+  bound(calls.slice(0, 5), search, input);
+  expect(calls[5].path).toBe(prepare);
+  expect(calls[5].id).toBe("");
+  expect(calls[5].headers.has("X-GML-Standing-Action")).toBe(false);
+  expect(JSON.parse(String(calls[5].init.body))).toMatchObject({ action: "confirm_delivery", challenge });
+});
+
+it("switches a stalled profile submission to its read after 15 seconds", async () => {
+  const { start, calls } = await setup(({ id }, n) => n === 1 ? new Promise<Response>(() => undefined) : profile(id));
+  const result = start();
+  await vi.advanceTimersByTimeAsync(14999);
+  expect(calls).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(await result).toMatchObject({ ok: true, data: { action: "review_profile" } });
+  expect(calls[0].init.signal?.aborted).toBe(true);
+  expect(calls).toHaveLength(2);
+  bound(calls, prepare, selected);
+});
+
+function interruptedBody(id: string): Response {
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) { controller.enqueue(new Uint8Array([123])); },
+    pull(controller) { controller.error(new TypeError("Synthetic stream interruption")); }
+  });
+  return new Response(stream, { status: 200, headers: profile(id).headers });
+}
+
+it.each(["headers", "body", "timeout"])("recovers one interrupted profile read (%s) with the original key", async fault => {
+  const { start, calls } = await setup(({ id }, n) => {
+    if (n === 1) return response({ request: id, state: "registered" }, 202);
+    if (n === 2) {
+      if (fault === "body") return interruptedBody(id);
+      if (fault === "timeout") return new Promise<Response>(() => undefined);
+      throw new TypeError("Lost reply");
+    }
+    return profile(id);
+  });
+  const result = start();
+  await vi.advanceTimersByTimeAsync(fault === "timeout" ? 16000 : 2000);
+  expect(await result).toMatchObject({ ok: true, data: { action: "review_profile" } });
+  expect(calls).toHaveLength(3);
+  bound(calls, prepare, selected);
+});
+
+it("cannot reset a spent read recovery with another pending receipt", async () => {
+  const { start, calls } = await setup(({ id }, n) => {
+    if (n === 1 || n === 3) return response({ request: id, state: "registered" }, 202);
+    throw new TypeError("Repeated loss");
+  });
+  const result = start();
+  await vi.advanceTimersByTimeAsync(4000);
+  expect(await result).toMatchObject({ ok: false, failure: { code: "network_unavailable", outcomeUncertain: true } });
+  expect(calls).toHaveLength(4);
+  bound(calls, prepare, selected);
+});
+
+it.each(["wrong key", "incorrect state", "extra field", "wrong result", "missing challenge", "wrong key broken body",
+  "submit result", "invalid envelope", "forbidden", "unknown"])("stops on %s without submitting twice", async problem => {
+  const { calls, start } = await setup(({ id }, n) => {
+    if (problem === "wrong key") return response({ request: randomUUID(), state: "registered" }, 202);
+    if (problem === "incorrect state") return response({ request: id, state: "preparing" }, 202);
+    if (problem === "extra field") return response({ request: id, state: "registered", other: true }, 202);
+    if (problem === "forbidden") return response({ data: null, errors: [{ code: "forbidden" }], warnings: [] }, 403);
+    if (problem === "submit result") return profile(id);
+    if (n === 1) return response({ request: id, state: "registered" }, 202);
+    if (problem === "wrong key broken body") return interruptedBody(randomUUID());
+    if (problem === "wrong result") return profile(randomUUID());
+    if (problem === "invalid envelope") return ok({ action: "different" }, {
+      "X-GML-Standing-Result": id, "X-GML-Result-Challenge": "1" + "b".repeat(63)
+    });
+    if (problem === "missing challenge") return ok({ action: "review_profile" }, { "X-GML-Standing-Result": id });
+    return response({ request: id, state: "unknown" }, 202);
+  });
+  const result = start();
+  await vi.advanceTimersByTimeAsync(2000);
+  expect((await result).ok).toBe(false);
+  const firstLeg = ["wrong key", "incorrect state", "extra field", "forbidden", "submit result"].includes(problem);
+  expect(calls).toHaveLength(firstLeg ? 1 : 2);
+  bound(calls, prepare, selected);
+});
+
+function independentList() {
+  const matches = createGameIdentityMatchResolveData();
+  matches.requested_language = first.language;
+  matches.provider_statuses[1] = { provider: "igdb", status: "failed", record_count: 0,
+    error_category: "identity_timeout", warning_categories: [], message: "Request timed out." };
+  matches.provider_records = [matches.provider_records[0]];
+  const single = matches.matches[0];
+  single.member_record_ids = [matches.provider_records[0].record_id];
+  single.match_classification = "single_source";
+  single.match_reason_codes = ["single_provider_record"];
+  single.match_explanations = [];
+  single.capabilities.source_coverage_available = ["wikidata"];
+  single.capabilities.runtime_report_reason_code = "current_wikidata_profile_report_on_primary_route";
+  single.capabilities.runtime_report_explanation =
+    "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection on the primary Research a game route.";
+  return matches;
+}
+
+it.each(["independent", "no mark", "unknown mark", "wrong key", "challenge", "selection", "relation", "qualification",
+  "IGDB present", "unavailable", "wrong intent"])("limits independent results without opening a profile (%s)", async scenario => {
+  const matches = scenario === "IGDB present" ? createGameIdentityMatchResolveData() : independentList();
+  matches.requested_language = first.language;
+  if (scenario === "wrong intent") matches.requested_name = third.game_name;
+  if (scenario === "unavailable") matches.provider_statuses[1].status = "unavailable";
+  const { account, calls } = await setup(({ id }, n) => {
+    if (n === 1) return response({ request: id, state: "registered" }, 202);
+    const extra: Record<string, string> = { "X-GML-Standing-Result": scenario === "wrong key" ? randomUUID() : id };
+    if (scenario !== "no mark") extra["X-GML-Standing-Partial"] = scenario === "unknown mark" ? "other" : "wikidata-v1";
+    if (scenario === "challenge") extra["X-GML-Result-Challenge"] = challenge;
+    if (scenario === "selection") extra["X-GML-Profile-Selection"] = "ordered-z1";
+    if (scenario === "relation") extra["X-GML-Relation-States"] = challenge + ".uuu";
+    if (scenario === "qualification") extra["X-GML-Selection-Until"] = "z24." + challenge + ".1800000000";
+    return ok({ operation: "trial_game_search", matches, ends_at: null,
+      canonical_sources: ["IGDB", "Wikidata"] }, extra);
+  });
+  const result = createReportWorkflow(account).resolveGameIdentityMatches(first);
+  await vi.advanceTimersByTimeAsync(2000);
+  if (scenario === "independent") expect(await result).toMatchObject({ data: { matches }, warnings: [], errors: [] });
+  else expect((await result).data).toBeNull();
+  expect(calls).toHaveLength(2);
+  bound(calls, search, first);
+});
+
+it("does not renew the bootstrap cutoff while reading, even if a leg stalls", async () => {
+  const { calls, start } = await setup(({ id }, n) => n === 1
+    ? response({ request: id, state: "registered" }, 202) : new Promise<Response>(() => undefined), 5);
+  const result = start();
+  await vi.advanceTimersByTimeAsync(5000);
+  expect(await result).toMatchObject({ ok: false, failure: { code: "response_timeout", outcomeUncertain: true } });
+  expect(calls).toHaveLength(2);
+  expect(calls[1].init.signal?.aborted).toBe(true);
+});
+
+it("waits for a foreground check before looking up the same request in the same login", async () => {
+  const { account, calls, start } = await setup(({ id }, n) =>
+    n === 1 ? response({ request: id, state: "registered" }, 202) : profile(id));
+  const result = start();
+  await vi.advanceTimersByTimeAsync(500);
+  const original = globalThis.fetch;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (input === "/api/v1/session") await new Promise(resolve => setTimeout(resolve, 2000));
+    return original(input, init);
+  });
+  const checking = account.check();
+  await vi.advanceTimersByTimeAsync(1200);
+  expect(account.snapshot().status).toBe("checking");
+  expect(calls).toHaveLength(1);
+  await vi.advanceTimersByTimeAsync(800);
+  await checking;
+  expect(await result).toMatchObject({ ok: true });
+  expect(calls).toHaveLength(2);
+  bound(calls, prepare, selected);
+});
+
+it("caps continued eight-second status reads at the original name transport deadline", async () => {
+  const { calls, transport, permit } = await setup(async ({ id }, n) => {
+    if (n > 1) await new Promise(resolve => setTimeout(resolve, 8000));
+    return response({ request: id, state: "registered" }, 202);
+  });
+  const result = transport.request("search", guard, permit, { body: first });
+  await vi.advanceTimersByTimeAsync(195000);
+  expect(await result).toMatchObject({ ok: false, failure: { code: "response_timeout", outcomeUncertain: true } });
+  expect(calls).toHaveLength(26);
+  bound(calls, search, first);
+});
+
+it("rejects a changed login before dispatching a read", async () => {
+  const { account, calls, start } = await setup(({ id }) => response({ request: id, state: "registered" }, 202));
+  const result = expect(start()).rejects.toHaveProperty("name", "AbortError");
+  await vi.advanceTimersByTimeAsync(500);
+  account.invalidate();
+  await vi.advanceTimersByTimeAsync(500);
+  await result;
+  expect(calls).toHaveLength(1);
+});
+
+it.each(["legacy", "incomplete", "unqualified", "unbound name", "extra hints", "language"])(
+  "leaves %s traffic on the existing wire", async scenario => {
+    const { transport, permit, calls } = await setup(() => ok({ action: "review_profile" }), 600,
+      scenario === "legacy" ? "" : "bound-v1");
+    const body = scenario === "incomplete" ? { ...selected, selection: undefined } :
+      scenario === "unqualified" ? { ...selected, selection: { ...selected.selection, qualification: undefined } } :
+      scenario === "unbound name" ? { ...first, game_name: "Another" } :
+      scenario === "extra hints" ? { ...first, region: "US" } : scenario === "language" ? { ...first, language: "zh-Hans" } : selected;
+    await transport.request("action" in body ? "prepareTrial" : "search", guard, permit, { body });
+    expect(calls).toHaveLength(1);
+    expect(calls[0].id).toBe("");
+    expect(calls[0].headers.has("X-GML-Standing-Action")).toBe(false);
+  });

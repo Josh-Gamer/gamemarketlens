@@ -10,6 +10,7 @@ import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal }
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
 import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ControlledDelivery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
+import { qualifiedProfile, standingRead } from "./standingRead";
 import { csrfToken, reportId, isReportCursor, keys, record, utc, uuid, envelopeGuard, HISTORY_ERRORS,
   isAuthenticatedSession, type SessionSummary, type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
@@ -261,7 +262,8 @@ function decodeProjection(bytes: Uint8Array): unknown {
 async function exchange<T>(
   operation: BffOperation | "presentation" | "preparation_presentation" | "pdf" | "artifact",
   url: string, init: RequestInit, permit: RequestPermit, maxBytes: number,
-  deadlineMs: number, consume: (response: Response, bytes: Uint8Array) => Promise<BffReply<T>> | BffReply<T>
+  deadlineMs: number, consume: (response: Response, bytes: Uint8Array) => Promise<BffReply<T>> | BffReply<T>,
+  inspect?: (response: Response) => void
 ): Promise<BffReply<T>> {
   requireCurrent(permit, init.signal ?? undefined);
   const controller = new AbortController();
@@ -297,7 +299,9 @@ async function exchange<T>(
       permit.deny?.(response.status, trace.errorClass);
       requireInFlight(permit, signal ?? undefined);
     }
+    inspect?.(response);
     const responseLimit = response.status === 200 ? maxBytes : Math.min(SMALL, maxBytes);
+
     const declared = response.headers.get("Content-Length");
     if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > responseLimit)) {
       throw new Error("Response exceeds its byte budget.");
@@ -358,9 +362,9 @@ export type PanelStartMs = 30_000 | 120_000 | 180_000;
 /** Fixed G18A-E HTTP surface; it never probes or falls back to anonymous routes. */
 export class BffTransport {
   // Only the exact session object adopted from the original GET carries this hint.
-  // It never changes the wire request. The service independently checks slot and authority.
+  // The wait alone never enables status reads. The service independently checks slot and authority.
   readonly #nameWaits = new WeakMap<SessionSummary, {
-    pins: string[]; utcMs: number; monotonicMs: number;
+    pins: string[]; bound: boolean; utcMs: number; monotonicMs: number;
   }>();
 
   #observeWait(session: SessionSummary, headers: Headers, started: number) {
@@ -370,7 +374,9 @@ export class BffTransport {
     const utcMs = Math.min(Number(hint[1]) * 1000,
       Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at));
     const monotonicMs = this.#cutoffTick(headers, started, utcMs);
-    if (monotonicMs > performance.now()) this.#nameWaits.set(session, { pins: hint.slice(2), utcMs, monotonicMs });
+    if (monotonicMs > performance.now()) this.#nameWaits.set(session, {
+      pins: hint.slice(2), utcMs, monotonicMs, bound: headers.get("X-GML-Standing-Read") === "bound-v1"
+    });
   }
 
   #cutoffTick(headers: Headers, started: number, utcMs: number) {
@@ -453,9 +459,14 @@ export class BffTransport {
       // The two approved names have up to 180 seconds including handoff and
       // confirmation. Sources share at most 120 seconds. The extra 15 seconds
       // allow response transport only and cannot extend either deadline.
-      const session = operation === "search" ? permit.session?.() : null;
-      const hint = session && this.#nameWaits.has(session) && typeof init.body === "string"
+      const session = operation === "search" || operation === "prepareTrial" ? permit.session?.() : null;
+      const bootstrap = session && this.#nameWaits.get(session);
+      const hint = operation === "search" && session && bootstrap && typeof init.body === "string"
         ? await this.#nameWait(session, init.body, permit) : undefined;
+      // A change during asynchronous intent hashing cannot downgrade an opted-in submission.
+      if (bootstrap?.bound && permit.session?.() !== session) throw staleRequest();
+      const bound = bootstrap?.bound && (hint !== undefined || (operation === "prepareTrial" &&
+        typeof init.body === "string" && qualifiedProfile(init.body)));
       const left = hint ? Math.min(hint.utcMs - Date.now(), hint.monotonicMs - performance.now()) : 0;
       const reading = operation === "studyReading" && record(options.body) && options.body;
       let controlled: ControlledDelivery | undefined;
@@ -482,7 +493,33 @@ export class BffTransport {
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
       const requestStarted = performance.now();
-      return await exchange(operation, path, init, permit, maxResponse, deadline, (response, bytes): BffReply<T> => {
+      const dispatch = (accept: (response: Response, bytes: Uint8Array) => BffReply<T>) => {
+        if (!bound || !bootstrap || !session) return exchange(operation, path, init, permit, maxResponse, deadline, accept);
+        const end = requestStarted + deadline;
+        const remaining = () => {
+          requireCurrent(permit, options.signal);
+          this.#verifyOrigin();
+          // A foreground check may replace the projection in the same login.
+          // Never inherit its later deadline or transfer work to a new session.
+          const active = permit.session?.();
+          const latest = active && this.#nameWaits.get(active);
+          if (!active || !latest?.bound || active.session_id !== session.session_id ||
+              active.created_at !== session.created_at || active.absolute_expires_at !== session.absolute_expires_at ||
+              permit.csrf !== headers["X-GMI-CSRF"] || latest.pins.some((pin, i) => pin !== bootstrap.pins[i])) {
+            throw staleRequest();
+          }
+          return Math.min(Math.min(bootstrap.utcMs, latest.utcMs) - Date.now(),
+            Math.min(end, bootstrap.monotonicMs, latest.monotonicMs) - performance.now());
+        };
+        return standingRead<T>(init, operation === "search", permit, remaining,
+          (step, wait, receive, inspect) => exchange(operation, path, step, permit, maxResponse, wait, receive, inspect),
+          error => error instanceof ResponseBoundaryFailure && error.status === null &&
+            (error.diagnostic.reason === "network" || error.diagnostic.reason === "timeout") &&
+            ((error.diagnostic.phase === "waiting_headers" && error.diagnostic.httpStatus === null) ||
+             (error.diagnostic.phase === "reading_body" &&
+              (error.diagnostic.httpStatus === 200 || error.diagnostic.httpStatus === 202))), accept);
+      };
+      return await dispatch((response, bytes): BffReply<T> => {
           // Capture complete receipt before parsing. Neither validation nor confirmation renews it.
           const until = hint && left > 0 ? {
             scope: { utcMs: hint.utcMs, monotonicMs: hint.monotonicMs },

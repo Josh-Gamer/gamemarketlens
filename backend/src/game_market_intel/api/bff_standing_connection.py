@@ -23,7 +23,7 @@ from game_market_intel.api.bff_lookup_store import Store
 from game_market_intel.api.bff_provider_window import Controller, Discovery, Window
 from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job
-from game_market_intel.api.bff_standing_wait import Handoff, await_offer
+from game_market_intel.api.bff_standing_wait import Handoff, WaitBudget, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.api.bff_tenth_wait import (
     SELECTION_PROFILES,
@@ -259,17 +259,19 @@ class StandingConnection:
                 submitted_at + timedelta(seconds=SELECTION_SECONDS),
             )
 
+        budget = remaining if type(remaining) is WaitBudget else WaitBudget(remaining)
+
         def active() -> bool:
             return (
-                remaining() > 0
-                and current_authorization() is proof
-                and names._now() < deadline
+                budget() > 0
+                and budget.check(current_authorization() is proof, "authorization_lost")
+                and budget.check(names._now() < deadline, "task_deadline")
             )
 
         job = Job(
             base, key, proof.session, deadline, active, selection_end=selection_end
         )
-        return await_offer(job, remaining)
+        return await_offer(job, budget)
 
     def admit(
         self,
@@ -432,6 +434,11 @@ class StandingConnection:
                         raise Unconfirmed()
                     yield live
 
+            handoff = self.pending
+            if type(handoff) is Handoff and handoff.observation is not None:
+                from .bff_standing_progress import admitted
+
+                admitted(handoff)
             return result, companion
         except Exception:
             pass

@@ -63,6 +63,8 @@ from game_market_intel.api.bff_research_http_common import (
     safe_research_error as safe_research_error,
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.api.bff_standing_requests import Request as StandingRequest
+from game_market_intel.api.bff_standing_requests import Requests as StandingRequests
 from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.api.request_diagnostics import (
     diagnostic_research_failure,
@@ -303,6 +305,156 @@ async def _operation(
     return await operation_call()
 
 
+async def _receiving(
+    runtime: BffDirectResearchRuntime,
+    value: _Input,
+    operation: ResearchOperation,
+    request: ResearchRequest,
+    context: SafeAuthenticatedSessionContext,
+    original: StandingRequest | None = None,
+) -> Response:
+    from . import bff_standing_delivery as delivery
+
+    with delivery.receiving(http=True) as reply:
+        response = await _authorized_operation(
+            runtime, value, operation, request, context
+        )
+        if reply.challenge is not None and response.status_code == 200:
+            try:
+                challenge = await common.await_worker(reply.header)
+                if not reply.in_time():
+                    return safe_research_error(503, "source_unavailable")
+                response.headers[delivery.HEADER] = challenge
+                # An empty scoped list still has a confirmed unknown state.
+                if operation == "search" and (
+                    reply.ordered_profile_selection
+                    or reply.qualified_selection is False
+                ):
+                    response.headers["X-GML-Profile-Selection"] = (
+                        "ordered-v1"
+                        if reply.qualified_selection is None
+                        else "ordered-z1"
+                        if reply.qualified_selection
+                        else "ordered-z1-blocked"
+                    )
+                    native = reply.native
+                    if reply.qualified_selection is not None and native is not None:
+                        response.headers["X-GML-Relation-States"] = (
+                            native.relation_header(challenge)
+                        )
+                        response.headers["Cache-Control"] = "no-store"
+                if original is not None:
+                    try:
+                        await original.present(response, reply)
+                    finally:
+                        progress = original.progress
+                        progress.relay.discard_pending(progress.ordinal)
+                        reply.finish(returned=True)
+                else:
+                    reply.finish(returned=True)
+            except Exception as error:
+                diagnostic_research_failure(error)
+                return safe_research_error(503, "source_unavailable")
+        elif original is not None and response.status_code == 200:
+            await original.present(response, None)
+        return response
+
+
+async def _standing(
+    requests: StandingRequests,
+    borrow: BorrowRuntime,
+    runtime: BffDirectResearchRuntime,
+    value: _Input,
+    operation: ResearchOperation,
+    action: str,
+    body: bytes,
+) -> Response:
+    """Only the bound boot, login and two ordered pairs may use this protocol."""
+    from .bff_choice_qualification import title_pin
+    from .bff_standing_connection import StandingConnection
+    from .bff_standing_handoff import ChoiceRelay
+
+    key = value.product_request_id
+    trial = runtime._trial
+    serial = None if trial is None else trial.serial_search
+    if (
+        operation not in ("search", "prepare_trial")
+        or action not in ("submit-v1", "read-v1")
+        or key is None
+        or key.version != 4
+        or type(serial) is not StandingConnection
+        or not serial.intake
+        or serial.pending is not None
+        or trial is None
+        or not trial.source_gate.scheduled
+    ):
+        raise common.RejectedRequest()
+    relay = serial.controller.choice_relay
+    if type(relay) is not ChoiceRelay:
+        raise common.RejectedRequest()
+    reading = action == "read-v1"
+    selected = None
+    if reading:
+        if validate_json_object(body, 65_536) != {"action": "standing_status"}:
+            raise common.RejectedRequest()
+    else:
+        selected = validate_json_body(body, operation)
+        if type(selected) not in (GameIdentityMatchResolveRequest, ProfileRequest):
+            raise common.RejectedRequest()
+    context = await common.await_worker(
+        partial(_authorization, runtime, value.metadata, business_activity=not reading)
+    )
+    if isinstance(context, Response):
+        return context
+    owner, session = context.user_id, context.session_id
+    if (
+        context.user_role != "user"
+        or not serial.covers(owner)
+        or not relay.supports_readback(owner, session)
+    ):
+        raise common.RejectedRequest(403)
+    bind_session(context)
+    if reading:
+        original = requests.lookup(relay, context, key, name=operation == "search")
+        return await original.read(
+            partial(completion_authorization, runtime, value.metadata, context)
+        )
+
+    choice = None
+    if type(selected) is GameIdentityMatchResolveRequest and operation == "search":
+        if serial.tenth_wait(owner, selected) is not True:
+            raise common.RejectedRequest(403)
+    elif type(selected) is ProfileRequest and operation == "prepare_trial":
+        selection = selected.selection
+        if selection is None or selection.qualification is None:
+            raise common.RejectedRequest(403)
+        choice = (
+            selection.challenge,
+            selected.igdb_id,
+            selection.candidate,
+            selection.qualification,
+            title_pin(selected.igdb_id, selected.selected_title),
+        )
+    else:
+        raise common.RejectedRequest()
+    ordinal = relay.request_slot(owner, session, choice)
+
+    async def execute(item: StandingRequest) -> None:
+        # Own a separate resource borrow through completion. Disconnect only
+        # ends the HTTP wait. All original service and DB checks still run.
+        async with borrow() as worker:
+            if worker is not runtime or not item.live():
+                return
+            worker.require_available()
+            response = await _receiving(
+                worker, value, operation, selected, context, item
+            )
+            if response.status_code >= 400:
+                item.failure = response
+
+    return await requests.start(relay, context, ordinal, key, execute).acknowledge()
+
+
 async def _submission_operation(
     runtime: BffDirectResearchRuntime,
     value: _Input,
@@ -324,40 +476,7 @@ async def _submission_operation(
         return context
     bind_session(context)
     if operation == "search" or type(request) in (ProfileRequest, TrialSelection):
-        from . import bff_standing_delivery as delivery
-
-        with delivery.receiving(http=True) as reply:
-            response = await _authorized_operation(
-                runtime, value, operation, request, context
-            )
-            if reply.challenge is not None and response.status_code == 200:
-                try:
-                    challenge = await common.await_worker(reply.header)
-                    if not reply.in_time():
-                        return safe_research_error(503, "source_unavailable")
-                    response.headers[delivery.HEADER] = challenge
-                    # An empty scoped list still has a confirmed unknown state.
-                    if operation == "search" and (
-                        reply.ordered_profile_selection
-                        or reply.qualified_selection is False
-                    ):
-                        response.headers["X-GML-Profile-Selection"] = (
-                            "ordered-v1"
-                            if reply.qualified_selection is None
-                            else "ordered-z1"
-                            if reply.qualified_selection
-                            else "ordered-z1-blocked"
-                        )
-                        native = reply.native
-                        if reply.qualified_selection is not None and native is not None:
-                            response.headers["X-GML-Relation-States"] = (
-                                native.relation_header(challenge)
-                            )
-                            response.headers["Cache-Control"] = "no-store"
-                    reply.finish(returned=True)
-                except Exception:
-                    return safe_research_error(503, "source_unavailable")
-            return response
+        return await _receiving(runtime, value, operation, request, context)
     if products is None or control:
         return await _authorized_operation(runtime, value, operation, request, context)
     if value.product_request_id is None:
@@ -543,6 +662,14 @@ async def _authorized_operation(
                 assert type(request) is GameIdentityMatchResolveRequest
                 found = await runtime.search(context.user_id, request)
                 if isinstance(found, TrialSearchData):
+                    if value.standing_action == "submit-v1":
+                        independent, igdb = found.matches.provider_statuses
+                        if (
+                            independent.status == "completed"
+                            and igdb.status == "failed"
+                            and igdb.record_count == 0
+                        ):
+                            response_headers["X-GML-Standing-Partial"] = "wikidata-v1"
                     envelope = ResearchEnvelope(
                         data=TrialSearchData.model_validate_json(
                             found.model_dump_json(), strict=True
@@ -838,6 +965,7 @@ def build_direct_research_router(
     if not canonical_origin(expected_origin) or not callable(borrow_runtime):
         raise ValueError("BFF direct research router configuration is invalid.")
     router = APIRouter(redirect_slashes=False)
+    standing = StandingRequests()
 
     def endpoint(
         operation: ResearchOperation, path: str
@@ -857,9 +985,25 @@ def build_direct_research_router(
                         path,
                         262_144 if operation == "available" else 65_536,
                     )
+                    if value.standing_action is not None:
+                        raw = await read_body(request, value.content_length, 65_536)
+                        return await _with_disconnect(
+                            request,
+                            partial(
+                                _standing,
+                                standing,
+                                borrow_runtime,
+                                runtime,
+                                value,
+                                operation,
+                                value.standing_action,
+                                raw,
+                            ),
+                        )
                     selected = await read_research_body(
                         request, value.content_length, operation
                     )
+
                     return await _with_disconnect(
                         request,
                         partial(_operation, runtime, value, operation, selected),

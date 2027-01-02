@@ -11,9 +11,15 @@ from uuid import uuid4
 
 import pytest
 
+from game_market_intel.api import bff_lookup_host as lookup
 from game_market_intel.api import bff_product_channel as channel
+from game_market_intel.api import bff_provider_window as provider
+from game_market_intel.api import bff_standing_progress as progress
+from game_market_intel.api import bff_standing_wait as wait
+from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_provider_query import GameRead
 from game_market_intel.api.bff_standing_connection import StandingConnection
+from game_market_intel.api.bff_standing_exchange import Job, Submitted
 from game_market_intel.api.bff_standing_name import owner_pin
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.identity.service import IdentityServiceError
@@ -44,6 +50,98 @@ def _install(lane: Lane) -> StandingConnection:
     )
     lane.runtime.serial_search = serial
     return serial
+
+
+@pytest.mark.parametrize(
+    ("ordinal", "fault"),
+    [(2, ""), (4, ""), (2, "draw"), (4, "entry"), (2, "readback")],
+)
+def test_profile_admitted_only_after_committed_entry_readback(
+    monkeypatch: pytest.MonkeyPatch, ordinal: int, fault: str
+) -> None:
+    h = samples.Harness(monkeypatch, profile=True)
+    proof = h.proof
+    keys, relay = Mock(), Mock()
+    keys.igdb.return_value.client_id = keys.client_id.return_value
+    base = _discovery(h, SC139)
+    route = replace(
+        base, controller=replace(base.controller, keys=keys), choice_relay=relay
+    )
+    query = GameRead(
+        owner=proof.owner,
+        trial=h.adapter.trial,
+        parent=h.parent,
+        purpose="profile",
+        slot=0,
+        game=701,
+        target=701,
+        until=proof.admission_deadline,
+        rights=digest("approved exact profile"),
+    )
+    job = Job(route, query, proof.session, query.until, lambda: True)
+    handoff = wait.Handoff(Submitted(job, ordinal))
+    data = json.loads(h.raw)
+    data.update(purpose="profile", lane="profile", intent=query.rights, ordinal=ordinal)
+    db = MagicMock()
+    db.__enter__.return_value = db
+    db.scalar.return_value = json.dumps(data)
+    if fault == "draw":
+        db.begin.return_value.__exit__.side_effect = TimeoutError()
+    monkeypatch.setattr(channel, "Session", Mock(return_value=db))
+    monkeypatch.setattr(channel, "bind_transaction_authorization", h.bind)
+    clock = Mock()
+    clock.now.return_value = h.now
+    monkeypatch.setattr(provider, "datetime", clock)
+    monkeypatch.setattr(lookup, "datetime", clock)
+    store = MagicMock(proof=proof, report_owned=False)
+    store.query.side_effect = [{"outcome": "admitted"}, {"outcome": "running"}]
+    store.inspect.return_value = Mock(enabled=True, cleanup=True, facts=())
+    if fault == "entry":
+        store.transaction.return_value.__exit__.side_effect = TimeoutError()
+    monkeypatch.setattr(lookup, "Store", Mock(return_value=store))
+    monkeypatch.setattr(lookup, "launch", MagicMock())
+    finish = Mock(return_value=True)
+    monkeypatch.setattr(lookup, "_finish", finish)
+    business = Mock()
+    monkeypatch.setattr(lookup, "Business", Mock(return_value=business))
+
+    async def exercise() -> None:
+        state = progress.Progress(relay, proof.session, ordinal)
+
+        def before_send(*args: object) -> None:
+            assert state.snapshot() == ("admitted", job.deadline)
+            raise Unconfirmed()
+
+        business.run.side_effect = before_send
+
+        def readback() -> Mock:
+            store.transaction.return_value.__exit__.assert_called_once()
+            assert state.snapshot() == ("registered", job.deadline)
+            return Mock(enabled=fault != "readback", cleanup=True, facts=(), at=h.now)
+
+        store.current.side_effect = readback
+        with progress.observing(state):
+            progress.registered(job, handoff)
+            failure = TimeoutError if fault == "entry" else Unconfirmed
+            with pytest.raises(failure), wait.profile_claim(handoff) as capture:
+                await await_worker(
+                    lambda: route.read(
+                        query, proof.session, lambda _: True, profile_claim=capture
+                    )
+                )
+            assert handoff.observation is not None
+            expected = "registered" if fault else "admitted"
+            assert state.snapshot() == (expected, job.deadline)
+            # An exited worker's context cannot signal this request again.
+            wait.profile_admitted(query, proof.session)
+            assert state.snapshot() == (expected, job.deadline)
+
+    with authorization_scope(proof):
+        asyncio.run(exercise())
+    assert store.enroll.call_count == int(fault != "draw")
+    entered = int(fault in ("", "readback"))
+    assert store.current.call_count == finish.call_count == entered
+    assert business.run.call_count == int(not fault)
 
 
 @pytest.mark.parametrize("reason", ["title", "lost", "cancel"])

@@ -71,6 +71,7 @@ class _Input:
     metadata: SessionMutationRequestMetadata
     content_length: int | None
     product_request_id: UUID | None = None
+    standing_action: str | None = None
 
 
 def _metadata(
@@ -136,7 +137,7 @@ def _metadata(
                 raise ValueError
         except ValueError:
             raise common.RejectedRequest() from None
-    return _Input(metadata, length, product_id)
+    return _Input(metadata, length, product_id, headers.get(b"x-gml-standing-action"))
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:

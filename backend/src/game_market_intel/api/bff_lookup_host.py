@@ -347,6 +347,11 @@ class Host:
                 if not current.enabled or not current.cleanup or current.facts:
                     raise Unconfirmed()
                 packet.check(self.trial, current.at, scoped=scoped, standing=standing)
+                product = packet.product
+                if standing and product is not None and product.purpose == "profile":
+                    from .bff_standing_wait import profile_admitted
+
+                    profile_admitted(product, session)
                 credentials = self.keys.igdb()
                 if credentials.client_id != client:
                     raise Unconfirmed()

@@ -32,7 +32,7 @@ from .bff_profile_projection import project as _review
 from .bff_provider_search import AuthorizedSearch
 from .bff_standing_connection import StandingConnection
 from .bff_standing_exchange import Job
-from .bff_standing_wait import Handoff, await_offer
+from .bff_standing_wait import Handoff, WaitBudget, await_offer, profile_claim
 from .bff_trial_identity import IGDB_SOURCE_SECONDS
 
 if TYPE_CHECKING:
@@ -96,10 +96,10 @@ async def review_profile(
         cancelled = abandoned if abandoned is not None else Event()
         waiting = True
 
-        def remaining() -> float:
-            if waiting and cancelled.is_set():
-                return 0.0
-            return source_deadline - loop.time()
+        remaining = WaitBudget(
+            lambda: source_deadline - loop.time(),
+            lambda: waiting and cancelled.is_set(),
+        )
 
         deadline = min(
             item.until,
@@ -110,8 +110,10 @@ async def review_profile(
         def current() -> bool:
             return (
                 remaining() > 0
-                and names._now() < deadline
-                and current_authorization() is proof
+                and remaining.check(names._now() < deadline, "task_deadline")
+                and remaining.check(
+                    current_authorization() is proof, "authorization_lost"
+                )
             )
 
         try:
@@ -180,20 +182,17 @@ async def review_profile(
             if cancelled.is_set():
                 emit_discovery({"profile_stage": "cancelled_before_admission"})
                 raise asyncio.CancelledError() from None
-            emit_discovery({"profile_stage": stage})
+            emit_discovery({"profile_stage": stage, **remaining.detail()})
             raise JointStop("identity_admission") from None
         waiting = False
     async with session as (_, transport):
         try:
             if search.operation != transport.operation:
                 raise JointStop("identity_admission")
-            result = await search.selected_read(
-                request,
-                window,
-                permissions,
-                private=True,
-                profile_claim=handoff.capture if handoff is not None else None,
-            )
+            with profile_claim(handoff) as capture:
+                result = await search.selected_read(
+                    request, window, permissions, private=True, profile_claim=capture
+                )
             if not isinstance(result, ProjectedIgdbGameProfile):
                 raise JointStop("identity_conflict")
             observed = _review(request, result)

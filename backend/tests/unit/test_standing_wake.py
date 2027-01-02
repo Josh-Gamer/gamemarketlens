@@ -22,13 +22,14 @@ from starlette.types import Message
 from game_market_intel.api import bff_standing_connection as bridge
 from game_market_intel.api import bff_standing_delivery as delivery
 from game_market_intel.api import bff_standing_exchange as exchange
+from game_market_intel.api import bff_standing_progress as progress
 from game_market_intel.api import bff_trial_identity as identity
 from game_market_intel.api import bff_trial_runtime as runtime
 from game_market_intel.api.bff_provider_window import Discovery
 from game_market_intel.api.bff_research_http_common import _with_disconnect
 from game_market_intel.api.bff_standing_handoff import ChoiceRelay
 from game_market_intel.api.bff_standing_monitor import Pending
-from game_market_intel.api.bff_standing_wait import channel
+from game_market_intel.api.bff_standing_wait import WaitBudget, channel
 from game_market_intel.api.bff_standing_watch import Progress
 from game_market_intel.authentication.business_session import authorization_scope
 from game_market_intel.identity.discovery_observation import (
@@ -59,6 +60,21 @@ else:
     from tests.unit.test_standing_runtime import Run
 
 
+def test_wait_refusal_keeps_first_cause_without_resampling() -> None:
+    seconds = Mock(return_value=0.0)
+    cancelled = Event()
+    budget = WaitBudget(seconds, cancelled.is_set)
+    assert budget.detail() == {}
+    assert not budget.check(False, "authorization_lost")
+    seconds.assert_not_called()
+    assert budget() == 0.0
+    cancelled.set()
+    assert budget() == 0.0
+    assert not budget.check(False, "receiver_closed")
+    assert budget.detail() == {"wait_cause": "authorization_lost"}
+    seconds.assert_called_once_with()
+
+
 @pytest.mark.parametrize(
     "fault",
     [
@@ -70,6 +86,9 @@ else:
         "receiver-idle",
         "receiver-wake",
         "receiver-recheck",
+        "receiver-blocked",
+        "authorization-lost",
+        "expired",
         "revoked",
         "wrong-channel",
         "payload",
@@ -119,6 +138,14 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     s.store.return_value.enroll.side_effect = lambda: h.steps.append("enrolled")
     s.worker.run.return_value = ()
     events = run.events
+    registered = Mock()
+    admitted = Mock(side_effect=lambda _: events.append(h.steps[-1]))
+    monkeypatch.setattr(progress, "registered", registered)
+    monkeypatch.setattr(progress, "admitted", admitted)
+    if fault == "expired":
+        seconds = (h.proof.admission_deadline - h.now).total_seconds()
+        budget = WaitBudget(lambda: 0.0 if "wake" in events else seconds)
+        monkeypatch.setattr(runtime, "WaitBudget", Mock(return_value=budget))
     listening, resume, abandoned = Event(), Event(), Event()
     if fault == "disconnect":
         monkeypatch.setattr(runtime, "Event", lambda: abandoned)
@@ -151,7 +178,13 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
 
     def listen(*args: object, **kwargs: object) -> Iterator[Mock]:
         assert events[-1] == "submit" and not run.operation
+        registered.assert_called_once()
+        admitted.assert_not_called()
         events.append("wake")
+        if fault == "authorization-lost":
+            monkeypatch.setattr(bridge, "current_authorization", lambda: None)
+        if fault == "receiver-blocked":
+            relay.waiting_allowed.return_value = False
         if fault == "disconnect":
             listening.set()
             assert abandoned.wait(4)
@@ -269,9 +302,18 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
         finally:
             reset_discovery_observer(token)
         assert {"search_stage": "cancelled_before_admission"} in observed
-        assert any(item.get("wait_stage") == "task_inactive" for item in observed)
+        assert any(
+            item.get("wait_stage") == "task_inactive"
+            and item.get("transaction") == "submit_returned"
+            and item.get("wait_cause") == "cancelled_before_admission"
+            for item in observed
+        )
         assert peer.notifies.call_count == 1
-    elif fault.startswith("receiver-"):
+    elif fault.startswith("receiver-") or fault in {
+        "authorization-lost",
+        "expired",
+        "late",
+    }:
         stages: list[dict[str, object]] = []
         token = set_discovery_observer(stages.append)
         try:
@@ -279,8 +321,25 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
                 run.execute()
         finally:
             reset_discovery_observer(token)
-        first = "search_stage" if fault == "receiver-recheck" else "wait_stage"
-        assert any(item.get(first) == "receiver_unavailable" for item in stages)
+        if fault == "receiver-recheck":
+            assert {"search_stage": "receiver_unavailable"} in stages
+        else:
+            reason = {
+                "receiver-idle": "receiver_closed",
+                "receiver-wake": "receiver_closed",
+                "receiver-blocked": "unknown",
+                "authorization-lost": "authorization_lost",
+                "expired": "monotonic_expired",
+                "late": "task_deadline",
+            }[fault]
+            (first,) = [item for item in stages if "wait_stage" in item]
+            assert first["transaction"] == "submit_returned"
+            assert first["wait_cause"] == reason
+            assert first["wait_stage"] == (
+                "receiver_unavailable"
+                if fault.startswith("receiver-")
+                else "task_inactive"
+            )
         assert refusal.value.reason == "identity_admission"
         assert peer.notifies.call_count == 1
         assert events.count("permissions") == (2 if fault == "receiver-recheck" else 1)
@@ -303,11 +362,18 @@ def test_login_to_product(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
             run.execute()
         assert "synthetic secret" not in str(error.value)
     assert events.count("submit") == 1 and events.count("disconnected") == 1
+    if fault == "lost-submit":
+        registered.assert_not_called()
     if fault in {"ok", "nonempty", "lost-receipt"}:
+        admitted.assert_called_once()
+        assert admitted.call_args.args[0] is registered.call_args.args[1]
+        approved = events.index("commit:current")
+        assert events.index("begin") < approved < events.index("wiki")
         assert events.index("wake") < events.index("begin") < events.index("close")
         assert events[-1] == "receive" and events.count("receive") == 1
         assert len(h.claims) == s.worker.run.call_count == events.count("wiki") == 1
     else:
+        admitted.assert_not_called()
         assert "receive" not in events and "enrolled" not in h.steps
         s.worker.run.assert_not_called()
         run.neither()

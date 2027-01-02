@@ -6,14 +6,15 @@ same login and parent at claim. No listener outlives the pre-admission wait.
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from contextlib import closing
+from collections.abc import Callable, Iterator
+from contextlib import closing, contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import timedelta
 from hashlib import sha256
 from threading import Lock
 from time import monotonic
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from uuid import UUID
 
 from game_market_intel.authentication.business_session import current_authorization
@@ -34,6 +35,36 @@ if TYPE_CHECKING:
     from .bff_provider_window import Discovery
     from .bff_standing_preview import PreviewReadback
     from .bff_standing_selection import Selection
+
+
+@dataclass(slots=True, repr=False)
+class WaitBudget:
+    """Remember the first observed refusal without sampling any guard twice."""
+
+    seconds: Callable[[], float]
+    cancelled: Callable[[], bool] | None = None
+    _cause: str | None = field(default=None, init=False)
+
+    def __call__(self) -> float:
+        if self.cancelled is not None and self.cancelled():
+            self._cause = self._cause or "cancelled_before_admission"
+            return 0.0
+        left = self.seconds()
+        if left <= 0:
+            self._cause = self._cause or "monotonic_expired"
+        return left
+
+    def check(
+        self,
+        valid: bool,
+        reason: Literal["authorization_lost", "task_deadline", "receiver_closed"],
+    ) -> bool:
+        if not valid and self._cause is None:
+            self._cause = reason
+        return valid
+
+    def detail(self) -> dict[str, object]:
+        return {"wait_cause": self._cause} if self._cause is not None else {}
 
 
 def channel(scope: str, parent: UUID) -> str:
@@ -170,6 +201,39 @@ class Handoff:
         )
 
 
+_profile: ContextVar[Handoff | None] = ContextVar("standing_profile", default=None)
+
+
+@contextmanager
+def profile_claim(
+    handoff: Handoff | None,
+) -> Iterator[Callable[[GameRead, str], None] | None]:
+    """Keep the same task through the owned worker, including cancellation."""
+    token = _profile.set(handoff)
+    try:
+        yield handoff.capture if handoff is not None else None
+    finally:
+        _profile.reset(token)
+
+
+def profile_admitted(query: GameRead, session: UUID) -> None:
+    """Only the host calls this, after entry commits and its readback checks."""
+    handoff = _profile.get()
+    if handoff is None:
+        return
+    if (
+        type(handoff) is not Handoff
+        or handoff.observation is None
+        or query.purpose != "profile"
+        or handoff.task.job.request != query
+        or handoff.task.job.session != session
+    ):
+        raise Unconfirmed()
+    from .bff_standing_progress import admitted
+
+    admitted(handoff)
+
+
 def stage_companion(
     source: Discovery,
     query: GameRead,
@@ -238,8 +302,9 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
         # Disabled web factories must not load a database driver or its metadata.
         from psycopg import Connection, sql
 
-        _, args = job._bindings()
-        parent = args["parent"]
+        with trace.observe():
+            _, args = job._bindings()
+            parent = args["parent"]
         if not isinstance(parent, UUID):
             raise Unconfirmed()
         signal = channel(job.source.window.permission, parent)
@@ -251,9 +316,12 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
             # Submission itself validates initial receiver presence. After
             # commit do not wait for an offer this receiver can no longer use.
             relay = job.source.choice_relay
-            if (relay is not None and relay.closed) or (
-                handoff is not None and not handoff.receiver_available()
-            ):
+            if relay is not None and relay.closed:
+                trace.stage = "receiver_unavailable"
+                if type(remaining) is WaitBudget:
+                    remaining.check(False, "receiver_closed")
+                return False
+            if handoff is not None and not handoff.receiver_available():
                 trace.stage = "receiver_unavailable"
                 return False
             if job.current() is not True:
@@ -270,8 +338,9 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
                 return False
             return True
 
-        if not enough():
-            raise Unconfirmed()
+        with trace.observe():
+            if not enough():
+                raise Unconfirmed()
         trace.stage = "connect"
         with job.source.controller.engine.connect() as listener, trace.observe():
             trace.stage = "detach"
@@ -292,6 +361,10 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
             trace.stage, trace.transaction = "submit", "submit_unconfirmed"
             handoff = Handoff(job.submit(remaining=remaining))
             trace.transaction = "submit_returned"
+            trace.stage = "registration_progress"
+            from .bff_standing_progress import registered
+
+            registered(job, handoff)
             trace.stage = "wait_budget"
             while enough(handoff):
                 trace.stage = "notification"
@@ -309,6 +382,11 @@ def await_offer(job: Job, remaining: Callable[[], float]) -> Handoff:
             # A missing notification does not establish that the task was lost.
             raise Unconfirmed()
     except Exception as error:
+        if trace.first and type(remaining) is WaitBudget:
+            trace.first.update(remaining.detail())
+            stage = trace.first.get("wait_stage")
+            if stage in ("task_inactive", "receiver_unavailable"):
+                trace.first.setdefault("wait_cause", "unknown")
         trace.report(error)
         if type(job) is Job:
             relay = job.source.choice_relay

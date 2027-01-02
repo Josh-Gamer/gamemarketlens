@@ -267,8 +267,67 @@ class ChoiceRelay:
                 return b.wait.hint(int(end.timestamp()))
         return None
 
+    def supports_readback(self, owner: UUID, session: UUID) -> bool:
+        b = self._binding
+        return (
+            type(b) is ServiceRound
+            and b.qualification
+            and b.wait is not None
+            and self.matches(owner, b.trial, b.build)
+            and b.wait.supports_readback(session, b.contract)
+        )
+
+    def request_slot(
+        self,
+        owner: UUID,
+        session: UUID,
+        choice: tuple[str, int, str, str, str] | None,
+    ) -> int:
+        """Check the current lane without advancing it or consuming a choice."""
+        if not self.supports_readback(owner, session) or not self.waiting_allowed():
+            raise Unconfirmed()
+        with self._lock:
+            slot = self._slot
+            if not self._last <= self._now() < self._until:
+                raise Unconfirmed()
+            if choice is None:
+                if slot in (1, 3) and self._list is None and self._event is None:
+                    return slot
+            elif (
+                slot in (1, 3)
+                and self._confirmed
+                and self._list is not None
+                and (row := self._checked) is not None
+                and choice
+                == (row.challenge, row.game, row.candidate, row.client, row.title)
+            ):
+                return slot + 1
+        raise Unconfirmed()
+
+    def readable(self, ordinal: int) -> bool:
+        """The original display may only be collected before its confirmation."""
+        if not self.waiting_allowed():
+            return False
+        with self._lock:
+            return (
+                self._slot == ordinal
+                and not self._confirmed
+                and self._last <= self._now() < self._until
+                and (self._list is not None or self._presentation is not None)
+            )
+
+    def discard_pending(self, ordinal: int) -> None:
+        """Retire only this unacknowledged display, never a later selection."""
+        with self._lock:
+            if (
+                self._slot == ordinal
+                and not self._confirmed
+                and (self._list is not None or self._presentation is not None)
+            ):
+                self._stop()
+
     def tenth_name(self, session: UUID, intent: str) -> bool:
-        """Require the configured pair again at submission and before commit."""
+        """Verify the configured pair both at submission and at commit."""
         b = self._binding
         if not isinstance(b, ServiceRound) or b.wait is None:
             return False

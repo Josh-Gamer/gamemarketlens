@@ -1,0 +1,289 @@
+"""One synthetic relay and task. No provider, browser account or live SQL."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from dataclasses import replace
+from datetime import timedelta
+from hashlib import sha256
+from typing import TYPE_CHECKING
+from unittest.mock import Mock
+from uuid import uuid4
+
+import pytest
+from starlette.responses import Response
+
+from game_market_intel.api import bff_direct_research_http as http
+from game_market_intel.api import bff_standing_delivery as delivery
+from game_market_intel.api import bff_standing_requests as status
+from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
+from game_market_intel.api.bff_http_common import RejectedRequest
+from game_market_intel.api.bff_lookup_host import Search
+from game_market_intel.api.bff_research_http_common import _Input
+from game_market_intel.api.bff_search_admission import Key
+from game_market_intel.api.bff_standing_exchange import Job, Submitted
+from game_market_intel.api.bff_standing_handoff import ServiceRound
+from game_market_intel.api.bff_standing_progress import admitted, registered
+from game_market_intel.api.bff_standing_wait import Handoff
+from game_market_intel.api.bff_tenth_wait import SC189, selection_login
+from game_market_intel.authentication.business_session import authorization_scope
+from game_market_intel.authentication.current_session import (
+    SafeAuthenticatedSessionContext,
+)
+from game_market_intel.services.experiment_turn import Unconfirmed
+
+if TYPE_CHECKING:
+    from test_standing_runtime import Run
+    from test_standing_tenth_wait import _install
+else:
+    from tests.unit.test_standing_runtime import Run
+    from tests.unit.test_standing_tenth_wait import _install
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "none",
+        "disconnect",
+        "revoked",
+        "lost",
+        "mismatch",
+        "handover",
+        "parallel",
+        "role",
+        "expiry",
+        "unavailable",
+        "partial",
+        "late_revocation",
+    ],
+)
+def test_only_original_service_can_complete_the_same_request(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    run = Run(monkeypatch)
+    relay = _install(run, 1, SC189)
+    b = relay._binding
+    assert type(b) is ServiceRound and b.wait
+    session = run.session.session
+    assert not relay.supports_readback(run.owner, session)
+    w = b.wait
+    original = sha256(str(session).encode("ascii")).hexdigest()
+    login = selection_login(w.plan, w.first, w.third, original, 29)
+    relay._binding = replace(b, contract=SC189, wait=replace(w, login=login))
+    assert not relay.supports_readback(run.owner, uuid4())
+    assert relay.supports_readback(run.owner, session)
+    context = SafeAuthenticatedSessionContext(
+        run.owner,
+        "user",
+        session,
+        run.now,
+        run.now,
+        run.now + timedelta(minutes=10),
+        run.now + timedelta(hours=1),
+        bytes(32),
+    )
+    runtime = Mock(spec=BffDirectResearchRuntime)
+    runtime._trial = run.app
+    key = uuid4()
+    value = _Input(Mock(), None, key)
+    waiting, release, end = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    invocations: list[str] = []
+    challenge = "0" + "b" * 63
+    requests = status.Requests()
+    from game_market_intel.authentication.mutation_guard import (
+        SessionMutationAuthorizationResult,
+    )
+
+    guard = runtime.history.authentication.session.mutation_guard
+    guard.authorize.return_value = SessionMutationAuthorizationResult(
+        "authorized", "retain_cookie", context
+    )
+
+    @asynccontextmanager
+    async def borrow() -> AsyncIterator[BffDirectResearchRuntime]:
+        try:
+            yield runtime
+        finally:
+            end.set()
+
+    async def execution(*args: object) -> Response:
+        invocations.append("stage")
+        request = Key(
+            run.session,
+            run.trial,
+            run.host.build,
+            uuid4(),
+            Search(mode="name", **run.original.model_dump()),
+        )
+        job = Job(
+            run.connection.controller,
+            request,
+            session,
+            run.now + timedelta(minutes=3),
+            lambda: True,
+        )
+        handoff = Handoff(Submitted(job, 1))
+        await asyncio.to_thread(registered, job, handoff)
+        waiting.set()
+        await release.wait()
+        if not relay.waiting_allowed():
+            raise Unconfirmed()
+        if fault == "mismatch":
+            with pytest.raises(Unconfirmed):
+                admitted(Handoff(Submitted(replace(job, session=uuid4()), 1)))
+            with pytest.raises(Unconfirmed):
+                admitted(Handoff(handoff.task))
+            handoff.task = Submitted(replace(job), 1)
+        admitted(handoff)
+        invocations.append("admitted")
+        assert not relay.closed
+        if fault == "unavailable":
+            return http.safe_research_error(503, "source_queue_busy")
+        if fault == "partial":
+            return Response(
+                b"{}",
+                media_type="application/json",
+                headers={"X-GML-Standing-Partial": "wikidata-v1"},
+            )
+        reply = delivery.recipient()
+        reply.watch(relay.close)
+        reply.bind(challenge, lambda: not relay.closed and run.allowed)
+        reply.timely = lambda: not relay.closed
+        reply.ordered_profile_selection = True
+        relay._list = (challenge, ())
+        invocations.append("result")
+        return Response(b"{}", media_type="application/json")
+
+    monkeypatch.setattr(http, "_authorized_operation", execution)
+
+    async def send(*, read: bool, wrong: bool = False) -> Response:
+        return await http._standing(
+            requests,
+            borrow,
+            runtime,
+            value,
+            "search",
+            "read-v1" if read else "submit-v1",
+            b'{"action":"standing_status"}'
+            if read and not wrong
+            else run.original.model_dump_json().encode("utf8"),
+        )
+
+    async def exercise() -> None:
+        first = asyncio.create_task(send(read=False))
+        await asyncio.wait_for(waiting.wait(), 2)
+        if fault == "disconnect":
+            first.cancel()
+        try:
+            response = await first
+            assert response.status_code == 202
+            assert json.loads(bytes(response.body)) == {
+                "request": str(key),
+                "state": "registered",
+            }
+        except asyncio.CancelledError:
+            assert fault == "disconnect"
+        assert invocations == ["stage"]
+        with pytest.raises(Unconfirmed):
+            await send(read=False)
+        with pytest.raises(RejectedRequest):
+            await send(read=True, wrong=True)
+        with pytest.raises(Unconfirmed):
+            status.Requests().lookup(relay, context, key, name=True)
+        with pytest.raises(Unconfirmed):
+            requests.lookup(relay, context, uuid4(), name=True)
+        with pytest.raises(Unconfirmed):
+            requests.lookup(relay, replace(context, session_id=uuid4()), key, name=True)
+        item = requests.lookup(relay, context, key, name=True)
+        active = asyncio.create_task(send(read=True))
+        async with asyncio.timeout(2):
+            while not item.reading:
+                await asyncio.sleep(0)
+        with pytest.raises(Unconfirmed):
+            await send(read=True)
+        active.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await active
+        if fault == "revoked":
+            relay.close()
+        release.set()
+        if fault in {"revoked", "mismatch"}:
+            await asyncio.wait_for(end.wait(), 2)
+            with pytest.raises(Unconfirmed):
+                await send(read=True)
+            assert invocations == ["stage"]
+            return
+        await asyncio.wait_for(item.available.wait(), 2)
+        if fault == "unavailable":
+            failed = await send(read=True)
+            assert failed.status_code == 503
+            assert b"source_queue_busy" in bytes(failed.body)
+            assert invocations == ["stage", "admitted"]
+            return
+        if fault == "partial":
+            partial = await send(read=True)
+            assert partial.status_code == 200
+            assert partial.headers["X-GML-Standing-Result"] == str(key)
+            assert delivery.HEADER not in partial.headers
+            assert partial.headers["X-GML-Standing-Partial"] == "wikidata-v1"
+            assert not relay.readable(1)
+            relay.close()
+            await asyncio.wait_for(end.wait(), 2)
+            return
+        if fault in {"parallel", "role", "late_revocation"}:
+            inside, unblock = asyncio.Event(), asyncio.Event()
+
+            async def checking(*args: object) -> SafeAuthenticatedSessionContext:
+                inside.set()
+                await unblock.wait()
+                if fault == "role":
+                    return replace(context, user_role="operator_admin")
+                return context
+
+            monkeypatch.setattr(http, "completion_authorization", checking)
+            prior = asyncio.create_task(send(read=True))
+            await asyncio.wait_for(inside.wait(), 2)
+            with pytest.raises(Unconfirmed):
+                await send(read=True)
+            if fault == "late_revocation":
+                run.allowed = False
+            unblock.set()
+            if fault != "parallel":
+                with pytest.raises(Unconfirmed):
+                    await prior
+                # A refusal must clean the matching pending presentation.
+                await asyncio.wait_for(end.wait(), 2)
+                assert relay.closed
+                return
+            result = await prior
+        elif fault == "expiry":
+            item.until = run.now
+            await asyncio.wait_for(end.wait(), 2)
+            assert relay.closed
+            return
+        else:
+            result = await send(read=True)
+        assert result.headers["X-GML-Standing-Result"] == str(key)
+        assert result.status_code == 200
+        assert result.headers[delivery.HEADER] == challenge
+        if fault == "lost":
+            recovered = await send(read=True)
+            assert bytes(result.body) == bytes(recovered.body)
+            assert recovered.headers[delivery.HEADER] == challenge
+        assert invocations == ["stage", "admitted", "result"]
+        if fault == "handover":
+            relay._list = None
+            relay._slot = 2
+        else:
+            relay._confirmed = True
+        await asyncio.wait_for(end.wait(), 2)
+        assert not relay.closed
+        with pytest.raises(Unconfirmed):
+            await send(read=True)
+
+    with authorization_scope():
+        asyncio.run(exercise())
+    relay.close()

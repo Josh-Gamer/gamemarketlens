@@ -78,8 +78,20 @@ class TenthWait:
             for n in cycles
         )
 
+    def supports_readback(self, session: UUID, contract: str) -> bool:
+        """Only a successor's installed login can opt into a split response."""
+        if contract != SC189 or type(session) is not UUID or not session.int:
+            return False
+        original = sha256(str(session).encode("ascii")).hexdigest()
+        return any(
+            self.login
+            == selection_login(self.plan, self.first, self.third, original, cycle)
+            for cycle in SUCCESSOR_CYCLES
+        )
+
     def receipt(self, receiver: str) -> str:
-        return digest([FORMAT, receiver, self.first, self.third, self.login])
+        fields = [FORMAT, receiver, self.first, self.third, self.login]
+        return digest(fields)
 
     def hint(self, until: int) -> str:
         return f"z10.{WAIT_SECONDS}.{until}.{self.first}.{self.third}"

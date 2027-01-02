@@ -36,6 +36,7 @@ from game_market_intel.api.bff_selected_product_identity import (
 )
 from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_preparation import Preparation
+from game_market_intel.api.bff_standing_wait import WaitBudget
 from game_market_intel.api.bff_tenth_wait import WAIT_SECONDS
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import (
@@ -256,10 +257,10 @@ class BffTrialResearch:
             cancelled = abandoned if abandoned is not None else Event()
             waiting_for_offer = True
 
-            def remaining() -> float:
-                if waiting_for_offer and cancelled.is_set():
-                    return 0.0
-                return offer_deadline - before.time()
+            remaining = WaitBudget(
+                lambda: offer_deadline - before.time(),
+                lambda: waiting_for_offer and cancelled.is_set(),
+            )
 
             request = request.model_copy(deep=True)
             stage = "permissions"
@@ -316,7 +317,7 @@ class BffTrialResearch:
                 if cancelled.is_set():
                     emit_discovery({"search_stage": "cancelled_before_admission"})
                     raise asyncio.CancelledError() from None
-                emit_discovery({"search_stage": stage})
+                emit_discovery({"search_stage": stage, **remaining.detail()})
                 raise JointStop("identity_admission") from None
             # From begin onwards the owned operation must drain, even when
             # the original caller is gone. No await between this and begin.
