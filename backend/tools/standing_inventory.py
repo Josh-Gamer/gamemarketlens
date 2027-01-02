@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple, Protocol
 from urllib.parse import urlencode
 
+from game_market_intel.api.bff_standing_instance import instance_pin
 from game_market_intel.api.bff_tenth_wait import CONTINUATION_CYCLES
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
@@ -126,10 +127,15 @@ class Startup:
     earliest: datetime
     ready: datetime
     receipt: str
+    instance_pin: str | None = None
 
     def check(self, now: datetime) -> None:
         require_utc(self.earliest)
         require_utc(self.ready)
+        if self.instance_pin is not None and (
+            not _pin(self.instance_pin) or self.instance_pin == self.receipt
+        ):
+            raise Unobserved()
         if not (
             _pin(self.receipt)
             and self.earliest <= self.ready <= now
@@ -182,9 +188,11 @@ class Target:
     def witness(self) -> str:
         if isinstance(self.created, datetime):
             return self.created.isoformat()
+        pin = self.created.instance_pin
         return digest(
             [
-                "standing-startup-v1",
+                "standing-startup-v1" if pin is None else "standing-startup-v2",
+                *([] if pin is None else [pin]),
                 self.decision,
                 self.service,
                 self.scope,
@@ -253,14 +261,32 @@ def _reject(_: str) -> object:
     raise Unobserved()
 
 
-def _one(data: bytes) -> dict[str, object]:
+def _instance_cut(reason: str) -> Unobserved:
+    error = Unobserved()
+    error.observation = validated(Failure("instance", "verify", reason))
+    return error
+
+
+def _one(data: bytes, *, instance: bool = False) -> dict[str, object]:
+    def reject(reason: str) -> Unobserved:
+        return _instance_cut(reason) if instance else Unobserved()
+
     if type(data) is not bytes or len(data) > 131072:
-        raise Unobserved()
-    rows = json.loads(
-        data.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_reject
-    )
-    if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
-        raise Unobserved()
+        raise reject("payload")
+    try:
+        rows = json.loads(
+            data.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_reject
+        )
+    except Unobserved:
+        raise reject("unsafe_json") from None
+    if type(rows) is not list:
+        raise reject("shape")
+    if not rows:
+        raise reject("empty")
+    if len(rows) != 1:
+        raise reject("multiple")
+    if type(rows[0]) is not dict:
+        raise reject("item")
     return dict(rows[0])
 
 
@@ -283,20 +309,44 @@ def _live(data: bytes, t: Target, at: datetime) -> tuple[str, _Instant, _Instant
 
 
 def _ready(data: bytes, t: Target, start: _Instant, end: _Instant) -> str:
-    row = _one(data)
-    birth = _instant(row["createdAt"])
+    row = _one(data, instance=True)
+    if "createdAt" not in row:
+        raise _instance_cut("created_missing")
+    try:
+        birth = _instant(row["createdAt"])
+    except Unobserved:
+        raise _instance_cut("created_format") from None
     if isinstance(t.created, Startup):
-        if not (t.created.earliest, 0) <= birth <= (t.created.ready, 0):
-            raise Unobserved()
+        if birth < (t.created.earliest, 0):
+            raise _instance_cut("startup_early")
+        if birth > (t.created.ready, 0):
+            raise _instance_cut("startup_late")
     elif birth != (t.created, 0):
-        raise Unobserved()
-    if (
-        row["id"] != t.instance
-        or not start <= birth <= end
-        or row["status"] != "RUNNING"
-        or row["ready"] is not True
-    ):
-        raise Unobserved()
+        raise _instance_cut("created_mismatch")
+    if "id" not in row:
+        raise _instance_cut("id_missing")
+    pin = t.created.instance_pin if isinstance(t.created, Startup) else None
+    if pin is None:
+        matches = row["id"] == t.instance
+    else:
+        try:
+            matches = instance_pin(t.service, t.build, t.boot, row["id"]) == pin
+        except ValueError:
+            matches = False
+    if not matches:
+        raise _instance_cut("id_mismatch")
+    if birth < start:
+        raise _instance_cut("deploy_early")
+    if birth > end:
+        raise _instance_cut("deploy_late")
+    if "status" not in row:
+        raise _instance_cut("status_missing")
+    if row["status"] != "RUNNING":
+        raise _instance_cut("status_mismatch")
+    if "ready" not in row:
+        raise _instance_cut("ready_missing")
+    if row["ready"] is not True:
+        raise _instance_cut("not_ready")
     stamp, nanos = birth
     return digest(
         [t.instance, stamp.isoformat(), "RUNNING", True, *([nanos] if nanos else [])]

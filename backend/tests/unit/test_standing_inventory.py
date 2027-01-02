@@ -173,8 +173,52 @@ def test_instance_change_within_bounds(tmp_path: Path, point: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "change",
+    ["valid", "label", "suffix", "case", "space", "type", "boot", "build", "service"],
+)
+def test_pinned_instance(tmp_path: Path, change: str) -> None:
+    full = "runtime-East_" + T.instance
+    pin = digest(
+        [
+            "standing-instance-id-v1",
+            "srv-elsewhere12" if change == "service" else T.service,
+            "0" * 40 if change == "build" else T.build,
+            JOB if change == "boot" else T.boot,
+            full,
+        ]
+    )
+    target = replace(OBSERVED, created=replace(LAUNCH, instance_pin=pin))
+    assert target.witness() != OBSERVED.witness()
+    row = instance()
+    row["id"] = {
+        "label": T.instance,
+        "suffix": "replica-" + full,
+        "case": full.lower(),
+        "space": full + " ",
+        "type": 123,
+    }.get(change, full)
+    get = MagicMock(side_effect=[payload("deploys"), json.dumps([row]).encode()])
+    journal = replace(provision(tmp_path), fetch=get)
+    if change == "valid":
+        cut = journal.sample(target, "name", JOB, "before")
+        assert journal.recorded(target, "name", JOB, "before") == cut
+        with pytest.raises(Unobserved):
+            journal.recorded(OBSERVED, "name", JOB, "before")
+    else:
+        with pytest.raises(Unobserved) as stopped:
+            journal.sample(target, "name", JOB, "before")
+        failure = stopped.value.observation
+        assert failure is not None and failure.reason == "id_mismatch"
+        with pytest.raises(Unobserved):
+            journal.debits()
+    assert get.call_count == 2
+
+
+@pytest.mark.parametrize(
     "opening",
     [
+        replace(LAUNCH, instance_pin="0" * 64),
+        replace(LAUNCH, instance_pin=LAUNCH.receipt),
         replace(LAUNCH, receipt=T.boot),
         replace(LAUNCH, ready=NOW + timedelta(seconds=1)),
         replace(LAUNCH, earliest=NOW),
@@ -213,8 +257,19 @@ def test_both_creation_bounds_and_one_live_instance(
         side_effect=[json.dumps([data]).encode(), json.dumps(rows).encode()]
     )
     journal = replace(provision(tmp_path), fetch=get)
-    with pytest.raises(Unobserved):
+    with pytest.raises(Unobserved) as refused:
         journal.sample(job, "name", JOB, "before")
+    failure = refused.value.observation
+    assert failure == (
+        "instance",
+        "verify",
+        {
+            "api": "deploy_early",
+            "dashboard": "startup_late",
+            "overlap": "multiple",
+            "missing": "ready_missing",
+        }[source],
+    )
     assert get.call_count == 2
 
 

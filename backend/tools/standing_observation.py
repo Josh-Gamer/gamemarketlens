@@ -78,6 +78,27 @@ REASONS = (
     "revoked",
     *LIMITS,
 )
+INSTANCE_VERIFY = (
+    "payload",
+    "unsafe_json",
+    "shape",
+    "empty",
+    "multiple",
+    "item",
+    "created_missing",
+    "created_format",
+    "startup_early",
+    "startup_late",
+    "created_mismatch",
+    "id_missing",
+    "id_mismatch",
+    "deploy_early",
+    "deploy_late",
+    "status_missing",
+    "status_mismatch",
+    "ready_missing",
+    "not_ready",
+)
 
 
 class Failure(NamedTuple):
@@ -118,7 +139,14 @@ def validated(value: object) -> Failure | None:
         and all(type(part) is str for part in value)
         and value.operation in OPERATIONS
         and value.stage in STAGES
-        and value.reason in REASONS
+        and (
+            value.reason in REASONS
+            or (
+                value.operation == "instance"
+                and value.stage == "verify"
+                and value.reason in INSTANCE_VERIFY
+            )
+        )
     ):
         return value
     return None

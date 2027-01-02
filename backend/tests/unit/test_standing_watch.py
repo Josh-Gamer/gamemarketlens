@@ -185,6 +185,27 @@ class Loop:
         )
 
 
+def test_marker_room_only_before_first_offer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    h = Loop(monkeypatch, tmp_path)
+    room = MagicMock(return_value=False)
+    h.watch = replace(h.watch, marker_room=room)
+    with pytest.raises(Unsettled):
+        h.watch.advance(h.work)
+    room.assert_called_once_with(h.work.item.evidence.manifest.assignment.ticket.until)
+    assert not list(tmp_path.iterdir()) and h.issued == 0 and h.reads == 1
+    room.reset_mock()
+    room.return_value = True
+    h.fault = "lost-ack"
+    initial = h.watch.advance(h.work)
+    assert h.reads == 3 and h.issued == 1
+    room.return_value = False
+    assert replace(h.watch).advance(h.work) == initial
+    room.assert_called_once()
+    assert h.issued == 1
+
+
 def test_independent_offer_readback_worker_claim_and_restart(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

@@ -207,12 +207,13 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   1,794 seconds remained (27555). After [SC189 adoption](docs/project/runtime-baseline.md#sc189-production-adoption),
   the authorized replacement (27700) was used once. Both
   windows are closed. Preserve both records and the original failures.
-  Rounds 28–33 closed with 3,290 minutes booked (34477). Round 34 added
-  100 minutes. The original service was restored (35671). Independent
-  checks before and after the stop confirmed one expired first search,
-  no IGDB dispatch, in-flight work or new unsettled charge (35689).
-  Booked time is 3,390 minutes. The four requests remain unverified.
-  Decision 34450 conditionally covers the remaining rounds 35–39 for
+  Rounds 28–33 closed with 3,290 minutes booked (34477). Rounds 34
+  and 35 added 100 minutes each. Both restored normal service (35671,
+  36345). Each closed with one expired first search, no IGDB dispatch,
+  in-flight work or new unsettled charge (35689, 36361). Round 35 used
+  the original grant and one approved takeover before registration.
+  Booked time is 3,490 minutes. The four requests remain unverified.
+  Decision 34450 conditionally covers the remaining rounds 36–39 for
   account C only. Keep Hades II then Denshattack!, each name followed by
   its eligible profile. Book at most 100 minutes per round and 3,890
   minutes overall. Authorization alone does not register a successor.
@@ -225,13 +226,18 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   in-flight work or unsettled new charges. Use one fresh identity per
   eligible round. Stop on success. Block successors after dispatch, drift,
   revocation, uncertainty or any unmet condition. Never replay old commands.
-  The Z/I ledger readback (34826) showed 66 of 68 GETs available after
-  permanently charging two for the incomplete round 33 pair (34454,
-  34540). Its actual sends and complete attribution remain unknown.
-  Round 34 stopped before the first GET (35670, 35675). Under 35690
-  each such incomplete pair from round 34 onward costs two once. First
-  verify the originals, purpose, stop, all prior debits and evidence of
-  no GET or provider dispatch. Keep the missing binding explicit.
+  The Z/I ledger showed 66 of 68 GETs available after the round 33
+  hold (34454, 34540, 34826). Actual sends and attribution remain
+  unknown. Round 34 stopped before sending (35670, 35690). Round 35
+  received both responses but failed instance verification (36344).
+  The specific mismatch remains unknown. Require the independent
+  [startup binding](docs/product/source-support.md#independent-observer-coverage)
+  approved in 36365 for the next temporary service.
+  Decision 36362 applies only to that pair. All three incomplete pairs
+  cost two GETs each, once. The stop balance was 62 of 68 (36361).
+  Recheck the originals, purpose, closure and all debits before each
+  continuation. Only use 35690 for independently confirmed unsent
+  pairs without business dispatch. Keep all missing bindings explicit.
   Reconcile the same ledger before reserving capacity for 16 GETs.
   Never credit, replay or treat an incomplete pair as an observation.
   Preserve the selection limits of 25167 under 29820 and 34450. After
@@ -670,7 +676,7 @@ owner's explicit scope and rationale.
 | --- | --- | --- |
 | 1 | Partial. Retain the Goal 2 freeze GML-G2-EVAL-20261213-B, CI 1172, five-stage default and six-stage candidate. SC188 and SC189 restoration passed (22380, 27980). | Reconcile Goals 1 and 2, subsequent amendments, [responsibilities](docs/project/responsibilities.md) and the actual delivery build before sign-off. |
 | 2 | Partial. SC161 readback 5871 sealed 46 A2 positions across both games, with 42 answers and four protocol skips. Lifecycle and rollback checks 5710 were isolated. All review windows through SC172 closed. | Verify both lanes' present rights, original seals, independent commitments and recovery against the frozen inputs. Keep the original failures and charges. Do not collect or generate again. |
-| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). Round 31 closed empty (33377). In rounds 32–34 the automatic first search expired without IGDB dispatch (33877, 34477, 35689). | Complete the seven parts of §21(3). Verify both readiness handoffs and same-request readback. Confirm both searches, eligible profiles, receipts and settlement in production. |
+| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). Round 31 closed empty (33377). In rounds 32–35 the automatic first search expired without IGDB dispatch (33877, 34477, 35689, 36361). | Complete the seven parts of §21(3). Verify both readiness handoffs and same-request readback. Confirm both searches, eligible profiles, receipts and settlement in production. |
 | 4 | Open. A2 blind review of Return of the Obra Dinn and Against the Storm has one complete R4 English unit eligible for revalidation and eleven outstanding units. Checks 23973, 24821, 25042, 25203, the Web factory (26254), wheel (26258), alternative evidence (27172, 27473), startup and response checks (29339, 29352), witness checks (29689), source review (29710) and the physical install (29608) cover offline stages only. The original login check (31562) is isolated. Verify the temporary Web build and original sign-in before consuming any opportunity. | See the position 0 decision below. Establish measured feasibility and current paid-execution eligibility separately. Verify original signatures, independent ballots, omissions, objections, arbitration, sealing and aggregation before unblinding. |
 | 5 | Partial. Preserve the two charged failures at position 12, English recheck at 19 and the second game's citation failure at 8. Check 5649 found three unlocatable excerpts among 42 references. The replacement at 8 passed (5871). | Classify actual quality defects after scoring. Compare original and repaired outputs and regress each change on affected and unseen inputs without tuning to held-out games. |
 | 6 | Partial. Sealed research (5871) and individual repair records cover distinct stages. R1–R3 and late votes remain excluded. | Score the original final review, automatic revision, first visible delivery and later repairs separately for each game, arm and language. Keep first delivery primary and execution failures outside valid votes. |
@@ -806,17 +812,25 @@ Verify uniqueness, validity, rollback, idle state and return. If the
 original witness is unavailable, 32644 permits one signed transfer of
 the commitment and expiry to the same trusted Web instance. After
 history verification, 34320 permits the custodian and independent
-verifier to attest separately once before login acceptance. If Web lacks
-an independent copy, both parties must independently verify the complete
-frozen structure at origin (35691). Use only the approved components of
-the same two signed frames (34880). From the single permitted projection
-Web must independently exclude reused permissions and verify visible
-history, seals, counts, cost, deadlines and current rights. Stop if any
-evidence is missing. A missing verified copy permits only the applicable
-original-site check for the
-SC161 registration (34430) or one journal commitment per independent
-source for SC174, SC175 and SC182 (34542). The offline reviews (34509,
-34546) do not establish real possession, absence or non-use.
+verifier to attest separately once before login acceptance. Under
+35691 and 36314 they can share one isolated opening at origin. Each
+must independently verify the frozen structure and 78 allocations
+against separate trusted evidence. Use the two original signed frames
+(34880, 36315). Combine the first lane's keys and records in order to
+make room for 39 permission fingerprints. Web independently checks
+both signatures, collisions, visible history, zero new allocations,
+seals, counts, cost, deadlines and current rights on the sole projection.
+Stop on missing evidence. The offline reviews (34509, 34546) cannot
+prove possession, absence or non-use.
+For 24802, the SC161 registration (34430) and each of the three
+independent journal commitments (34542), reuse verified results first.
+Check use and outstanding claims independently and read back each
+exclusive durable claim (36360). If prior use remains unknown and no
+result is reusable, 36363 permits at most one local successor per
+affected item. Both parties must first establish that every old path
+is disabled with no active work or outstanding claim. Never reopen a
+known use. Keep unknown history, local isolation, both reviews and
+all database, transfer, preflight and dispatch limits.
 Under 31045 and 31103 the dedicated
 same-site page may replace the single load only if necessary. Require
 the same approved build, original login evidence, readiness and request
@@ -1657,8 +1671,14 @@ both GETs. Only the first dial and check were observed. Verify the
 limiting clock through response, final confirmation and write admission.
 Record local work, database reads and parent waits without adding
 overlapping intervals. Preserve the first refusal through supervision.
-Reconcile holds and complete pairs against one cap (34826, 35690).
-Test missing, repeated and misbound holds with the actual interfaces.
+Reconcile holds and complete pairs against one cap (34826, 35690,
+36362). Distinguish an unknown send count, cancellation before sending
+and two responses with failed instance verification (36344). Reject
+missing, repeated and misbound holds with the actual interfaces.
+Recompute registration estimates from comparable stages (28956, 30900,
+36342). Test loss of time during validation and sealing before the
+exclusive offer marker, then lost acknowledgement and read-only recovery
+(36052, 36055). Keep registration receipts separate from business writes.
 Preserve independent sources, each path's limits and unknown outcomes.
 
 <a id="standing-renewal-controls"></a>

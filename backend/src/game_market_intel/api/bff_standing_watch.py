@@ -147,6 +147,7 @@ class Watch:
     prior_audit: (
         Callable[[Installation, Interval], AuditReceipt | PriorDelivery] | None
     ) = None
+    marker_room: Callable[[datetime], bool] | None = None
 
     def _check_prior_cycle(self, ordinal: int, view: Interval) -> AuditReceipt | None:
         """Check the last claimed draw before deployment reads and again at offer.
@@ -232,8 +233,14 @@ class Watch:
             trigger.validate(self.binding, view, item, self.now())
             # Create exclusively before the only possible write. A torn
             # marker blocks this slot. It never authorizes a new attempt.
+            sealed = work.proof(self.binding).encode("ascii")
+            # Validation and sealing can consume the remaining write window.
+            # The original ticket is bounded by the task and its original lease.
+            until = item.evidence.manifest.assignment.ticket.until
+            if self.marker_room is not None and self.marker_room(until) is not True:
+                raise Unsettled()
             with marker.open("xb") as f:
-                f.write(work.proof(self.binding).encode("ascii"))
+                f.write(sealed)
                 f.flush()
                 os.fsync(f.fileno())
             try:

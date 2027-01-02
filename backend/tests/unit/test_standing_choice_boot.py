@@ -133,6 +133,15 @@ def test_installed_binding(
         if tenth:
             with pytest.raises(Unconfirmed):
                 standing_boot({"gml-security-v183-position-zero"}, *args[1:])
+        pinned = tenth and contract == "gml-security-v189-standing-replacement"
+        service, full = "srv-offline1234", "example-Full_123"
+        if pinned:
+            with pytest.raises(Unconfirmed):
+                standing_boot(*args)
+            keys = JointKeySource(
+                dict(keys.source, RENDER_SERVICE_ID=service, RENDER_INSTANCE_ID=full)
+            )
+            args = ({contract}, b.trial, keys, engine, dsn, controller)
         gate = standing_boot(*args)
         assert gate.covers(b.owner) and gate.controller.choice_relay is not None
         from game_market_intel.api.bff_standing_handoff import ServiceRound
@@ -158,6 +167,11 @@ def test_installed_binding(
         if tenth:
             record["wait_receiver"] = digest([mode, expected, *pins])
             assert all(pin not in logs for pin in pins)
+        if pinned:
+            record["instance_pin"] = digest(
+                ["standing-instance-id-v1", service, b.build, b.boot, full]
+            )
+        assert service not in logs and full not in logs
         assert rows == [record]
         assert public not in logs and plan not in logs and config not in logs
         for index in range(4):

@@ -949,6 +949,12 @@ The [inventory check](../../backend/tools/standing_inventory.py) requires
 the exact instance identifier and either its known creation time or an
 independently reviewed startup interval for that instance. Bind the latter
 to the deployment, build, boot and observation period before sampling.
+For the temporary SC189 waiting service, the existing startup event binds
+the full runtime instance ID to the service, build and boot in one digest.
+Pin it through the independent startup witness before sampling. Recompute
+it from the complete ID in the instances response without normalization.
+Keep the dashboard label for event provenance only. Never log the raw ID
+or fall back to a label if the digest is missing or fails verification.
 Require one live deployment and one ready instance. The creation time must
 fall within both the deployment record and the independent interval.
 Keep the first precise time binding across samples and restarts, including

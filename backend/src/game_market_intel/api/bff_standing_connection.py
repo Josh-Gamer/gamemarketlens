@@ -23,9 +23,11 @@ from game_market_intel.api.bff_lookup_store import Store
 from game_market_intel.api.bff_provider_window import Controller, Discovery, Window
 from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job
+from game_market_intel.api.bff_standing_instance import instance_pin
 from game_market_intel.api.bff_standing_wait import Handoff, WaitBudget, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.api.bff_tenth_wait import (
+    SC189,
     SELECTION_PROFILES,
     SELECTION_SECONDS,
     WAIT_PROFILES,
@@ -504,6 +506,7 @@ def standing_boot(
     bff_lookup_keeper.check_admission(authenticated)
     (contract,) = profiles
     relay = None
+    runtime_pin = None
     if controller.receiver is not None:
         from .bff_standing_handoff import ServiceRound
 
@@ -512,6 +515,16 @@ def standing_boot(
             wait is not None and contract not in WAIT_PROFILES
         ):
             raise Unconfirmed()
+        if contract == SC189 and wait is not None:
+            try:
+                runtime_pin = instance_pin(
+                    keys.source.get("RENDER_SERVICE_ID", ""),
+                    build,
+                    stamp,
+                    keys.source.get("RENDER_INSTANCE_ID"),
+                )
+            except ValueError:
+                raise Unconfirmed() from None
         relay = controller.receiver.bind(
             ServiceRound(
                 window,
@@ -533,6 +546,8 @@ def standing_boot(
         event["choice_receiver"] = receipt
         if controller.receiver.wait is not None:
             event["wait_receiver"] = controller.receiver.wait.receipt(receipt)
+            if runtime_pin is not None:
+                event["instance_pin"] = runtime_pin
     print(json.dumps(event), flush=True)
     host = Host(trial, build, keys, engine, authenticated, contract=contract)
     return StandingConnection(
