@@ -501,7 +501,14 @@ def standing_boot(
             raise Unconfirmed()
         relay = controller.receiver.bind(
             ServiceRound(
-                window, trial, build, audience, stamp, qualification=True, wait=wait
+                window,
+                trial,
+                build,
+                audience,
+                stamp,
+                qualification=True,
+                wait=wait,
+                contract=contract,
             ),
             controller.active,
         )

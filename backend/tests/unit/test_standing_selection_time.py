@@ -26,17 +26,26 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 
-@pytest.mark.parametrize("cycle", [23, 28, True, 24.0])
+@pytest.mark.parametrize("cycle", [23, 34, True, 24.0, 28.0])
 def test_restricted_cycle(cycle: int) -> None:
     with pytest.raises(ValueError, match="selection cycle"):
         selection_login("a", "b", "c", "d", cycle)
 
 
-@pytest.mark.parametrize(("ordinal", "cycle"), [(1, 24), (3, 27)])
+@pytest.mark.parametrize(
+    ("ordinal", "cycle", "profile"),
+    [
+        (1, 24, SC188),
+        (3, 27, SC188),
+        (1, 24, SC189),
+        (3, 27, SC189),
+        (1, 28, SC189),
+        (3, 33, SC189),
+    ],
+)
 @pytest.mark.parametrize(
     "fault", ["none", "legacy", "late", "segment", "unqualified", "wrong", "revoked"]
 )
-@pytest.mark.parametrize("profile", [SC188, SC189])
 def test_selection_handoff(
     monkeypatch: pytest.MonkeyPatch, ordinal: int, cycle: int, fault: str, profile: str
 ) -> None:
@@ -62,9 +71,13 @@ def test_selection_handoff(
     )
     if fault != "legacy":
         wait = replace(wait, login=approved)
-        assert not replace(wait, third=pin("changed")).matches(auth.session)
-        b = replace(b, wait=wait)
-    assert wait.matches(auth.session) and not wait.matches(uuid4())
+        assert not replace(wait, third=pin("changed")).matches(auth.session, profile)
+        assert not replace(wait, plan=pin("wrong")).matches(auth.session, profile)
+        assert not wait.retains(auth.session, "")
+        if cycle >= 28:
+            assert not wait.matches(auth.session, SC188)
+    b = replace(b, wait=wait, contract=profile)
+    assert wait.matches(auth.session, profile) and not wait.matches(uuid4(), profile)
     held = igdb_maintenance.IssuanceHold()
     held.bind(b.window.pin, audience=s.service.audience)
     monkeypatch.setattr(igdb_maintenance, "issuance", held)

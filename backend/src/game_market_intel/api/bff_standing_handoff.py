@@ -75,6 +75,7 @@ class ServiceRound:
     boot: str
     qualification: bool = False
     wait: TenthWait | None = None
+    contract: str = ""
 
     def check(self) -> None:
         from .bff_standing_name import name_fence
@@ -257,7 +258,7 @@ class ChoiceRelay:
             not isinstance(b, ServiceRound)
             or b.wait is None
             or not self.matches(owner, b.trial, b.build)
-            or not b.wait.matches(session)
+            or not b.wait.matches(session, b.contract)
         ):
             return None
         with self._lock:
@@ -273,7 +274,7 @@ class ChoiceRelay:
             return False
         with self._lock:
             if (
-                not b.wait.matches(session)
+                not b.wait.matches(session, b.contract)
                 or self._slot not in (1, 3)
                 or intent != (b.wait.first if self._slot == 1 else b.wait.third)
                 or not self._last <= self._now() < self._until
@@ -290,7 +291,7 @@ class ChoiceRelay:
             or (
                 isinstance(b, ServiceRound)
                 and b.wait is not None
-                and not b.wait.matches(session)
+                and not b.wait.matches(session, b.contract)
             )
         ):
             raise Unconfirmed()
@@ -411,7 +412,7 @@ class ChoiceRelay:
                 checked is not None
                 and isinstance(b, ServiceRound)
                 and b.wait is not None
-                and b.wait.retains(session)
+                and b.wait.retains(session, b.contract)
             ):
                 if selection_end is None or checked.challenge != challenge:
                     raise Unconfirmed()

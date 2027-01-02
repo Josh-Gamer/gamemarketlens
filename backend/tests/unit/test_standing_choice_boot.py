@@ -135,6 +135,10 @@ def test_installed_binding(
                 standing_boot({"gml-security-v183-position-zero"}, *args[1:])
         gate = standing_boot(*args)
         assert gate.covers(b.owner) and gate.controller.choice_relay is not None
+        from game_market_intel.api.bff_standing_handoff import ServiceRound
+
+        binding = gate.controller.choice_relay._binding
+        assert isinstance(binding, ServiceRound) and binding.contract == contract
         assert controller.receiver.receipt() == expected
         with pytest.raises(Unconfirmed):
             standing_boot(*args)

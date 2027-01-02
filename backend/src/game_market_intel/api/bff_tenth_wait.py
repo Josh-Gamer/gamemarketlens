@@ -19,13 +19,16 @@ SELECTION_PROFILES = (SC188, SC189)
 FORMAT = "standing-choice-z10-v1"
 WAIT_SECONDS = 180
 SELECTION_SECONDS = 600
-_SELECTION_CYCLES = range(24, 28)
+# Decision 29820. Eligibility to bind a choice never activates a round.
+_LEGACY_SELECTION = range(24, 28)
+SUCCESSOR_CYCLES = range(_LEGACY_SELECTION.stop, 34)
+_SELECTION_CYCLES = (*_LEGACY_SELECTION, *SUCCESSOR_CYCLES)
 
 
 def selection_login(
     plan: str, first: str, third: str, original: str, cycle: int
 ) -> str:
-    """Decision 25167. Bind both intents to the reviewed per-round plan."""
+    """Bind both intents to the reviewed plan and its single round."""
     if type(cycle) is not int or cycle not in _SELECTION_CYCLES:
         raise ValueError("Invalid selection cycle.")
     return digest(
@@ -55,21 +58,24 @@ class TenthWait:
         ):
             raise ValueError("Invalid receiver wait configuration.")
 
-    def matches(self, session: UUID) -> bool:
+    def matches(self, session: UUID, contract: str) -> bool:
         if type(session) is not UUID or not session.int:
             return False
         original = sha256(str(session).encode("ascii")).hexdigest()
         legacy = digest(["standing-z10-wait-login-v1", self.plan, original])
-        return self.login == legacy or self.retains(session)
+        return self.login == legacy or self.retains(session, contract)
 
-    def retains(self, session: UUID) -> bool:
+    def retains(self, session: UUID, contract: str) -> bool:
         if type(session) is not UUID or not session.int:
             return False
+        if contract not in SELECTION_PROFILES:
+            return False
         original = sha256(str(session).encode("ascii")).hexdigest()
+        cycles = _SELECTION_CYCLES if contract == SC189 else _LEGACY_SELECTION
         return any(
             self.login
             == selection_login(self.plan, self.first, self.third, original, n)
-            for n in _SELECTION_CYCLES
+            for n in cycles
         )
 
     def receipt(self, receiver: str) -> str:
