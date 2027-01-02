@@ -6,9 +6,11 @@ from math import isfinite
 from typing import Literal
 
 from game_market_intel.api.bff_standing_lanes import WRITE_MARGIN as WRITE_MARGIN
+from game_market_intel.api.bff_tenth_wait import CONTINUATION_CYCLES
 from tools.database_plan import Purpose
 
 READ_TICKET = timedelta(seconds=180)
+_FIRST_OPERATOR = timedelta(seconds=240)
 OPERATOR_TRANSACTION = 70
 PROTECTION = 12
 # Arrival planning is independent of deployment observation freshness.
@@ -17,15 +19,29 @@ ARRIVAL = 30
 Cut = Literal["ticket", "transaction", "task", "lease", "authority"]
 
 
-def read_until(purpose: Purpose, start: datetime, bound: datetime) -> datetime:
-    if (
-        purpose is not Purpose.READ
-        or start.tzinfo is not UTC
-        or bound.tzinfo is not UTC
-        or start >= bound
-    ):
+def first_ticket(cycle: int) -> timedelta:
+    """Only the two opening Operator permits span READY and both GETs."""
+    if type(cycle) is not int:
+        raise ValueError("invalid_cycle")
+    if cycle in CONTINUATION_CYCLES[1:]:
+        return _FIRST_OPERATOR
+    return READ_TICKET
+
+
+def _until(start: datetime, bound: datetime, duration: timedelta) -> datetime:
+    if start.tzinfo is not UTC or bound.tzinfo is not UTC or start >= bound:
         raise ValueError("Invalid standing read window.")
-    return min(start + READ_TICKET, bound)
+    return min(start + duration, bound)
+
+
+def first_until(cycle: int, start: datetime, bound: datetime) -> datetime:
+    return _until(start, bound, first_ticket(cycle))
+
+
+def read_until(purpose: Purpose, start: datetime, bound: datetime) -> datetime:
+    if purpose is not Purpose.READ:
+        raise ValueError("Invalid standing read window.")
+    return _until(start, bound, READ_TICKET)
 
 
 @dataclass(frozen=True, slots=True)

@@ -33,7 +33,23 @@ def test_submission_and_observation_limits_agree() -> None:
         limits = vars(module)["budget"]
         assert limits is standing_observation.budget
         assert limits(33) == limits(40) == (8, 14, 30)
-        assert limits(34) == limits(39) == (16, 20, 60)
+        assert limits(34) == (16, 20, 60)
+        assert limits(35) == limits(39) == (38, 46, 150)
+
+
+def test_opening_read_caps_are_not_ordinary_read_or_source_caps() -> None:
+    later = _START + timedelta(minutes=5)
+    for cycle in (33, 34, 35, 39, 40):
+        cap = timedelta(seconds=240 if cycle in (35, 39) else 180)
+        assert standing_read_budget.first_ticket(cycle) == cap
+        assert standing_read_budget.first_until(cycle, _START, later) == _START + cap
+        earlier = _START + timedelta(seconds=92)
+        assert standing_read_budget.first_until(cycle, _START, earlier) == earlier
+        with pytest.raises(ValueError):
+            standing_read_budget.first_until(cycle, _START, _START)
+    with pytest.raises(ValueError):
+        standing_read_budget.first_ticket(True)
+    assert read_until(Purpose.READ, _START, later) == _START + timedelta(seconds=180)
 
 
 def test_issue_at_most_180_seconds_only_for_new_standing_reads() -> None:

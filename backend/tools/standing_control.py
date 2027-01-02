@@ -33,7 +33,7 @@ from .standing_inventory import (
     Unobserved,
     _pin,
 )
-from .standing_observation import CONTINUATION, budget
+from .standing_observation import LEGACY, budget
 from .standing_render import Plan, Reader
 
 _RESERVES = ("access_ticket_reserve", "access_tx_reserve")
@@ -243,7 +243,7 @@ class Controller:
     @staticmethod
     def _start_limit(b: Installation, deadline: datetime, lease: datetime) -> datetime:
         margin = IGDB_SOURCE_SECONDS
-        if budget(b.cycle) is CONTINUATION:
+        if budget(b.cycle) is not LEGACY:
             margin = max(margin, WRITE_MARGIN)
         return min(deadline, lease) - timedelta(seconds=margin)
 

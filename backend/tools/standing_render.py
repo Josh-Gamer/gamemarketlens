@@ -114,16 +114,22 @@ class Reader:
             raise Unobserved.refused("closed", timer)
         if t != p.target:
             raise Unobserved.refused("binding", timer)
-        if self._allowed(p) is not True:
-            raise Unobserved.refused("approval", timer)
+
+        def part(label: str) -> AbstractContextManager[None]:
+            return timer.part(label) if timer is not None else nullcontext()
+
+        with part("allow_start"):
+            if self._allowed(p) is not True:
+                raise Unobserved.refused("approval", timer)
         proof = self._proof
-        with proof() if proof is not None else nullcontext():
+        with part("proof"), proof() if proof is not None else nullcontext():
             if p.active(t, lane, job, phase) is not True:
                 raise Unobserved.refused("activity", timer)
         if self._proof is not proof:
             raise Unobserved.refused("binding", timer)
-        if self._allowed(p) is not True:
-            raise Unobserved.refused("recheck", timer)
+        with part("allow_end"):
+            if self._allowed(p) is not True:
+                raise Unobserved.refused("recheck", timer)
         if self._key is None:
             raise Unobserved.refused("closed", timer)
         return True
@@ -201,9 +207,11 @@ class Reader:
 
         def claim() -> None:
             check_turn()
+            timer.remaining()
             if reserve is not None:
                 reserve()
                 check_turn()
+                timer.remaining()
 
         def fetch(path: str) -> bytes:
             if path not in (t.path(_DEPLOYS), t.path("instances")):
@@ -221,9 +229,8 @@ class Reader:
                 if p.turn_clock is not None and phase == "before":
                     now = max(now, p.turn_clock())
                 timer.restrict("turn", started + (start_before - now).total_seconds())
-            group = timer.limit, timer.end
             timer.step("connect")
-            timer.restrict("send", started + limits.send)
+            timer.request("send", started + limits.send)
             link = HTTPSConnection(_HOST, timeout=timer.remaining(), context=ctx)
             link.set_debuglevel(0)
             try:
@@ -251,8 +258,7 @@ class Reader:
                 )
                 timer.remaining()
                 timer.step("head")
-                timer.limit, timer.end = group
-                timer.restrict("response", started + limits.response)
+                timer.request("response", started + limits.response)
                 with link.getresponse() as r:
                     timer.remaining()
                     size = r.getheader("Content-Length")
@@ -283,7 +289,7 @@ class Reader:
                     timer.step("close")
                 link.close()
             timer.step("verify")
-            timer.limit, timer.end = group
+            timer.complete()
             return data
 
         def live() -> bool:
@@ -292,8 +298,7 @@ class Reader:
                 raise Unobserved.refused("closed", timer)
             if self._allowed(p) is not True or self._key is None:
                 raise Unobserved.refused("recheck", timer)
-            if monotonic() >= deadline:
-                raise Unobserved.refused("sample", timer)
+            timer.remaining()
             return True
 
         try:
@@ -304,7 +309,7 @@ class Reader:
                 and lane == "name"
                 and phase == "before"
             )
-            return Inventory(
+            journal = Inventory(
                 p.directory,
                 t.decision,
                 t.service,
@@ -312,15 +317,25 @@ class Reader:
                 self._clock,
                 fetch,
                 p.retained,
-            )._sample(
-                t,
-                lane,
-                job,
-                phase,
-                before_claim=claim,
-                local_guard=live if paired else None,
-                timer=timer,
             )
+            # Every TLS fetch still checks the full live task after dial.
+            # Keep the paired entry and final approval on all four lanes.
+            guarded = paired or (
+                type(self) is Reader
+                and limits is not LEGACY
+                and p.turn_clock is not None
+                and lane in ("name", "profile")
+            )
+            with timer.scope():
+                return journal._sample(
+                    t,
+                    lane,
+                    job,
+                    phase,
+                    before_claim=claim,
+                    local_guard=live if guarded else None,
+                    timer=timer,
+                )
         except Exception as error:
             stopped = Unobserved.sanitized(error, timer)
             self.close()

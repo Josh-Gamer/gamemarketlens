@@ -6,10 +6,13 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
+from math import isfinite
 from time import monotonic
 from typing import NamedTuple
 
 from game_market_intel.api.bff_tenth_wait import CONTINUATION_CYCLES
+
+from .standing_read_budget import PROTECTION
 
 
 class Budget(NamedTuple):
@@ -17,17 +20,31 @@ class Budget(NamedTuple):
     response: int
     sample: int
 
+    @classmethod
+    def paired(
+        cls, *, connect: int, approval: int, receive: int, journal: int
+    ) -> Budget:
+        # Each GET has one clock from dial through the last byte. The pair
+        # also pays for entry, final independent approval and local records.
+        send = connect + approval
+        response = send + receive
+        return cls(send, response, 2 * (response + approval) + journal)
 
-# The complete response includes the send. Both GETs and all their checks
-# share one sample deadline, always subject to the earlier task/lease limits.
+
 LEGACY = Budget(8, 14, 30)
 CONTINUATION = Budget(16, 20, 60)
+# The first continuation used the old clock. Its first dial took 5.83 s
+# and the following paired check took 20.79 s. These are engineering caps,
+# never extra time on a task, lease, read permit or supplier request.
+PAIRED = Budget.paired(connect=12, approval=26, receive=8, journal=6)
 
 
 def budget(cycle: int) -> Budget:
     if type(cycle) is not int:
         raise ValueError("invalid_cycle")
-    return CONTINUATION if cycle in CONTINUATION_CYCLES else LEGACY
+    if cycle not in CONTINUATION_CYCLES:
+        return LEGACY
+    return CONTINUATION if cycle == CONTINUATION_CYCLES.start else PAIRED
 
 
 OPERATIONS = ("pair", "deploy", "instance")
@@ -46,7 +63,7 @@ STAGES = (
     "readback",
     "close",
 )
-LIMITS = ("sample", "send", "response", "turn", "target")
+LIMITS = ("sample", "send", "response", "turn", "target", "ticket")
 REASONS = (
     "blocked",
     "timeout",
@@ -107,6 +124,19 @@ def validated(value: object) -> Failure | None:
     return None
 
 
+_active: ContextVar[Timer | None] = ContextVar("render_pair", default=None)
+
+
+def restrict_read(seconds: float) -> None:
+    """Tighten an active observation only. A permit is never minted here."""
+    timer = _active.get()
+    if timer is not None:
+        if type(seconds) not in (float, int) or not isfinite(seconds):
+            raise ValueError("invalid_read_clock")
+        timer.restrict("ticket", monotonic() + seconds - PROTECTION)
+        timer.remaining()
+
+
 @dataclass(slots=True)
 class Timer:
     start: float
@@ -118,9 +148,49 @@ class Timer:
     attempted: bool = False
     failure: Failure | None = None
 
+    group: tuple[str, float] | None = None
+
     def restrict(self, limit: str, end: float) -> None:
+        # Keep ticket, lease and task limits even when the shorter send
+        # clock is active and will later give way to the response clock.
+        if self.group is not None and end < self.group[1]:
+            self.group = limit, end
         if end < self.end:
             self.limit, self.end = limit, end
+
+    def request(self, limit: str, end: float) -> None:
+        if self.group is None:
+            self.group = self.limit, self.end
+        self.limit, self.end = self.group
+        if end < self.end:
+            self.limit, self.end = limit, end
+        self.remaining()
+
+    def complete(self) -> None:
+        if self.group is None:
+            raise ValueError("missing_request")
+        self.limit, self.end = self.group
+        self.group = None
+        self.remaining()
+
+    @contextmanager
+    def scope(self) -> Iterator[None]:
+        token = _active.set(self)
+        try:
+            yield
+        finally:
+            _active.reset(token)
+
+    @contextmanager
+    def part(self, label: str) -> Iterator[None]:
+        """Emit nested measurements without resetting the outer phase."""
+        start = monotonic()
+        failed = True
+        try:
+            yield
+            failed = False
+        finally:
+            self._publish(monotonic(), failed, label, start)
 
     def remaining(self) -> float:
         left = self.end - monotonic()
@@ -131,16 +201,22 @@ class Timer:
     def sending(self) -> None:
         self.attempted = True
 
-    def _publish(self, at: float, failed: bool) -> None:
+    def _publish(
+        self,
+        at: float,
+        failed: bool,
+        label: str | None = None,
+        start: float | None = None,
+    ) -> None:
         sink = _sink.get()
         if sink is not None:
             try:
                 sink(
                     Mark(
                         self.operation,
-                        self.stage,
+                        label or self.stage,
                         self.limit,
-                        int((at - self.since) * 1e6),
+                        int((at - (self.since if start is None else start)) * 1e6),
                         int((at - self.start) * 1e6),
                         int((self.end - at) * 1e6),
                         self.attempted,

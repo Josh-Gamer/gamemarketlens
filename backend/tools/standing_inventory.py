@@ -12,10 +12,12 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from inspect import getattr_static
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple, Protocol
 from urllib.parse import urlencode
 
+from game_market_intel.api.bff_tenth_wait import CONTINUATION_CYCLES
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE
@@ -331,6 +333,26 @@ class Inventory:
     def identity(decision: str, service: str) -> str:
         return digest(["standing-inventory-v1", decision, service, _MAX_PAIRS])
 
+    @staticmethod
+    def held_cycles(retained: Retained) -> tuple[int, ...]:
+        """Only the frozen predecessor used the single-hold interface."""
+        first = CONTINUATION_CYCLES.start - 1
+        missing = object()
+        if getattr_static(retained, "held_cycles", missing) is missing:
+            return (first,)
+        cycles: object = getattr(retained, "held_cycles")
+        if (
+            type(cycles) is not tuple
+            or not cycles
+            or len(cycles) > len(CONTINUATION_CYCLES)
+            or any(type(n) is not int for n in cycles)
+            or cycles[0] != first
+            or any(n not in CONTINUATION_CYCLES[:-1] for n in cycles[1:])
+            or tuple(sorted(set(cycles))) != cycles
+        ):
+            raise Unobserved()
+        return cycles
+
     @classmethod
     def segment(
         cls, home: Path, decision: str, service: str, retained: Retained | None
@@ -338,8 +360,15 @@ class Inventory:
         original = cls.identity(decision, service)
         if retained is None:
             return Segment(original, 0)
+        cycles = cls.held_cycles(retained)
         root, held = retained.verify(home, decision, service)
-        if not _pin(root) or root == original or type(held) is not int or held != 1:
+        if (
+            not _pin(root)
+            or root == original
+            or type(held) is not int
+            or held != len(cycles)
+            or cls.held_cycles(retained) != cycles
+        ):
             raise Unobserved()
         return Segment(root, held)
 
@@ -350,7 +379,6 @@ class Inventory:
         home = self.directory
         segment = self.segment(home, self.decision, self.service, self.retained)
         root = segment.root
-        window = CONTINUATION if segment.held else LEGACY
         if (
             home.is_symlink()
             or home.is_junction()
@@ -388,13 +416,14 @@ class Inventory:
             if n % 2 == 0 and rows[-1][1] is None:
                 raise Unobserved()
             proof, start, end, *anchor, binding = raw.split("|")
+            window = CONTINUATION if segment.held else LEGACY
             if anchor:
                 cycle, witness, instance = anchor
                 if (
                     len(cycle) > _CYCLE_DIGITS
                     or re.fullmatch("[1-9][0-9]*", cycle) is None
                     or not 2 <= int(cycle) <= MAX_CYCLE
-                    or budget(int(cycle)) != window
+                    or (budget(int(cycle)) is not LEGACY) != bool(segment.held)
                     or int(cycle) >= 4
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
@@ -408,6 +437,7 @@ class Inventory:
                     != (witness, instance)
                 ):
                     raise Unobserved()
+                window = budget(int(cycle))
             elif anchors:
                 raise Unobserved()
             item = Evidence(_stamp(start), _stamp(end), n, proof)
@@ -440,7 +470,10 @@ class Inventory:
         # An already provisioned journal cannot change modes on restart.
         if rows and bool(anchors) != isinstance(target.created, Startup):
             raise Unobserved()
-        if (budget(target.cycle) is CONTINUATION) != bool(segment.held):
+        if (budget(target.cycle) is not LEGACY) != bool(segment.held) or (
+            self.retained is not None
+            and self.held_cycles(self.retained)[-1] >= target.cycle
+        ):
             raise Unobserved()
         if target.cycle < max(anchors, default=2):
             raise Unobserved()
@@ -725,6 +758,8 @@ class Inventory:
                     raise Unobserved.refused("turn_clock", timer)
                 if now - begin >= timedelta(seconds=budget(t.cycle).sample):
                     raise Unobserved.refused("sample", timer)
+                if timer is not None:
+                    timer.remaining()
                 last = now
                 return now
 
@@ -780,6 +815,7 @@ class Inventory:
             if self.recorded(t, lane, job, phase) != item:
                 raise Unobserved()
             if timer is not None:
+                timer.remaining()
                 timer.finish()
             return item
         except Exception as error:

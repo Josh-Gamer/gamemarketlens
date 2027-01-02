@@ -29,7 +29,15 @@ from tools.database_plan import digest
 from tools.standing_control import Intent, Verified
 from tools.standing_extension import Extension, Renewal
 from tools.standing_followon import PAIR_INTERVAL, FollowOn, FollowOnRecord
-from tools.standing_inventory import Evidence, Inventory, Lane, Phase, Retained, Target
+from tools.standing_inventory import (
+    Evidence,
+    Inventory,
+    Lane,
+    Phase,
+    Retained,
+    Target,
+    Unobserved,
+)
 
 _CONTEXT = TypeAdapter(tuple[Installation, Target])
 _SCOPE = text("""
@@ -679,13 +687,24 @@ class Admission:
 
     def retained_pair(self) -> Retained | None:
         held = [
-            p.retained
+            (p.monitor.watch.binding.cycle, p.retained)
             for p in (*self.earlier_priors, self.prior)
             if p is not None and p.retained is not None
         ]
-        if len(held) > 1:
+        if not held:
+            return None
+        witness = held[0][1]
+        try:
+            cycles = Inventory.held_cycles(witness)
+        except Unobserved:
+            raise Denied from None
+        if (
+            any(type(n) is not int or item is not witness for n, item in held)
+            or tuple(n for n, _ in held) != cycles
+            or cycles[-1] >= self.binding.cycle
+        ):
             raise Denied
-        return held[0] if held else None
+        return witness
 
     def check(
         self, previous: Interval, journal: Inventory, reviewed: str, now: datetime
