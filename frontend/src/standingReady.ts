@@ -1,5 +1,5 @@
 import type { ChoiceDeadline } from "./bffTransport";
-import { isRequestId } from "./transportDiagnostics";
+import { isRequestId, TransportValidationError } from "./transportDiagnostics";
 
 export const READY_HEADER = "X-GML-Standing-Ready";
 export const READY_MODE = "pair-ms-v1";
@@ -110,31 +110,46 @@ export function readyDeadline(response: Response, bytes: Uint8Array, step: Ready
   request: string, started: ChoiceDeadline): ChoiceDeadline {
   const { headers } = response;
   const date = headers.get("Date");
-  if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toUTCString() !== date ||
-      headers.get(READY_HEADER) !== READY_MODE ||
-      !/^application\/json(?:;\s*charset=utf-8)?$/i.test(headers.get("Content-Type") ?? "")) return reject();
+  if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toUTCString() !== date)
+    throw new TransportValidationError("ready_date");
+  if (headers.get(READY_HEADER) !== READY_MODE) throw new TransportValidationError("ready_protocol");
+  if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(headers.get("Content-Type") ?? ""))
+    throw new TransportValidationError("ready_type");
   // Streaming keepalives are ASCII spaces only. Re-encode the entire control
   // object to reject duplicate fields, extra values, alternate forms and BOMs.
-  const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes).replace(/^ +/, "");
-  const until = (JSON.parse(text) as { until: unknown }).until;
-  if (!Array.isArray(until) || until.length !== 2 ||
-      text !== JSON.stringify({ step, request, until })) return reject();
+  let text: string;
+  try { text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes).replace(/^ +/, ""); }
+  catch { throw new TransportValidationError("ready_utf8"); }
+  if (!text) throw new TransportValidationError("ready_body");
+  let frame: unknown;
+  try { frame = JSON.parse(text); }
+  catch { throw new TransportValidationError("ready_json"); }
+  if (!frame || typeof frame !== "object" || !("until" in frame) ||
+      !("step" in frame) || !("request" in frame)) throw new TransportValidationError("ready_frame");
+  if (frame.step !== step) throw new TransportValidationError("ready_step");
+  if (frame.request !== request) throw new TransportValidationError("ready_request");
+  const { until } = frame;
+  if (!Array.isArray(until) || until.length !== 2) throw new TransportValidationError("ready_until");
   const [wireUtcMs, remainingMs]: unknown[] = until;
-  if (typeof wireUtcMs !== "number" || !/^[1-9]\d{12}$/.test(String(wireUtcMs)) || wireUtcMs <= Date.parse(date) ||
-      typeof remainingMs !== "number" || !Number.isSafeInteger(remainingMs) ||
-      !(remainingMs > 0 && remainingMs <= NOTIFICATION_MS)) return reject();
+  if (typeof wireUtcMs !== "number" || !/^[1-9]\d{12}$/.test(String(wireUtcMs)))
+    throw new TransportValidationError("ready_until");
+  if (typeof remainingMs !== "number" || !Number.isSafeInteger(remainingMs) ||
+      !(remainingMs > 0 && remainingMs <= NOTIFICATION_MS)) throw new TransportValidationError("ready_remaining");
+  if (text !== JSON.stringify({ step, request, until })) throw new TransportValidationError("ready_frame");
+  if (wireUtcMs <= Date.parse(date)) throw new TransportValidationError("ready_order");
   // Project the absolute cutoff onto both pre-fetch and receipt clocks.
   // Neither an expensive initial connection nor a later wall-clock rollback
   // can create a fresh grant. The server rechecks the original wait on use.
   const utcMs = wireUtcMs - READY_CLOCK_UNCERTAINTY_MS;
   const received = performance.now();
-  if (!(received >= started.monotonicMs)) return reject();
+  if (!(received >= started.monotonicMs)) throw new TransportValidationError("ready_clock");
   const monotonicMs = Math.min(
     started.monotonicMs + (utcMs - started.utcMs),
     received + (utcMs - Date.now()),
     received + remainingMs
   );
   const left = timeLeft({ utcMs, monotonicMs });
-  if (!(left > 0 && left <= NOTIFICATION_MS)) return reject();
+  if (!Number.isFinite(left) || left > NOTIFICATION_MS) throw new TransportValidationError("ready_clock");
+  if (left <= 0) throw new TransportValidationError("ready_expired");
   return { utcMs, monotonicMs };
 }

@@ -9,7 +9,7 @@ import { productPending, productRequestId, productStatusEnvelope, type ProductSt
 import { jobRefusal, jobStatusEnvelope, submissionBusy, type ProductJobRefusal } from "./researchProductJobs";
 import { productAdmissionRefusal, type ProductAdmissionRefusal } from "./researchProductAdmission";
 import { isReportLanguage, languageQuery, STUDY_PDF_ONLY, STUDY_REDELIVERY_DIGEST, type ControlledDelivery, type ReportLanguageSelection, type ReportPdfSelection } from "./reportLanguageSelection";
-import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
+import { recordReadyFailure, TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { qualifiedProfile, standingRead } from "./standingRead";
 import { READY_HEADER, READY_MODE, ReadyPair, readyDeadline, readyRequest, timeLeft,
   type BindChoice, type ReadyNotice } from "./standingReady";
@@ -267,11 +267,11 @@ async function exchange<T>(
   operation: BffOperation | "presentation" | "preparation_presentation" | "pdf" | "artifact",
   url: string, init: RequestInit, permit: RequestPermit, maxBytes: number,
   deadlineMs: number, consume: (response: Response, bytes: Uint8Array) => Promise<BffReply<T>> | BffReply<T>,
-  inspect?: (response: Response) => void
+  inspect?: (response: Response) => void, readyStep?: 1 | 4
 ): Promise<BffReply<T>> {
   requireCurrent(permit, init.signal ?? undefined);
   const controller = new AbortController();
-  const trace = new TransportTrace(operation, deadlineMs);
+  const trace = new TransportTrace(operation, deadlineMs, readyStep);
   const headers = { ...(init.headers as Record<string, string>), "X-GML-Request-ID": trace.requestId };
   const signal = init.signal;
   let accessStatus: 401 | 403 | null = null;
@@ -293,13 +293,16 @@ async function exchange<T>(
     trace.httpStatus = response.status;
     trace.phase = "checking_headers";
     if (response.redirected || response.status < 200 || response.status >= 600 ||
-        (response.status >= 300 && response.status < 400)) throw new Error("Unexpected redirect or status.");
+        (response.status >= 300 && response.status < 400)) {
+      if (readyStep) throw new TransportValidationError("ready_status");
+      throw new Error("Unexpected redirect or status.");
+    }
     trace.errorClass = trustedErrorClass(response, trace.requestId);
     let accessRecord: TransportDiagnostic | undefined;
     if (response.status === 401 || response.status === 403) {
       accessStatus = response.status;
       // Preserve the refusal even if the session check must discard this response.
-      accessRecord = trace.record("server_response");
+      accessRecord = trace.record("server_response", readyStep ? "ready_status" : null);
       permit.deny?.(response.status, trace.errorClass);
       requireInFlight(permit, signal ?? undefined);
     }
@@ -308,9 +311,11 @@ async function exchange<T>(
 
     const declared = response.headers.get("Content-Length");
     if (declared !== null && (!/^\d+$/.test(declared) || Number(declared) > responseLimit)) {
+      if (readyStep) throw new TransportValidationError("ready_size");
       throw new Error("Response exceeds its byte budget.");
     }
     if (!response.body && operation === "panelStart") throw new TransportValidationError("panel_missing_body");
+    if (!response.body && readyStep) throw new TransportValidationError("ready_body");
     if (!response.body) throw new Error("Response body is unavailable.");
     reader = response.body.getReader();
     const buffer = new Uint8Array(responseLimit);
@@ -322,12 +327,14 @@ async function exchange<T>(
       trace.phase = "checking_body";
       if (part.done) break;
       if (++chunks > 262_144 || count + part.value.byteLength > responseLimit) {
+        if (readyStep) throw new TransportValidationError("ready_size");
         throw new Error("Response exceeds its stream budget.");
       }
       buffer.set(part.value, count);
       count += part.value.byteLength;
     }
     if (!count && operation === "panelStart") throw new TransportValidationError("panel_missing_body");
+    if (!count && readyStep) throw new TransportValidationError("ready_body");
     if (count === 0) throw new Error("Empty response.");
     trace.phase = "validating_response";
     const result = await Promise.race([Promise.resolve(consume(response, buffer.subarray(0, count))), boundary]);
@@ -620,25 +627,37 @@ export class BffTransport {
           const confirmed = await exchange<ChoiceDeadline>(operation, path, control, permit, SMALL, room,
             (response, bytes) => ({ ok: true, data: readyDeadline(response, bytes, step, request, start), warnings: [] }),
             response => {
-              if (response.status !== 200 || !privateResponseCache(response.headers)) {
-                throw new Error("Unverified ready response.");
-              }
-            }).finally(() => {
+              if (response.status !== 200) throw new TransportValidationError("ready_status");
+              if (!privateResponseCache(response.headers)) throw new TransportValidationError("ready_cache");
+            }, step).finally(() => {
               window.removeEventListener("offline", cancel);
               continuity.removeEventListener("abort", cancel);
               options.signal?.removeEventListener("abort", cancel);
             });
           if (!confirmed.ok) return confirmed;
           ready = confirmed.data;
-          if (!(timeLeft(ready) > 0 && preflight() > 0) || !navigator.onLine) throw staleRequest();
+          if (!(timeLeft(ready) > 0)) {
+            recordReadyFailure(step, "session_recheck", "invalid_response", "ready_before_submit");
+            throw staleRequest();
+          }
+          if (!(preflight() > 0)) {
+            recordReadyFailure(step, "session_recheck", "invalid_response", "ready_scope_expired");
+            throw staleRequest();
+          }
+          if (!navigator.onLine) throw staleRequest();
           notice.update("submitting");
         }
         submitted = { utcMs: Date.now(), monotonicMs: performance.now() };
         end = submitted.monotonicMs + deadline;
         return standingRead<T>(init, operation === "search", permit, remaining,
           (leg, wait, receive, inspect) => {
-            if (slot && leg.body === wire && (!(preflight() > 0) || (ready && !(timeLeft(ready) > 0)))) {
-              throw staleRequest();
+            if (slot && leg.body === wire) {
+              const scope = preflight();
+              if (!(scope > 0) || (ready && !(timeLeft(ready) > 0))) {
+                if (ready && (slot.step === 1 || slot.step === 4)) recordReadyFailure(slot.step,
+                  "session_recheck", "invalid_response", scope > 0 ? "ready_before_submit" : "ready_scope_expired");
+                throw staleRequest();
+              }
             }
             return exchange(operation, path, leg, permit, maxResponse, wait, receive, inspect);
           },

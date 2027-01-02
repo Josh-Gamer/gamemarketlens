@@ -352,6 +352,52 @@ it.each([1, 4] as const)("bounds READY %i when local UTC starts slow and the ter
   expect(() => read([service + 82_633, 4378])).toThrow();
 });
 
+it.each([
+  ["cached", "checking_headers", "ready_cache"], ["status", "checking_headers", "ready_status"],
+  ["version", "validating_response", "ready_protocol"], ["type", "validating_response", "ready_type"],
+  ["date", "validating_response", "ready_date"], ["absent", "checking_headers", "ready_body"],
+  ["blank", "validating_response", "ready_body"], ["oversize", "checking_headers", "ready_size"],
+  ["encoding", "validating_response", "ready_utf8"], ["json", "validating_response", "ready_json"],
+  ["duplicate", "validating_response", "ready_frame"], ["wrong slot", "validating_response", "ready_step"],
+  ["wrong id", "validating_response", "ready_request"], ["short", "validating_response", "ready_until"],
+  ["expired", "validating_response", "ready_remaining"], ["extended", "validating_response", "ready_remaining"],
+  ["date order", "validating_response", "ready_order"], ["end", "validating_response", "ready_expired"]
+] as const)("records a fixed READY rejection for %s without revealing the request or submitting", async (fault, phase, check) => {
+  const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  try {
+    const { transport, calls, permit } = await setup(({ id }) => {
+      const reply = readyReply(id, Date.now(), fault);
+      const { headers } = reply;
+      if (fault === "type") headers.set("Content-Type", "text/plain");
+      if (fault === "date") headers.delete("Date");
+      if (fault === "date order") headers.set("Date", new Date(Date.now() + 8000).toUTCString());
+      if (fault === "oversize") headers.set("Content-Length", "999999999");
+      if (fault === "status") return new Response("do not display", { status: 503, headers });
+      if (fault === "absent") return new Response(null, { headers });
+      if (fault === "blank") return new Response("   ", { headers });
+      if (fault === "encoding") return new Response(new Uint8Array([255]), { headers });
+      if (fault === "json") return new Response("private truncated frame", { headers });
+      if (fault === "short" || fault === "end") return new Response(JSON.stringify({
+        step: 1, request: id, until: fault === "short" ? [42] : [Date.now() + 2000, 2000]
+      }), { headers });
+      return reply;
+    }, 600, "bound-v1", { mode: "pair-ms-v1" });
+    const reply = await transport.request("search", guard, permit, { body: first });
+    expect(reply).toMatchObject({ ok: false, failure: { code: "invalid_response", diagnostic: { phase, check } } });
+    expect(log).toHaveBeenCalledExactlyOnceWith("gml_transport_failure",
+      JSON.stringify({ operation: "ready_1", phase, reason: "invalid_response", check }));
+    expect(calls.map(call => call.headers.get("X-GML-Standing-Action"))).toEqual(["ready-v1"]);
+  } finally { log.mockRestore(); }
+});
+
+it("distinguishes a reversed READY 4 clock from an expired deadline", () => {
+  const id = randomUUID();
+  const reply = readyReply(id, Date.now());
+  const bytes = new TextEncoder().encode(JSON.stringify({ step: 4, request: id, until: [Date.now() + 8000, 8000] }));
+  expect(() => readyDeadline(reply, bytes, 4, id, { utcMs: Date.now(), monotonicMs: performance.now() + 1 }))
+    .toThrow(expect.objectContaining({ check: "ready_clock" }));
+});
+
 function readyReply(id: string, date: number, fault = "") {
   const remaining = fault === "expired" ? 0 : fault === "extended" ? 12_000 : 8000;
   const until = [Date.now() + remaining, remaining];

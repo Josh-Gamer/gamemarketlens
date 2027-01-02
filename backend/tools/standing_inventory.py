@@ -592,14 +592,37 @@ class Inventory:
         *,
         before_claim: Callable[[], None] | None = None,
     ) -> Evidence:
+        return self._sample(
+            t, lane, job, phase, before_claim=before_claim, local_guard=None
+        )
+
+    def _sample(
+        self,
+        t: Target,
+        lane: Lane,
+        job: str,
+        phase: Phase,
+        *,
+        before_claim: Callable[[], None] | None,
+        local_guard: Callable[[], bool] | None,
+    ) -> Evidence:
+        """Only the TLS reader can supply a separate connection guard.
+
+        It checks the full task after each connect, immediately before sending.
+        Standalone inventories continue checking the task before each fetch.
+        """
         try:
             pair = self._pair(t, lane, job, phase)
             begin = last = self.now()
             t.check(begin)
 
-            def check() -> datetime:
+            def check(*, local: bool = False) -> datetime:
                 nonlocal last
-                if self.current(t, lane, job, phase) is not True:
+                if (
+                    local_guard()
+                    if local and local_guard is not None
+                    else self.current(t, lane, job, phase)
+                ) is not True:
                     raise Unobserved()
                 now = self.now()
                 t.check(now)
@@ -611,11 +634,13 @@ class Inventory:
             check()
             event = digest([pair, phase])
             slot, anchor = self._claim(t, event, pair, phase, begin, before_claim)
-            check()
+            check(local=True)
             live, start, finish = _live(self.fetch(t.path(_DEPLOYS)), t, begin)
-            check()
+            check(local=True)
             ready = _ready(self.fetch(t.path("instances")), t, start, finish)
-            end = check()
+            # Only local validation and hashing separate this timestamp from
+            # the full post-response approval below.
+            end = check(local=True)
             extra: tuple[str, ...] = ()
             if isinstance(t.created, Startup):
                 exact = digest(["standing-instance-v1", t.witness(), live, ready])

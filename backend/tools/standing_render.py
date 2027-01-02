@@ -9,7 +9,8 @@ from __future__ import annotations
 
 import re
 import ssl
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import datetime
 from http.client import HTTPSConnection
@@ -50,7 +51,21 @@ class Plan:
 class Reader:
     """Own this in the masked desktop process only. Close on window exit."""
 
-    __slots__ = ("_key", "_plan", "_allowed", "_clock")
+    __slots__ = ("_key", "_plan", "_allowed", "_clock", "_proof")
+
+    _proof: Callable[[], AbstractContextManager[None]] | None
+
+    @contextmanager
+    def witnessing(
+        self, proof: Callable[[], AbstractContextManager[None]]
+    ) -> Iterator[None]:
+        if self._proof is not None or self._key is None:
+            raise Unobserved()
+        self._proof = proof
+        try:
+            yield
+        finally:
+            self._proof = None
 
     def __init__(
         self,
@@ -62,6 +77,7 @@ class Reader:
         self._plan = plan
         self._allowed = approved
         self._clock = clock
+        self._proof = None
         self._key: bytearray | None = None
         try:
             plan.target.check(clock())
@@ -89,12 +105,16 @@ class Reader:
 
     def _current(self, t: Target, lane: Lane, job: str, phase: Phase) -> bool:
         p = self._plan
+        if self._key is None or t != p.target or self._allowed(p) is not True:
+            return False
+        granted = False
+        proof = self._proof
+        with proof() if proof is not None else nullcontext():
+            granted = p.active(t, lane, job, phase) is True
+        # A fresh task read can outlast the independent permission.
         return (
-            self._key is not None
-            and t == p.target
-            and self._allowed(p) is True
-            and p.active(t, lane, job, phase) is True
-            # A fresh task read can outlast the independent permission.
+            granted
+            and self._proof is proof
             and self._allowed(p) is True
             and self._key is not None
         )
@@ -218,10 +238,33 @@ class Reader:
             finally:
                 link.close()
 
+        def live() -> bool:
+            check_turn()
+            return (
+                self._key is not None
+                and self._allowed(p) is True
+                and self._key is not None
+                and monotonic() < deadline
+            )
+
         try:
+            paired = (
+                type(self) is Reader
+                and self._proof is not None
+                and p.turn_clock is not None
+                and lane == "name"
+                and phase == "before"
+            )
             return Inventory(
                 p.directory, t.decision, t.service, self._current, self._clock, fetch
-            ).sample(t, lane, job, phase, before_claim=claim)
+            )._sample(
+                t,
+                lane,
+                job,
+                phase,
+                before_claim=claim,
+                local_guard=live if paired else None,
+            )
         except Exception:
             self.close()
         raise Unobserved()

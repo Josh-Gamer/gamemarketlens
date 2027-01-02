@@ -7,7 +7,9 @@ across wakeups. Nothing here can call a business provider or grant a window.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from uuid import UUID
@@ -32,7 +34,7 @@ from .standing_inventory import (
     Unobserved,
     _pin,
 )
-from .standing_render import Reader
+from .standing_render import Plan, Reader
 
 _RESERVES = ("access_ticket_reserve", "access_tx_reserve")
 _READ_ERRORS = (Denied, TimeoutError, Unobserved)
@@ -137,11 +139,79 @@ class Verified:
         )
 
 
+# A receipt for this synchronous Reader.current call only. No previous
+# approval can satisfy a new call or survive a failure.
+_observed: ContextVar[list[tuple[object, Intent, Interval, bool]] | None] = ContextVar(
+    "standing_opening_approval", default=None
+)
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class OpeningAuthority:
+    """The bound reader must invoke this same authority during its check."""
+
+    plan: Plan
+    opening: Interval
+    authorize: Callable[[Intent, Interval], bool]
+
+    def __call__(self, intent: Intent, view: Interval) -> bool:
+        granted = self.authorize(intent, view) is True
+        seen = _observed.get()
+        if seen is not None:
+            seen.append((self, intent, view, granted))
+        return granted
+
+    @contextmanager
+    def proof(self, intent: Intent, view: Interval) -> Iterator[None]:
+        if _observed.get() is not None:
+            raise Unobserved()
+        seen: list[tuple[object, Intent, Interval, bool]] = []
+        token = _observed.set(seen)
+        try:
+            yield
+            if (
+                len(seen) != 1
+                or seen[0][0] is not self
+                or type(seen[0][1]) is not Intent
+                or type(seen[0][1].ordinal) is not int
+                or seen[0][2] is not self.opening
+                or seen[0][1:] != (intent, view, True)
+            ):
+                raise Unobserved()
+        finally:
+            _observed.reset(token)
+            seen.clear()
+
+
 @dataclass(frozen=True, repr=False)
 class Controller:
+    """Require a fresh paired approval at each observation boundary."""
+
     monitor: Monitor
     reader: Reader
     authorized: Callable[[Intent, Interval], bool]
+
+    @contextmanager
+    def _boundary(self, intent: Intent, view: Interval) -> Iterator[bool]:
+        auth = self.authorized
+        if (
+            type(auth) is OpeningAuthority
+            and intent.ordinal == 1
+            and intent.lane == "name"
+            and view == auth.opening
+        ):
+            if type(self.reader) is not Reader or self.reader.plan is not auth.plan:
+                raise Unobserved()
+            with self.reader.witnessing(lambda: auth.proof(intent, view)):
+                yield True
+        else:
+            yield False
+
+    def _before(self, intent: Intent, view: Interval, key: str) -> bool:
+        with self._boundary(intent, view) as paired:
+            return (paired or self.authorized(intent, view) is True) and (
+                self.reader.current(intent.lane, key, "before")
+            )
 
     def _target(self) -> tuple[Installation, Target]:
         watch = self.monitor.watch
@@ -343,8 +413,7 @@ class Controller:
             if (
                 view.commitment != intent.ledger
                 or view.next_slot(intent.lane, at) != intent.ordinal
-                or self.authorized(intent, view) is not True
-                or not self.reader.current(intent.lane, key, "before")
+                or not self._before(intent, view, key)
                 or self.reader.recorded(intent.lane, key, "after") is not None
             ):
                 raise Unobserved()
@@ -359,15 +428,16 @@ class Controller:
                 if candidate is None or candidate[0] != intent:
                     raise Unobserved()
                 if evidence is None:
-                    evidence = self.reader.sample(
-                        intent.lane,
-                        key,
-                        "before",
-                        start_before=candidate[1],
-                        reserve=lambda: self._guard_cut(
-                            intent, "before", spent + 1, reserve=True
-                        ),
-                    )
+                    with self._boundary(intent, view):
+                        evidence = self.reader.sample(
+                            intent.lane,
+                            key,
+                            "before",
+                            start_before=candidate[1],
+                            reserve=lambda: self._guard_cut(
+                                intent, "before", spent + 1, reserve=True
+                            ),
+                        )
                 # A complete pair stays on the journal even if its last
                 # response arrived too late to compose a new offer.
                 if watch.now() >= candidate[1]:
@@ -432,8 +502,7 @@ class Controller:
                 return (
                     trigger == work.trigger
                     and watch.current(trigger, view) is True
-                    and self.authorized(intent, view) is True
-                    and self.reader.current(intent.lane, key, "before")
+                    and self._before(intent, view, key)
                     and self.reader.recorded(intent.lane, key, "after") is None
                     and (
                         view.commitment != intent.ledger

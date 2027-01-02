@@ -17,8 +17,26 @@ export const TRANSPORT_MESSAGES: Readonly<Record<string, string>> = {
 };
 export const UNCERTAIN_REPORT = "If you were generating or saving a report, check your report library before trying again.";
 
+// Keep the READY wait local. Never log the request or transport ID, wire fields,
+// cutoff, session, response bytes, exception or elapsed time on this path.
+const READY_CHECKS = [
+  "ready_status", "ready_cache", "ready_date", "ready_protocol", "ready_type",
+  "ready_body", "ready_size", "ready_utf8", "ready_json", "ready_frame",
+  "ready_step", "ready_request", "ready_until", "ready_remaining", "ready_order",
+  "ready_clock", "ready_expired", "ready_before_submit", "ready_scope_expired"
+] as const;
+type ReadyCheck = typeof READY_CHECKS[number];
+
+export function recordReadyFailure(step: 1 | 4, phase: TransportPhase, reason: TransportReason, check: string | null) {
+  const code = READY_CHECKS.find(candidate => candidate === check) ?? null;
+  try {
+    console.warn("gml_transport_failure", JSON.stringify({ operation: step === 1 ? "ready_1" : "ready_4",
+      phase, reason, check: code }));
+  } catch { /* Observation cannot change the result. */ }
+}
+
 export class TransportValidationError extends Error {
-  constructor(readonly check: "panel_missing_body" | "panel_decode" | "image_expiry" | "image_status" | "image_type" | "image_length" | "image_nosniff" | "image_kind" | "image_synthetic" | "image_signature" | "image_cache" | "image_challenge") {
+  constructor(readonly check: ReadyCheck | "panel_missing_body" | "panel_decode" | "image_expiry" | "image_status" | "image_type" | "image_length" | "image_nosniff" | "image_kind" | "image_synthetic" | "image_signature" | "image_cache" | "image_challenge") {
     super("Response validation failed.");
   }
 }
@@ -30,7 +48,8 @@ export class TransportTrace {
   httpStatus: number | null = null;
   errorClass?: ErrorClass;
   timedOut = false;
-  constructor(readonly operation: string, readonly deadlineMs: number) {}
+  #readyReported = false;
+  constructor(readonly operation: string, readonly deadlineMs: number, private readonly readyStep?: 1 | 4) {}
   record(reason: TransportReason, check: string | null = null): TransportDiagnostic {
     const diagnostic: TransportDiagnostic = {
       requestId: this.requestId, operation: this.operation, phase: this.phase, reason,
@@ -38,6 +57,13 @@ export class TransportTrace {
       httpStatus: this.httpStatus, elapsedMs: Math.max(0, Math.round(performance.now() - this.started)),
       deadlineMs: this.deadlineMs, check
     };
+    if (this.readyStep) {
+      if (!this.#readyReported) {
+        this.#readyReported = true;
+        recordReadyFailure(this.readyStep, this.phase, reason, check);
+      }
+      return diagnostic;
+    }
     // Browser-local only: no analytics endpoint, storage, URL, payload or stack.
     try { console.warn("gml_transport_failure", JSON.stringify(diagnostic)); } catch { /* Observation cannot change the result. */ }
     return diagnostic;
