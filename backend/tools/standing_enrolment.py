@@ -29,7 +29,7 @@ from tools.database_plan import digest
 from tools.standing_control import Intent, Verified
 from tools.standing_extension import Extension, Renewal
 from tools.standing_followon import PAIR_INTERVAL, FollowOn, FollowOnRecord
-from tools.standing_inventory import Evidence, Inventory, Lane, Phase, Target
+from tools.standing_inventory import Evidence, Inventory, Lane, Phase, Retained, Target
 
 _CONTEXT = TypeAdapter(tuple[Installation, Target])
 _SCOPE = text("""
@@ -67,9 +67,15 @@ class Prior:
     monitor: Monitor
     target: Target
     verified: tuple[Verified, ...]
+    retained: Retained | None = None
 
-    def _cuts(self, last: tuple[Intent, Evidence, Evidence] | None = None) -> None:
-        """A stopped interval cannot leave an unmatched inventory reservation."""
+    def _cuts(
+        self,
+        last: tuple[Intent, Evidence, Evidence] | None = None,
+        *,
+        previous: Interval | None = None,
+    ) -> None:
+        """Only the independently reconciled empty interval may retain a hold."""
         root = self.monitor.watch.directory
         phases: tuple[Phase, Phase] = ("before", "after")
         try:
@@ -93,14 +99,39 @@ class Prior:
                 for i in range(len(items) + 1, turns + 1)
                 for phase in phases
             }
-            if unused.intersection(root.iterdir()):
+            if self.retained is not None:
+                b = self.monitor.watch.binding
+                if (
+                    items
+                    or previous is None
+                    or previous.cycle != b.cycle
+                    or not previous.stopped
+                    or previous.withdrawn
+                    or any(row.cycle == b.cycle for row in previous.history)
+                ):
+                    raise Denied
+                held = self.retained.verify_prior(b, previous, self.target, root)
+                expected = standing_checkpoint.cut_path(root, self.target, 1, "before")
+                if (
+                    held != expected
+                    or expected not in unused
+                    or set(root.iterdir()) != {held}
+                ):
+                    raise Denied
+            elif unused.intersection(root.iterdir()):
                 raise Denied
         except Exception:
             raise Denied from None
 
     @classmethod
     def recover(
-        cls, monitor: Monitor, target: Target, journal: Inventory, previous: Interval
+        cls,
+        monitor: Monitor,
+        target: Target,
+        journal: Inventory,
+        previous: Interval,
+        *,
+        retained: Retained | None = None,
     ) -> Prior:
         """Only recheck a stopped, sealed interval. Never issue or repair work.
 
@@ -129,9 +160,13 @@ class Prior:
                 if b.read(c) != previous:
                     raise Denied
                 if not rows:
-                    empty = cls(monitor, target, ())
-                    empty._cuts()
+                    if retained is not None and journal.retained is not retained:
+                        raise Denied
+                    empty = cls(monitor, target, (), retained)
+                    empty._cuts(previous=previous)
                     return empty
+                if retained is not None:
+                    raise Denied
                 last = rows[-1]
                 task = standing_tasks.read(c, b, last.ordinal)
             if (
@@ -261,7 +296,7 @@ class Prior:
         # but cannot prove a completed pair of deployment observations.
         if len(rows) != len(self.verified):
             raise Denied
-        self._cuts()
+        self._cuts(previous=previous)
         prior = None
         cuts = []
         # Work and Operator progress committed to the then-live ledger.
@@ -642,12 +677,25 @@ class Admission:
             pass
         raise Denied
 
+    def retained_pair(self) -> Retained | None:
+        held = [
+            p.retained
+            for p in (*self.earlier_priors, self.prior)
+            if p is not None and p.retained is not None
+        ]
+        if len(held) > 1:
+            raise Denied
+        return held[0] if held else None
+
     def check(
         self, previous: Interval, journal: Inventory, reviewed: str, now: datetime
     ) -> int:
         """Read-only reconciliation. Return remaining GETs, before this cycle."""
         try:
-            if type(journal) is not Inventory:
+            if (
+                type(journal) is not Inventory
+                or journal.retained is not self.retained_pair()
+            ):
                 raise Denied
             approval = self._review(reviewed, now)
             b = self.binding

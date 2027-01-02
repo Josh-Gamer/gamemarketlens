@@ -207,9 +207,11 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   1,794 seconds remained (27555). After [SC189 adoption](docs/project/runtime-baseline.md#sc189-production-adoption),
   the authorized replacement (27700) was used once. Both
   windows are closed. Preserve both records and the original failures.
-  Decision 29820 conditionally covers rounds 28–33 in order for account C
-  only. Keep Hades II then Denshattack!, each name followed by its eligible
-  profile. Book at most 100 minutes per round and 3,290 minutes overall.
+  Rounds 28–33 under 29820 are closed. Booked time reached 3,290 minutes
+  (34477). Decision 34450 conditionally covers rounds 34–39 in order for
+  account C only. Keep Hades II then Denshattack!, each name followed by
+  its eligible profile. Book at most 100 minutes per round and 3,890
+  minutes overall. Authorization alone does not register a successor.
   Keep the original expiry, three hours per round including recovery and
   all earlier cutoffs. No migration, advance registration, credit for unused
   minutes or extra provider calls, observations or charges.
@@ -219,7 +221,12 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   in-flight work or unsettled new charges. Use one fresh identity per
   eligible round. Stop on success. Block successors after dispatch, drift,
   revocation, uncertainty or any unmet condition. Never replay old commands.
-  Retain the selection limits of 25167 (rounds 24–27) under 29820. After
+  Apply the sole exception in 34540 to the frozen unfinished Render pair
+  (34454). Retain both GET debits once, with actual sends and complete
+  attribution unknown. Reconcile the original files, stop and usage before
+  continuing in the same Z/I ledger. Never infer a completed observation,
+  refill a missing result or count 66 as verified remaining capacity.
+  Preserve the selection limits of 25167 under 29820 and 34450. After
   timely name confirmation only the original service and signed-in page
   may keep the minimal choice in memory for up to 600 seconds from search
   start. Enforce earlier deadlines and the prior lease. Clear on use or
@@ -647,7 +654,7 @@ owner's explicit scope and rationale.
 | --- | --- | --- |
 | 1 | Partial. Retain the Goal 2 freeze GML-G2-EVAL-20261213-B, CI 1172, five-stage default and six-stage candidate. SC188 and SC189 restoration passed (22380, 27980). | Reconcile Goals 1 and 2, subsequent amendments, [responsibilities](docs/project/responsibilities.md) and the actual delivery build before sign-off. |
 | 2 | Partial. SC161 readback 5871 sealed 46 A2 positions across both games, with 42 answers and four protocol skips. Lifecycle and rollback checks 5710 were isolated. All review windows through SC172 closed. | Verify both lanes' present rights, original seals, independent commitments and recovery against the frozen inputs. Keep the original failures and charges. Do not collect or generate again. |
-| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). | Complete the seven parts of §21(3). Verify the original page waits for signed readiness, submits once and reads back that same request. Confirm both searches, eligible profiles, receipts and settlement in production. |
+| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). Round 31 closed empty (33377). In rounds 32 and 33 the automatic first search expired with no IGDB dispatch (33877, 34477). | Complete the seven parts of §21(3). Verify both readiness handoffs and same-request readback. Confirm both searches, eligible profiles, receipts and settlement in production. |
 | 4 | Open. A2 blind review of Return of the Obra Dinn and Against the Storm has one complete R4 English unit eligible for revalidation and eleven outstanding units. Checks 23973, 24821, 25042, 25203, the Web factory (26254), wheel (26258), alternative evidence (27172, 27473), startup and response checks (29339, 29352), witness checks (29689), source review (29710) and the physical install (29608) cover offline stages only. The original login check (31562) is isolated. Verify the temporary Web build and original sign-in before consuming any opportunity. | See the position 0 decision below. Establish measured feasibility and current paid-execution eligibility separately. Verify original signatures, independent ballots, omissions, objections, arbitration, sealing and aggregation before unblinding. |
 | 5 | Partial. Preserve the two charged failures at position 12, English recheck at 19 and the second game's citation failure at 8. Check 5649 found three unlocatable excerpts among 42 references. The replacement at 8 passed (5871). | Classify actual quality defects after scoring. Compare original and repaired outputs and regress each change on affected and unseen inputs without tuning to held-out games. |
 | 6 | Partial. Sealed research (5871) and individual repair records cover distinct stages. R1–R3 and late votes remain excluded. | Score the original final review, automatic revision, first visible delivery and later repairs separately for each game, arm and language. Keep first delivery primary and execution failures outside valid votes. |
@@ -697,13 +704,16 @@ In round 30 the first receiver completed handoff in 9.82 seconds and
 reached READY 1 after 116.10 seconds. The operator saw it 31 seconds
 later and withheld the late submission. The read ticket reached its
 reserve. The original service and page were restored (32350). All six
-counts were zero before and after the verified stop. Booked time is
-2,990 minutes (32363). Rounds 31–33 remain conditional under 29820.
-Decision 32500 permits one signed notice and one same-origin wait for
+counts were zero before and after the verified stop (32363, 2,990 minutes).
+Round 31 stopped before submission. Rounds 32 and 33 verified the first
+automatic submission only. See the current-work limits and §21(3) above.
+Decisions 32500 and 34541 permit one signed notice and one same-origin wait for
 each of READY 1 and READY 4 per eligible round. Bind the original login,
 exact intent and request before waiting. Check the receiver, lease,
-authority and remaining time before one submission. Never poll, retry
-or renew a lease through a notice. Stop on uncertainty.
+authority and remaining time before one submission. The notice has its
+own 16-second total and eight-second signed lifetime (33240), subject
+to earlier limits. Never poll, retry or renew a lease through a notice.
+Stop on uncertainty.
 
 For unattended recovery distinguish R4's five autonomous contacts
 (6451–6465) from receipt-loss simulation (6176). Verify structured claims,
@@ -776,8 +786,16 @@ use, restore the original configuration and verify independently.
 The wiring is still offline. Reuse the original independent login witness
 (31044). Only if unavailable, 31104 permits one separate restricted
 read of the original login after verification of its independent basis.
-Verify uniqueness, validity, rollback and idle state. Share only the
-in-memory commitment and expiry. Under 31045 and 31103 the dedicated
+Verify uniqueness, validity, rollback, idle state and return. If the
+original witness is unavailable, 32644 permits one signed transfer of
+the commitment and expiry to the same trusted Web instance. After
+history verification, 34320 permits the custodian and independent
+verifier to attest separately once before login acceptance. A missing
+verified copy permits only the applicable original-site check for the
+SC161 registration (34430) or one journal commitment per independent
+source for SC174, SC175 and SC182 (34542). The offline reviews (34509,
+34546) do not establish real possession, absence or non-use.
+Under 31045 and 31103 the dedicated
 same-site page may replace the single load only if necessary. Require
 the same approved build, original login evidence, readiness and request
 list. Decision 31803 permits an inert page for that one load. Verify the
@@ -1704,6 +1722,11 @@ expiry, revocation and cap exhaustion. Stop only affected work.
 Use one time budget across database connections and transactions, sources,
 models, queue and Worker claims and renewals, independent approval, sealing,
 Web and PDF. Keep each workflow's parameters, rights and fees separate.
+Replay the incomplete observation in 34454 from timing evidence only.
+Test the socket deadline per send and receive against the full pair,
+both approvals, lease, read tickets and remaining write reserve (34489,
+34581). Keep actual stage starts separate from estimates and verify
+that switching authorization periods retains every historical debit.
 Replay 17060, 17070 and 17843–17845. Check client and database settings
 after setup, rollback and reuse. Verify the applicable Owner read limit
 (90 seconds in this case), the other roles' 70 seconds and unchanged
@@ -1914,8 +1937,11 @@ and actual change. Discard temporary correlation state at expiry.
 Retain the same first choice after the pause in 10447 and the changed
 one after resumption (10458). Both connected. Compare dial failures
 in 7788, 7851, 8755, 8889 and 10406 separately, controlling for address,
-role, version, wait and service state. Separate driver and connection evidence before
-wrapping or cleanup. Cross-check authorized
+role, version, wait and service state. Preserve the first operation and
+reason across session, child, parent and filtered supervisor output
+(34162, 34545), including non-queue exits and later pipe errors.
+Separate driver and connection evidence before wrapping or cleanup.
+Cross-check authorized
 server and proxy observations only within their coverage and retention.
 Separate local maintenance and receiver paths from browser traffic and
 cloud service or Worker connections. For each authorized observation

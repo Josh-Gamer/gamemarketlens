@@ -26,6 +26,7 @@ from game_market_intel.storage.postgresql.standing_history import Interval
 from .render_credential import Entry, _open, current
 from .standing_control import Controller, Intent, Verified
 from .standing_inventory import Evidence, Inventory, Startup, Unobserved, _pin
+from .standing_observation import Failure, validated
 from .standing_render import Plan, Reader
 
 
@@ -75,7 +76,9 @@ class Review:
             or self.root != digest(str(home))
             or (home / "authority").is_symlink()
             or (home / "authority").read_bytes()
-            != Inventory.identity(self.decision, self.service).encode("ascii")
+            != Inventory.segment(
+                home, self.decision, self.service, plan.retained
+            ).root.encode("ascii")
             or self.service != t.service
             or self.saved is not None
             and self.saved.scope.service != t.service
@@ -277,6 +280,8 @@ class ReceiverFailure:
     line: int | None = None
     queue: tuple[str, str] | None = None
     queue_cause: tuple[str, str] | None = None
+    observation: Failure | None = None
+    rule: str | None = None
 
 
 class ReceiverStopped(Unobserved):
@@ -360,6 +365,12 @@ class Session:
                 reasons = ("other",)
             first = ReceiverFailure(stage, reasons)
             self._first_failure = first
+            if type(error) is Unobserved:
+                first = replace(
+                    first,
+                    observation=validated(error.observation),
+                    rule=error.schedule_rule(),
+                )
             if stage == "receive":
                 try:
                     from .standing_queue import queue_cause, queue_failure

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from uuid import UUID
 
 from game_market_intel.api.bff_standing_audit import AUDITED, Lane
-from game_market_intel.api.bff_standing_lanes import LANES
+from game_market_intel.api.bff_standing_lanes import LANES, WRITE_MARGIN
 from game_market_intel.api.bff_standing_monitor import Checked, Monitor, Pending
 from game_market_intel.api.bff_standing_observer import Installation, Trigger
 from game_market_intel.api.bff_standing_watch import Work
@@ -27,13 +27,13 @@ from game_market_intel.storage.postgresql.standing_history import Interval, Unse
 from . import standing_tasks
 from .database_diagnostics import Denied
 from .standing_inventory import (
-    SAMPLE_SECONDS,
     Evidence,
     Phase,
     Target,
     Unobserved,
     _pin,
 )
+from .standing_observation import CONTINUATION, budget
 from .standing_render import Plan, Reader
 
 _RESERVES = ("access_ticket_reserve", "access_tx_reserve")
@@ -207,10 +207,15 @@ class Controller:
         else:
             yield False
 
+    def _live(self, lane: Lane, key: str, phase: Phase) -> bool:
+        if type(self.reader) is Reader:
+            return self.reader.require_current(lane, key, phase)
+        return self.reader.current(lane, key, phase)
+
     def _before(self, intent: Intent, view: Interval, key: str) -> bool:
         with self._boundary(intent, view) as paired:
-            return (paired or self.authorized(intent, view) is True) and (
-                self.reader.current(intent.lane, key, "before")
+            return (paired or self.authorized(intent, view) is True) and self._live(
+                intent.lane, key, "before"
             )
 
     def _target(self) -> tuple[Installation, Target]:
@@ -235,8 +240,18 @@ class Controller:
         candidate = self._candidate(ledger=ledger)
         return candidate[0] if candidate else None
 
+    @staticmethod
+    def _start_limit(b: Installation, deadline: datetime, lease: datetime) -> datetime:
+        margin = IGDB_SOURCE_SECONDS
+        if budget(b.cycle) is CONTINUATION:
+            margin = max(margin, WRITE_MARGIN)
+        return min(deadline, lease) - timedelta(seconds=margin)
+
     def _candidate(
-        self, sampled: datetime | None = None, *, ledger: str | None = None
+        self,
+        sampled: datetime | None = None,
+        *,
+        ledger: str | None = None,
     ) -> tuple[Intent, datetime] | None:
         """Bind the latest start to this task and this lease, including slow checks."""
         phase = "binding"
@@ -286,9 +301,7 @@ class Controller:
                 reason = "authority"
             else:
                 lease = b.window.lease_end(sampled or at)
-                start_before = min(task.deadline, lease) - timedelta(
-                    seconds=IGDB_SOURCE_SECONDS
-                )
+                start_before = self._start_limit(b, task.deadline, lease)
                 checked = self.monitor.watch.now()
                 if at <= checked < start_before:
                     return intent, start_before
@@ -299,7 +312,9 @@ class Controller:
                 else:
                     reason = "lease_deadline"
             cause: tuple[str, str] | None = (reason, "Unobserved")
+            stopped = Unobserved()
         except Exception as error:
+            stopped = Unobserved.sanitized(error)
             cause = _access_cause(error)
             if cause is None:
                 if isinstance(error, OSError) or (
@@ -308,7 +323,6 @@ class Controller:
                     cause = ("read_failed", "Unobserved")
                 elif isinstance(error, (Unsettled, Unobserved)):
                     cause = (phase, "Unobserved")
-        stopped = Unobserved()
         if cause is not None:
             vars(stopped)["_queue_cause"] = cause
         raise stopped
@@ -408,12 +422,23 @@ class Controller:
             t.check(at)
             key = intent.key(b)
             self._prior(intent, previous)
+            # Read the opening ledger and its first task in one snapshot.
+            # This classifies the task only. The paired authorization below
+            # still requires both live readers before the exclusive claim.
             with watch.reader() as conn:
                 view = b.read(conn)
+                paired = (
+                    type(self.authorized) is OpeningAuthority
+                    and b.intake is not None
+                    and intent.ordinal == 1
+                    and intent.lane == "name"
+                    and view == self.authorized.opening
+                )
+                first = standing_tasks.read(conn, b, 1) if paired else None
             if (
                 view.commitment != intent.ledger
                 or view.next_slot(intent.lane, at) != intent.ordinal
-                or not self._before(intent, view, key)
+                or (not paired and not self._before(intent, view, key))
                 or self.reader.recorded(intent.lane, key, "after") is not None
             ):
                 raise Unobserved()
@@ -424,24 +449,56 @@ class Controller:
             # Resolve the previous scope before charging either deployment GET.
             prior = watch._check_prior_cycle(intent.ordinal, view)
             if b.intake is not None:
-                candidate = self._candidate(evidence.sampled if evidence else at)
-                if candidate is None or candidate[0] != intent:
-                    raise Unobserved()
+                sampled = evidence.sampled if evidence else at
+                if paired:
+                    now = watch.now()
+                    if (
+                        first is None
+                        or any(row.cycle == b.cycle for row in view.history)
+                        or first.received is not None
+                        or not first.submitted <= now < first.deadline
+                        or view.next_slot(intent.lane, now) != intent.ordinal
+                        or Intent(
+                            first.parent,
+                            first.login,
+                            first.intent,
+                            first.lane,
+                            first.ordinal,
+                            view.commitment,
+                        )
+                        != intent
+                    ):
+                        raise Unobserved.refused("binding")
+                    limit = self._start_limit(
+                        b, first.deadline, b.window.lease_end(sampled)
+                    )
+                    if not at <= now < limit:
+                        raise Unobserved.refused("turn")
+                    # Reusing a completed cut has no claim to trigger a guard.
+                    if evidence is not None and not self._before(intent, view, key):
+                        raise Unobserved.refused("activity")
+                else:
+                    candidate = self._candidate(sampled)
+                    if candidate is None or candidate[0] != intent:
+                        raise Unobserved()
+                    limit = candidate[1]
                 if evidence is None:
-                    with self._boundary(intent, view):
+                    with self._boundary(intent, view) as witnessed:
+                        if paired != witnessed:
+                            raise Unobserved.refused("binding")
                         evidence = self.reader.sample(
                             intent.lane,
                             key,
                             "before",
-                            start_before=candidate[1],
+                            start_before=limit,
                             reserve=lambda: self._guard_cut(
                                 intent, "before", spent + 1, reserve=True
                             ),
                         )
                 # A complete pair stays on the journal even if its last
                 # response arrived too late to compose a new offer.
-                if watch.now() >= candidate[1]:
-                    raise Unobserved()
+                if watch.now() >= limit:
+                    raise Unobserved.refused("turn")
             elif evidence is None:
                 evidence = self.reader.sample(intent.lane, key, "before")
             if evidence.sequence != spent + 1 or not self._fresh(evidence):
@@ -451,15 +508,16 @@ class Controller:
             work.check_predecessor(prior)
             self._match(intent, work, evidence)
             return work
-        except Exception:
-            pass
-        raise Unobserved()
+        except Exception as error:
+            stopped = Unobserved.sanitized(error)
+        raise stopped
 
     def _fresh(self, evidence: Evidence) -> bool:
         return (
             evidence.through
             <= self.monitor.watch.now()
-            < evidence.sampled + timedelta(seconds=SAMPLE_SECONDS)
+            < evidence.sampled
+            + timedelta(seconds=budget(self.reader.plan.target.cycle).sample)
         )
 
     def _match(self, intent: Intent, work: Work, cut: Evidence) -> None:
@@ -527,7 +585,7 @@ class Controller:
                     state.receipt.withdrawn
                     or state.receipt.stopped
                     or watch.now() < state.receipt.closed
-                    or not self.reader.current(intent.lane, key, "after")
+                    or not self._live(intent.lane, key, "after")
                 ):
                     raise Unobserved()
                 after = self.reader.sample(
@@ -555,6 +613,6 @@ class Controller:
             ):
                 raise Unobserved()
             return Verified(intent, work, state, before, after)
-        except Exception:
-            pass
-        raise Unobserved()
+        except Exception as error:
+            stopped = Unobserved.sanitized(error)
+        raise stopped

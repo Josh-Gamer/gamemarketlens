@@ -25,7 +25,7 @@ from tools import standing_choice_client as local
 
 
 def test_notice_wire() -> None:
-    assert tuple(ready.READY_CYCLES) == (31, 32, 33)
+    assert ready.READY_CYCLES == tuple(range(31, 40))
     private = Ed25519PrivateKey.generate()
     key = private.public_key()
     at = datetime(2030, 2, 1, tzinfo=UTC)
@@ -111,7 +111,7 @@ def _receipt(pair: Pair) -> str:
     )
 
 
-@pytest.mark.parametrize("cycle", [31, 33])
+@pytest.mark.parametrize("cycle", [31, 33, 34, 39])
 def test_ready_across_handoff(
     pair: Pair, monkeypatch: pytest.MonkeyPatch, cycle: int
 ) -> None:

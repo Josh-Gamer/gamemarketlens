@@ -22,18 +22,20 @@ import certifi
 
 from .standing_inventory import (
     _DEPLOYS,
-    SAMPLE_SECONDS,
     Evidence,
     Inventory,
     Lane,
     Phase,
+    Retained,
     Target,
     Unobserved,
 )
+from .standing_observation import LEGACY, Timer, budget
+from .standing_render_socket import configure
 
 _HOST = "api.render.com"
-SEND_SECONDS = 8
-RESPONSE_SECONDS = 14
+SEND_SECONDS = LEGACY.send
+RESPONSE_SECONDS = LEGACY.response
 _MAX = 131072
 
 
@@ -46,6 +48,7 @@ class Plan:
     permissions: str
     active: Callable[[Target, Lane, str, Phase], bool]
     turn_clock: Callable[[], datetime] | None = None
+    retained: Retained | None = None
 
 
 class Reader:
@@ -103,21 +106,27 @@ class Reader:
         if k is not None:
             k[:] = bytearray(len(k))
 
-    def _current(self, t: Target, lane: Lane, job: str, phase: Phase) -> bool:
+    def _current(
+        self, t: Target, lane: Lane, job: str, phase: Phase, timer: Timer | None = None
+    ) -> bool:
         p = self._plan
-        if self._key is None or t != p.target or self._allowed(p) is not True:
-            return False
-        granted = False
+        if self._key is None:
+            raise Unobserved.refused("closed", timer)
+        if t != p.target:
+            raise Unobserved.refused("binding", timer)
+        if self._allowed(p) is not True:
+            raise Unobserved.refused("approval", timer)
         proof = self._proof
         with proof() if proof is not None else nullcontext():
-            granted = p.active(t, lane, job, phase) is True
-        # A fresh task read can outlast the independent permission.
-        return (
-            granted
-            and self._proof is proof
-            and self._allowed(p) is True
-            and self._key is not None
-        )
+            if p.active(t, lane, job, phase) is not True:
+                raise Unobserved.refused("activity", timer)
+        if self._proof is not proof:
+            raise Unobserved.refused("binding", timer)
+        if self._allowed(p) is not True:
+            raise Unobserved.refused("recheck", timer)
+        if self._key is None:
+            raise Unobserved.refused("closed", timer)
+        return True
 
     @property
     def plan(self) -> Plan:
@@ -125,14 +134,24 @@ class Reader:
 
     def current(self, lane: Lane, job: str, phase: Phase) -> bool:
         """No API access. Also enforce the key and current local authority."""
+        try:
+            return self.require_current(lane, job, phase)
+        except Exception:
+            return False
+
+    def require_current(self, lane: Lane, job: str, phase: Phase) -> bool:
         target = self._plan.target
         try:
-            if self._current(target, lane, job, phase):
-                target.check(self._clock())
-                return True
-        except Exception:
-            pass
-        return False
+            if not self._current(target, lane, job, phase):
+                raise Unobserved.refused("activity")
+            now = self._clock()
+            if now >= target.until:
+                raise Unobserved.refused("target")
+            target.check(now)
+            return True
+        except Exception as error:
+            stopped = Unobserved.sanitized(error)
+        raise stopped
 
     def journal(self) -> Inventory:
         """The journal remains locally readable after the key is cleared."""
@@ -143,7 +162,13 @@ class Reader:
         p = self._plan
         t = p.target
         return Inventory(
-            p.directory, t.decision, t.service, self._current, self._clock, offline
+            p.directory,
+            t.decision,
+            t.service,
+            self._current,
+            self._clock,
+            offline,
+            p.retained,
         )
 
     def recorded(self, lane: Lane, job: str, phase: Phase) -> Evidence | None:
@@ -160,14 +185,19 @@ class Reader:
         reserve: Callable[[], None] | None = None,
     ) -> Evidence:
         p, t = self._plan, self._plan.target
-        deadline = monotonic() + SAMPLE_SECONDS
+        begin = monotonic()
+        limits = budget(t.cycle)
+        deadline = begin + limits.sample
+        timer = Timer(begin, deadline, begin)
 
         def check_turn() -> None:
             if phase == "before" and p.turn_clock is not None:
-                if start_before is None or p.turn_clock() >= start_before:
-                    raise Unobserved()
+                if start_before is None:
+                    raise Unobserved.refused("binding", timer)
+                if p.turn_clock() >= start_before:
+                    raise Unobserved.refused("turn_clock", timer)
             if start_before is not None and self._clock() >= start_before:
-                raise Unobserved()
+                raise Unobserved.refused("turn", timer)
 
         def claim() -> None:
             check_turn()
@@ -176,29 +206,38 @@ class Reader:
                 check_turn()
 
         def fetch(path: str) -> bytes:
-            if monotonic() >= deadline or path not in (
-                t.path(_DEPLOYS),
-                t.path("instances"),
-            ):
+            if path not in (t.path(_DEPLOYS), t.path("instances")):
                 raise Unobserved()
+            timer.step("context", "deploy" if path == t.path(_DEPLOYS) else "instance")
             check_turn()
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
             ctx.minimum_version = ssl.TLSVersion.TLSv1_2
             ctx.load_verify_locations(cafile=certifi.where())
-            link = HTTPSConnection(_HOST, timeout=SEND_SECONDS, context=ctx)
-            link.set_debuglevel(0)
+            configure(ctx, timer.remaining, started=timer.sending)
             started = monotonic()
+            now = self._clock()
+            timer.restrict("target", started + (t.until - now).total_seconds())
+            if start_before is not None:
+                if p.turn_clock is not None and phase == "before":
+                    now = max(now, p.turn_clock())
+                timer.restrict("turn", started + (start_before - now).total_seconds())
+            group = timer.limit, timer.end
+            timer.step("connect")
+            timer.restrict("send", started + limits.send)
+            link = HTTPSConnection(_HOST, timeout=timer.remaining(), context=ctx)
+            link.set_debuglevel(0)
             try:
                 link.connect()
-                if not self._current(t, lane, job, phase) or self._key is None:
-                    raise Unobserved()
+                timer.remaining()
+                timer.step("authority")
+                if not self._current(t, lane, job, phase, timer) or self._key is None:
+                    raise Unobserved.refused("closed", timer)
                 t.check(self._clock())
-                if (
-                    monotonic() >= min(deadline, started + SEND_SECONDS)
-                    or link.sock is None
-                ):
+                if link.sock is None:
                     raise Unobserved()
                 check_turn()
+                timer.remaining()
+                timer.step("send")
                 link.request(
                     "GET",
                     path,
@@ -210,7 +249,12 @@ class Reader:
                         "Authorization": b"Bearer " + bytes(self._key),
                     },
                 )
+                timer.remaining()
+                timer.step("head")
+                timer.limit, timer.end = group
+                timer.restrict("response", started + limits.response)
                 with link.getresponse() as r:
+                    timer.remaining()
                     size = r.getheader("Content-Length")
                     if (
                         r.status != 200
@@ -226,26 +270,31 @@ class Reader:
                         or r.getheader("Age", "0") != "0"
                     ):
                         raise Unobserved()
+                    timer.step("body")
                     data = r.read(_MAX + 1)
-                    if (
-                        len(data) > _MAX
-                        or size is not None
-                        and len(data) != int(size)
-                        or monotonic() - started > RESPONSE_SECONDS
-                    ):
+                    timer.remaining()
+                    if len(data) > _MAX or size is not None and len(data) != int(size):
                         raise Unobserved()
-                    return data
+            except Exception as error:
+                timer.finish(error)
+                raise
             finally:
+                if timer.failure is None:
+                    timer.step("close")
                 link.close()
+            timer.step("verify")
+            timer.limit, timer.end = group
+            return data
 
         def live() -> bool:
             check_turn()
-            return (
-                self._key is not None
-                and self._allowed(p) is True
-                and self._key is not None
-                and monotonic() < deadline
-            )
+            if self._key is None:
+                raise Unobserved.refused("closed", timer)
+            if self._allowed(p) is not True or self._key is None:
+                raise Unobserved.refused("recheck", timer)
+            if monotonic() >= deadline:
+                raise Unobserved.refused("sample", timer)
+            return True
 
         try:
             paired = (
@@ -256,7 +305,13 @@ class Reader:
                 and phase == "before"
             )
             return Inventory(
-                p.directory, t.decision, t.service, self._current, self._clock, fetch
+                p.directory,
+                t.decision,
+                t.service,
+                lambda t, kind, key, step: self._current(t, kind, key, step, timer),
+                self._clock,
+                fetch,
+                p.retained,
             )._sample(
                 t,
                 lane,
@@ -264,7 +319,9 @@ class Reader:
                 phase,
                 before_claim=claim,
                 local_guard=live if paired else None,
+                timer=timer,
             )
-        except Exception:
+        except Exception as error:
+            stopped = Unobserved.sanitized(error, timer)
             self.close()
-        raise Unobserved()
+        raise stopped

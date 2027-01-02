@@ -25,6 +25,7 @@ else:
     "fault",
     [
         "ok",
+        "claim",
         "first",
         "skip",
         "twice",
@@ -60,6 +61,8 @@ def test_opening_requires_one_fresh_approval_before_each_send(
     handoff = 1 if fault == "first" else 2
 
     def active(*_: object) -> bool:
+        if fault == "claim" and not link.connect.call_count:
+            return True  # Skipped the paired check before claiming.
         # An earlier successful check cannot cover a broken TLS handoff.
         if link.connect.call_count != handoff or link.request.call_count == handoff:
             return authority(intent, view)
@@ -89,13 +92,17 @@ def test_opening_requires_one_fresh_approval_before_each_send(
                 intent, lambda cut: replace(r.compose(cut), parent=intent.parent)
             )
             assert work.parent == intent.parent and link.request.call_count == 2
-            # Entry, queue candidate, inventory claim, two sends and completion.
-            assert grant.call_count == 6
+            # One paired claim, two independent sends and completion.
+            assert grant.call_count == 4
         else:
             with pytest.raises(Unobserved):
                 control.prepare(intent, r.compose)
-            assert link.connect.call_count == handoff
-            assert link.request.call_count == handoff - 1
+            if fault == "claim":
+                assert not link.connect.called and not link.request.called
+                assert not (plan.directory / "1.start").exists()
+            else:
+                assert link.connect.call_count == handoff
+                assert link.request.call_count == handoff - 1
             assert not (plan.directory / "1.done").exists()
     finally:
         reader.close()
@@ -119,8 +126,12 @@ def test_exception_discards_approval_and_releases_reader(
     reader = Reader(plan, KEY, lambda p: p is plan, lambda: r.clock)
     control = Controller(r.monitor, reader, authority)
     try:
-        assert not control._before(intent, view, key)  # Exception after approval.
-        assert not control._before(intent, view, key)  # Missing new approval.
+        # The internal path now reports the rejection to the controller.
+        with pytest.raises(Unobserved):
+            control._before(intent, view, key)  # Exception after approval.
+        with pytest.raises(Unobserved):
+            control._before(intent, view, key)  # Missing new approval.
         assert control._before(intent, view, key)  # Independent new approval.
+        assert action.call_count == 3
     finally:
         reader.close()

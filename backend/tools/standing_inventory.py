@@ -13,18 +13,49 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal, NamedTuple, Protocol
 from urllib.parse import urlencode
 
 from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.research_reports.model_recovery import canonical_sha256 as digest
 from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE
 
+from .standing_observation import (
+    CONTINUATION,
+    LEGACY,
+    Failure,
+    Timer,
+    budget,
+    validated,
+)
+
 type Phase = Literal["before", "after"]
 type Lane = Literal["name", "identity", "profile", "prepared", "web", "pdf"]
 type Fetch = Callable[[str], bytes]
 
-SAMPLE_SECONDS = 30
+if TYPE_CHECKING:
+    from game_market_intel.api.bff_standing_observer import Installation
+    from game_market_intel.storage.postgresql.standing_history import Interval
+
+
+class Retained(Protocol):
+    """The independently pinned hold, never a completed observation."""
+
+    def verify(
+        self, directory: Path, decision: str, service: str
+    ) -> tuple[str, int]: ...
+
+    def verify_prior(
+        self, binding: Installation, previous: Interval, target: Target, directory: Path
+    ) -> Path: ...
+
+
+class Segment(NamedTuple):
+    root: str
+    held: int
+
+
+SAMPLE_SECONDS = LEGACY.sample
 _ALLOWED = (
     "created",
     "queued",
@@ -40,6 +71,42 @@ _CYCLE_DIGITS = len(str(MAX_CYCLE))
 
 class Unobserved(Exception):
     """Insufficient evidence. Stop the affected request, never retry in place."""
+
+    observation: Failure | None = None
+
+    @staticmethod
+    def refused(reason: str, timer: Timer | None = None) -> Unobserved:
+        error = Unobserved()
+        operation = "pair" if timer is None else timer.operation
+        stage = "authority" if timer is None else timer.stage
+        error.observation = validated(Failure(operation, stage, reason))
+        return error
+
+    def schedule_rule(self) -> str | None:
+        fields = vars(self)
+        code = fields.get("code", fields.get("gml_rule"))
+        rule = fields.get("gml_rule", code)
+        if (
+            type(code) is str
+            and type(rule) is str
+            and code == rule
+            and code in ("sch_schedule_match", "sch_opening_arm")
+        ):
+            return code
+        return None
+
+    @staticmethod
+    def sanitized(error: Exception, timer: Timer | None = None) -> Unobserved:
+        """Copy only closed labels. Raise outside the handler to drop context."""
+        stopped = Unobserved()
+        if type(error) is Unobserved:
+            stopped.observation = validated(error.observation)
+            if (rule := error.schedule_rule()) is not None:
+                vars(stopped).update(code=rule, gml_rule=rule)
+        if timer is not None:
+            timer.finish(error)
+            stopped.observation = validated(timer.failure) or stopped.observation
+        return stopped
 
 
 def _pin(text: str) -> bool:
@@ -258,17 +325,32 @@ class Inventory:
     current: Callable[[Target, Lane, str, Phase], bool]
     now: Callable[[], datetime]
     fetch: Fetch
+    retained: Retained | None = None
 
     @staticmethod
     def identity(decision: str, service: str) -> str:
         return digest(["standing-inventory-v1", decision, service, _MAX_PAIRS])
 
+    @classmethod
+    def segment(
+        cls, home: Path, decision: str, service: str, retained: Retained | None
+    ) -> Segment:
+        original = cls.identity(decision, service)
+        if retained is None:
+            return Segment(original, 0)
+        root, held = retained.verify(home, decision, service)
+        if not _pin(root) or root == original or type(held) is not int or held != 1:
+            raise Unobserved()
+        return Segment(root, held)
+
     def _history(
         self,
-    ) -> tuple[list[tuple[str, Evidence | None]], dict[int, tuple[str, str]]]:
+    ) -> tuple[list[tuple[str, Evidence | None]], dict[int, tuple[str, str]], Segment]:
         """Read only complete cuts from the protected controller directory."""
         home = self.directory
-        root = self.identity(self.decision, self.service)
+        segment = self.segment(home, self.decision, self.service, self.retained)
+        root = segment.root
+        window = CONTINUATION if segment.held else LEGACY
         if (
             home.is_symlink()
             or home.is_junction()
@@ -312,6 +394,7 @@ class Inventory:
                     len(cycle) > _CYCLE_DIGITS
                     or re.fullmatch("[1-9][0-9]*", cycle) is None
                     or not 2 <= int(cycle) <= MAX_CYCLE
+                    or budget(int(cycle)) != window
                     or int(cycle) >= 4
                     and any(old != int(cycle) for old in anchors)
                     or not _pin(witness)
@@ -333,7 +416,7 @@ class Inventory:
                 or binding != digest([root, n, prior, proof, start, end, *anchor])
                 or not timedelta()
                 <= item.through - item.sampled
-                < timedelta(seconds=SAMPLE_SECONDS)
+                < timedelta(seconds=window.sample)
                 or rows
                 and rows[-1][1] is not None
                 and rows[-1][1].through > item.sampled
@@ -343,18 +426,21 @@ class Inventory:
             previous = prior
         if (
             len(list(home.iterdir())) != 1 + 3 * len(rows)
+            or len(rows) + segment.held > _MAX_PAIRS
             or len(rows) % 2
             and rows[-1][1] is None
         ):
             raise Unobserved()
-        return rows, anchors
+        return rows, anchors, segment
 
     def _bound(
         self, target: Target
-    ) -> tuple[list[tuple[str, Evidence | None]], str | None]:
-        rows, anchors = self._history()
+    ) -> tuple[list[tuple[str, Evidence | None]], str | None, Segment]:
+        rows, anchors, segment = self._history()
         # An already provisioned journal cannot change modes on restart.
         if rows and bool(anchors) != isinstance(target.created, Startup):
+            raise Unobserved()
+        if (budget(target.cycle) is CONTINUATION) != bool(segment.held):
             raise Unobserved()
         if target.cycle < max(anchors, default=2):
             raise Unobserved()
@@ -364,10 +450,15 @@ class Inventory:
         previous = anchors.get(target.cycle)
         if previous is not None and previous[0] != target.witness():
             raise Unobserved()
-        return rows, previous[1] if previous else None
+        return rows, previous[1] if previous else None, segment
+
+    def charged_pairs(self) -> int:
+        """Include the permanent debit without inventing a local sequence."""
+        rows, _, segment = self._history()
+        return len(rows) + segment.held
 
     def debits(self) -> int:
-        """Count complete pairs of reads, including earlier journal formats."""
+        """Local sequence for matching the business ledger and its cuts."""
         try:
             return len(self._history()[0])
         except Exception:
@@ -471,10 +562,14 @@ class Inventory:
             elif verified:
                 raise Unobserved()
 
-            rows, anchors = self._bound(previous or target)
+            # An empty continuation starts on the new target, even when
+            # the last stopped scope used the original segment.
+            reference = previous if previous is not None and verified else target
+            rows, anchors, segment = self._bound(reference)
+            charged = segment.held + len(rows)
             if (
                 len(rows) != 2 * len(verified)
-                or len(rows) + 2 * planned > _MAX_PAIRS
+                or charged + 2 * planned > _MAX_PAIRS
                 or rows
                 and bool(anchors) != isinstance(target.created, Startup)
             ):
@@ -501,7 +596,7 @@ class Inventory:
                         raise Unobserved()
                     previous.check(cut.sampled)
                     previous.check(cut.through)
-            return 2 * (_MAX_PAIRS - len(rows))
+            return 2 * (_MAX_PAIRS - charged)
         except Exception:
             pass
         raise Unobserved()
@@ -538,7 +633,7 @@ class Inventory:
         """No network, no authority. Reconcile loss of a local acknowledgement."""
         try:
             event = digest([self._pair(t, lane, job, phase), phase])
-            rows, _ = self._bound(t)
+            rows, _, _ = self._bound(t)
             for prior, item in rows:
                 if prior == event:
                     if item is None:
@@ -562,12 +657,11 @@ class Inventory:
         begin: datetime,
         before_claim: Callable[[], None] | None,
     ) -> tuple[int, str | None]:
-        root = self.identity(self.decision, self.service)
-        rows, anchor = self._bound(t)
+        rows, anchor, segment = self._bound(t)
         n = len(rows) + 1
-        previous = rows[-1][0] if rows else root
+        previous = rows[-1][0] if rows else segment.root
         if (
-            n > _MAX_PAIRS
+            n + segment.held > _MAX_PAIRS
             or (phase == "before") != (n % 2 == 1)
             or n % 2 == 0
             and previous != digest([pair, "before"])
@@ -579,7 +673,7 @@ class Inventory:
         if before_claim is not None:
             before_claim()
         # Exclusive creation wins. Torn or competing markers stop the journal.
-        _mark(self.directory / (event + ".event"), digest([root, n, previous]))
+        _mark(self.directory / (event + ".event"), digest([segment.root, n, previous]))
         _mark(self.directory / f"{n}.start", event)
         return n, anchor
 
@@ -605,6 +699,7 @@ class Inventory:
         *,
         before_claim: Callable[[], None] | None,
         local_guard: Callable[[], bool] | None,
+        timer: Timer | None = None,
     ) -> Evidence:
         """Only the TLS reader can supply a separate connection guard.
 
@@ -626,18 +721,25 @@ class Inventory:
                     raise Unobserved()
                 now = self.now()
                 t.check(now)
-                if now < last or now - begin >= timedelta(seconds=SAMPLE_SECONDS):
-                    raise Unobserved()
+                if now < last:
+                    raise Unobserved.refused("turn_clock", timer)
+                if now - begin >= timedelta(seconds=budget(t.cycle).sample):
+                    raise Unobserved.refused("sample", timer)
                 last = now
                 return now
 
             check()
+            if timer is not None:
+                timer.step("claim")
             event = digest([pair, phase])
             slot, anchor = self._claim(t, event, pair, phase, begin, before_claim)
             check(local=True)
-            live, start, finish = _live(self.fetch(t.path(_DEPLOYS)), t, begin)
+            deployment = self.fetch(t.path(_DEPLOYS))
+            live, start, finish = _live(deployment, t, begin)
             check(local=True)
             ready = _ready(self.fetch(t.path("instances")), t, start, finish)
+            if timer is not None:
+                timer.step("confirm", "pair")
             # Only local validation and hashing separate this timestamp from
             # the full post-response approval below.
             end = check(local=True)
@@ -664,14 +766,22 @@ class Inventory:
                 ]
             )
             check()
-            root = self.identity(self.decision, self.service)
+            if timer is not None:
+                timer.step("record")
+            root = self.segment(
+                self.directory, self.decision, self.service, self.retained
+            ).root
             fields = (stamp, begin.isoformat(), end.isoformat(), *extra)
             mark = digest([root, slot, event, *fields])
             _mark(self.directory / f"{slot}.done", "|".join((*fields, mark)))
+            if timer is not None:
+                timer.step("readback")
             item = Evidence(begin, end, slot, stamp)
             if self.recorded(t, lane, job, phase) != item:
                 raise Unobserved()
+            if timer is not None:
+                timer.finish()
             return item
-        except Exception:
-            pass
-        raise Unobserved()
+        except Exception as error:
+            stopped = Unobserved.sanitized(error, timer)
+        raise stopped

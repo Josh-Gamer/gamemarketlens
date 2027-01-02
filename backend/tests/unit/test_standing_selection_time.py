@@ -26,7 +26,7 @@ from game_market_intel.research_reports.model_recovery import canonical_sha256 a
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 
-@pytest.mark.parametrize("cycle", [23, 34, True, 24.0, 28.0])
+@pytest.mark.parametrize("cycle", [23, 40, True, 24.0, 28.0, 34.0])
 def test_restricted_cycle(cycle: int) -> None:
     with pytest.raises(ValueError, match="selection cycle"):
         selection_login("a", "b", "c", "d", cycle)
@@ -41,6 +41,8 @@ def test_restricted_cycle(cycle: int) -> None:
         (3, 27, SC189),
         (1, 28, SC189),
         (3, 33, SC189),
+        (1, 34, SC189),
+        (3, 39, SC189),
     ],
 )
 @pytest.mark.parametrize(

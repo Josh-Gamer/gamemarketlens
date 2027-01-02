@@ -13,10 +13,10 @@ from game_market_intel.daily_product_usage import require_utc
 from game_market_intel.services.experiment_turn import Unconfirmed
 
 from .bff_choice_presence import SIGNED_SECONDS
-from .bff_tenth_wait import SUCCESSOR_CYCLES
+from .bff_tenth_wait import CONTINUATION_CYCLES, SUCCESSOR_CYCLES
 
 # Decision 32500 narrows 29820. Each actual round still needs its own approval.
-READY_CYCLES = tuple(n for n in SUCCESSOR_CYCLES if 31 <= n <= 33)
+READY_CYCLES = (*(n for n in SUCCESSOR_CYCLES if n >= 31), *CONTINUATION_CYCLES)
 PREFIX = b"gml-choice-ready-v1."
 
 

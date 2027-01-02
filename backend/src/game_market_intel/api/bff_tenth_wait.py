@@ -19,10 +19,14 @@ SELECTION_PROFILES = (SC188, SC189)
 FORMAT = "standing-choice-z10-v1"
 WAIT_SECONDS = 180
 SELECTION_SECONDS = 600
-# Decision 29820. Eligibility to bind a choice never activates a round.
+# Frozen 29820 bounds are also used to verify the historical bookings.
 _LEGACY_SELECTION = range(24, 28)
 SUCCESSOR_CYCLES = range(_LEGACY_SELECTION.stop, 34)
-_SELECTION_CYCLES = (*_LEGACY_SELECTION, *SUCCESSOR_CYCLES)
+# 34450 and 34541 extend protocol eligibility only. Each round still needs
+# its own signed grant, installation, session and remaining actual budget.
+CONTINUATION_CYCLES = range(SUCCESSOR_CYCLES.stop, 40)
+_READBACK_CYCLES = (*SUCCESSOR_CYCLES, *CONTINUATION_CYCLES)
+_SELECTION_CYCLES = (*_LEGACY_SELECTION, *_READBACK_CYCLES)
 
 
 def selection_login(
@@ -86,7 +90,7 @@ class TenthWait:
         return any(
             self.login
             == selection_login(self.plan, self.first, self.third, original, cycle)
-            for cycle in SUCCESSOR_CYCLES
+            for cycle in _READBACK_CYCLES
         )
 
     def requires_ready(self, session: UUID, contract: str) -> bool:

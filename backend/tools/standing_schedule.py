@@ -220,7 +220,12 @@ class Cycle:
         watch = replace(self.watch, prior_audit=self.predecessor)
         receiver = ClientReceiver(watch=watch, owner=owner, other=product_reader)
         plan = Plan(
-            self.admission.target, directory, review.pin(), self.active, watch.now
+            self.admission.target,
+            directory,
+            review.pin(),
+            self.active,
+            watch.now,
+            self.admission.retained_pair(),
         )
         review.check(plan, watch.now())
         if trusted(plan) is not True:

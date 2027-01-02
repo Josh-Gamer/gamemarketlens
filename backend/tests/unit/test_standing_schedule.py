@@ -423,6 +423,10 @@ def test_opening_reserves_a_full_turn_across_slow_checks(
     end = min(window.lease_end(r.at), r.task.deadline)
     latest = end - timedelta(seconds=IGDB_SOURCE_SECONDS)
     r.at = latest - timedelta(microseconds=2)
+    # Only advance() moves simulated time. Real certificate setup must not
+    # consume the two synthetic microseconds before the mocked connection.
+    monkeypatch.setattr("tools.standing_render.monotonic", lambda: 10.0)
+    monkeypatch.setattr("tools.standing_observation.monotonic", lambda: 10.0)
     last = next(row for row in reversed(r.head.history) if row.claimed)
     assert last.lane == "profile" or last.lane == "name"
     r.prior.return_value = AuditReceipt(

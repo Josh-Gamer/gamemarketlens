@@ -8,6 +8,7 @@ from game_market_intel.api import bff_standing_exchange as web
 from tools import (
     standing_control,
     standing_inventory,
+    standing_observation,
     standing_offer,
     standing_read_budget,
     standing_render,
@@ -22,8 +23,17 @@ def test_submission_and_observation_limits_agree() -> None:
     # Check the values actually loaded by each caller, including its private imports.
     assert vars(web)["WRITE_MARGIN"] == standing_read_budget.WRITE_MARGIN == 77
     assert (standing_render.SEND_SECONDS, standing_render.RESPONSE_SECONDS) == (8, 14)
-    for module in (standing_render, standing_offer, standing_control):
-        assert vars(module)["SAMPLE_SECONDS"] == standing_inventory.SAMPLE_SECONDS == 30
+    assert standing_inventory.SAMPLE_SECONDS == 30
+    for module in (
+        standing_render,
+        standing_offer,
+        standing_control,
+        standing_inventory,
+    ):
+        limits = vars(module)["budget"]
+        assert limits is standing_observation.budget
+        assert limits(33) == limits(40) == (8, 14, 30)
+        assert limits(34) == limits(39) == (16, 20, 60)
 
 
 def test_issue_at_most_180_seconds_only_for_new_standing_reads() -> None:
