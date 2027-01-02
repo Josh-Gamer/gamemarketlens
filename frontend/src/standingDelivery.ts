@@ -1,7 +1,7 @@
 import type { AccountSession } from "./accountSession";
 import type { ReadyOffer } from "./standingReady";
 import {
-  requireCurrent, sha256Hex, type ChoiceDeadline, type NameDeadline, type RelationStates, type RequestPermit
+  LEGACY_NAME_MS, requireCurrent, sha256Hex, type ChoiceDeadline, type NameDeadline, type RelationStates, type RequestPermit
 } from "./bffTransport";
 import { instant, keys, researchEnvelopeGuard } from "./bffWire";
 import {
@@ -136,7 +136,9 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
       const utcMs = Math.min(started + budget, sessionEnd, ...bounds.map(b => b.utcMs));
       return { utcMs, monotonicMs: Math.min(startTick + utcMs - started, ...bounds.map(b => b.monotonicMs)) };
     };
-    const original = received ? limit(180_000, received) : limit(120_000);
+    const original = received ? limit(received.nameWaitMs ?? LEGACY_NAME_MS, received) : limit(120_000);
+    // The longer offer wait does not extend display of the three field states.
+    const fieldEnd = limit(LEGACY_NAME_MS, original);
     const remaining = (end: ChoiceDeadline) => Math.min(end.utcMs - Date.now(), end.monotonicMs - performance.now());
     const current = (end = original) => !lifetime.signal.aborted && !signal?.aborted &&
       searches.get(account) === lifetime && account.snapshot().epoch === epoch &&
@@ -156,13 +158,15 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
     signal?.addEventListener("abort", close, { once: true });
     checkChoice?.signal.addEventListener("abort", close, { once: true });
     let selectionTimer: ReturnType<typeof setTimeout> | undefined;
+    const fieldTimer = states && remaining(fieldEnd) > 0 ? setTimeout(clearFields, remaining(fieldEnd)) : undefined;
+    if (fieldTimer === undefined) clearFields();
     const timer = setTimeout(() => {
-      clearFields();
       if (selectionTimer === undefined) close();
     }, remaining(original));
     lifetime.signal.addEventListener("abort", () => {
       clearFields();
       selections.clear();
+      clearTimeout(fieldTimer);
       clearTimeout(timer);
       clearTimeout(selectionTimer);
       signal?.removeEventListener("abort", close);
@@ -171,7 +175,7 @@ export function beginProfileSearch(account: AccountSession, signal?: AbortSignal
     }, { once: true });
     // A confirmed list can carry field states even when selection stays closed.
     const relations = states && { expires: fields.signal,
-      read: (owner: AccountSession) => owner === account && current() ? states : undefined };
+      read: (owner: AccountSession) => owner === account && current(fieldEnd) ? states : undefined };
     if (relations) offers.set(data, { owner: account, epoch, offer: { ...unavailable, relations, discard: close } });
     if (!challenge || !validChallenge(challenge) || !challenge.startsWith("0")) return;
     const seen = new Set<number>();

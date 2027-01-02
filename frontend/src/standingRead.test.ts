@@ -47,7 +47,7 @@ function profile(id: string) {
   });
 }
 async function setup(step: (call: Call, n: number) => Response | Promise<Response>,
-  seconds = 600, capability = "bound-v1", ready?: { mode: string }) {
+  seconds = 600, capability = "bound-v1", ready?: { mode: string; wait?: number }) {
   const calls: Call[] = [];
   const date = (ms: number) => new Date(Date.now() + ms).toISOString();
   const session = { session_id: randomUUID(), created_at: date(-1000), last_seen_at: date(0),
@@ -55,10 +55,10 @@ async function setup(step: (call: Call, n: number) => Response | Promise<Respons
   const pins = [first, third].map(input => createHash("sha256").update(JSON.stringify([
     "ordinary-name-search-v1", { ...input, mode: "name", platform: null, region: null, release_or_edition: null }
   ])).digest("hex"));
-  const hint = ["z10", "180", Date.now() / 1000 + seconds, ...pins].join(".");
+  const end = Date.now() / 1000 + seconds;
   vi.stubGlobal("fetch", async (path: string, init: RequestInit) => {
     if (path === "/api/v1/session") return ok({ authenticated: true, csrf_token: csrf, session }, {
-      "X-GML-Name-Wait": hint, "X-GML-Standing-Read": capability,
+      "X-GML-Name-Wait": ["z10", ready?.wait ?? 180, end, ...pins].join("."), "X-GML-Standing-Read": capability,
       ...(ready?.mode ? { "X-GML-Standing-Ready": ready.mode } : {})
     });
     const headers = new Headers(init.headers);
@@ -472,7 +472,8 @@ it("refuses wrong order, mismatched inputs and a foreign selection before a read
   expect(calls).toHaveLength(0);
 });
 
-it("starts the original transport timer only after readiness and keeps one key beyond the ready deadline", async () => {
+it.each([[180, 195_000, 27], [240, 255_000, 34]])(
+  "starts the %i s name budget after readiness and keeps one key through transport grace", async (wait, limit, count) => {
   const origin = Date.now();
   const { calls, transport, permit } = await setup(async ({ id }, n) => {
     if (n === 1) {
@@ -481,15 +482,37 @@ it("starts the original transport timer only after readiness and keeps one key b
     }
     if (n > 2) await new Promise(resolve => setTimeout(resolve, 8000));
     return response({ request: id, state: "registered" }, 202);
-  }, 600, "bound-v1", { mode: "pair-ms-v1" });
+  }, 600, "bound-v1", { mode: "pair-ms-v1", wait });
   const result = transport.request("search", guard, permit, { body: first });
   await vi.advanceTimersByTimeAsync(79_999);
   expect(calls).toHaveLength(1);
-  await vi.advanceTimersByTimeAsync(195_001);
+  await vi.advanceTimersByTimeAsync(limit + 1);
   expect(await result).toMatchObject({ ok: false, failure: { code: "response_timeout" } });
-  expect(calls).toHaveLength(27);
+  expect(calls).toHaveLength(count);
   expect(calls[0].id).toBe(calls[1].id);
   bound(calls.slice(1), search, first);
+});
+
+it.each([["", 240], ["pair-ms-v1", 210], ["pair-ms-v1", 241]] as const)(
+  "does not fall back to submission on incompatible READY %s and wait %i", async (mode, wait) => {
+    const { calls, transport, permit } = await setup(() => { throw Error("Unexpected request."); },
+      600, "bound-v1", { mode, wait });
+    expect((await transport.request("search", guard, permit, { body: first })).ok).toBe(false);
+    expect(calls).toHaveLength(0);
+  });
+
+it("withdraws a pending READY when the same login and names acquire a different wait", async () => {
+  const ready = { mode: "pair-ms-v1", wait: 180 };
+  const { account, calls, transport, permit } = await setup(() => new Promise<Response>(() => undefined),
+    600, "bound-v1", ready);
+  const result = transport.request("search", guard, permit, { body: first });
+  await vi.advanceTimersByTimeAsync(1000);
+  ready.wait = 240;
+  await account.check();
+  expect(calls[0].init.signal?.aborted).toBe(true);
+  expect((await result).ok).toBe(false);
+  expect((await transport.request("search", guard, account.lease(), { body: first })).ok).toBe(false);
+  expect(calls).toHaveLength(1);
 });
 
 it("rejects a changed login before dispatching a profile read", async () => {

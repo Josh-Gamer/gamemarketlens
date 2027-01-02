@@ -55,8 +55,13 @@ function relationStates(value: string | null, challenge: string): RelationStates
 
 export interface StudyReadingExpiry { utcMs: number; monotonicMs: number }
 export type ChoiceDeadline = Readonly<{ utcMs: number; monotonicMs: number }>;
+// The server selects the reviewed name budget for the installed login.
+export const LEGACY_NAME_MS = 180_000;
+const CONTINUATION_NAME_MS = 240_000;
+const NAME_REPLY_GRACE_MS = 15_000;
+type NameWaitMs = typeof LEGACY_NAME_MS | typeof CONTINUATION_NAME_MS;
 export type NameDeadline = ChoiceDeadline & {
-  scope: ChoiceDeadline; submitted?: ChoiceDeadline; bindChoice?: BindChoice;
+  scope: ChoiceDeadline; submitted?: ChoiceDeadline; bindChoice?: BindChoice; nameWaitMs?: NameWaitMs;
 };
 export type BffReply<T> = { ok: true; data: T; readingExpiry?: StudyReadingExpiry; warnings: BffWarning[];
   resultChallenge?: string;
@@ -376,6 +381,7 @@ export class BffTransport {
   // The wait alone never enables status reads. The service independently checks slot and authority.
   readonly #nameWaits = new WeakMap<SessionSummary, {
     pins: string[]; bound: boolean; continuity: AbortController; withdrawn?: true; pair?: ReadyPair;
+    nameWaitMs: NameWaitMs;
     utcMs: number; monotonicMs: number;
   }>();
 
@@ -388,7 +394,8 @@ export class BffTransport {
     const same = previous.session_id === next.session_id && previous.created_at === next.created_at &&
       previous.absolute_expires_at === next.absolute_expires_at &&
       prior.utcMs > Date.now() && prior.monotonicMs > performance.now();
-    if (same && prior.bound && current?.bound && !!prior.pair === !!current.pair &&
+    if (same && prior.bound && current?.bound && prior.nameWaitMs === current.nameWaitMs &&
+        !!prior.pair === !!current.pair &&
         current.pins.every((pin, i) => pin === prior.pins[i])) {
       current.continuity = prior.continuity;
       if (prior.pair) {
@@ -406,22 +413,28 @@ export class BffTransport {
   }
 
   #observeWait(session: SessionSummary, headers: Headers, started: number) {
-    const hint = /^z10\.180\.([1-9]\d{9})\.([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(
+    const hint = /^z10\.([1-9]\d{2})\.([1-9]\d{9})\.([0-9a-f]{64})\.([0-9a-f]{64})$/.exec(
       headers.get("X-GML-Name-Wait") ?? "");
     const ready = headers.get(READY_HEADER);
-    const invalid = !hint || hint[2] === hint[3] || hint.slice(2).includes("0".repeat(64));
-    if (invalid && ready === null) return;
-    const utcMs = Math.min(Number(hint?.[1]) * 1000,
+    const nameWaitMs = Number(hint?.[1]) * 1000;
+    const pins = hint?.slice(3) ?? [];
+    const invalid = !hint || pins[0] === pins[1] || pins.includes("0".repeat(64));
+    if (ready === null && !hint) return;
+    const utcMs = Math.min(Number(hint?.[2]) * 1000,
       Date.parse(session.idle_expires_at), Date.parse(session.absolute_expires_at));
     const monotonicMs = this.#cutoffTick(headers, started, utcMs);
     const bound = headers.get("X-GML-Standing-Read") === "bound-v1";
-    if (ready !== null && (invalid || !bound || ready !== READY_MODE || !(monotonicMs > performance.now()))) {
-      this.#nameWaits.set(session, { pins: [], utcMs: 0, monotonicMs: 0, bound: false,
+    // The new window requires both split reading and the READY protocol.
+    // An incompatible login must not silently fall back to a legacy POST.
+    if ((nameWaitMs !== LEGACY_NAME_MS && nameWaitMs !== CONTINUATION_NAME_MS) ||
+        ((ready !== null || nameWaitMs === CONTINUATION_NAME_MS) &&
+          (invalid || !bound || ready !== READY_MODE || !(monotonicMs > performance.now())))) {
+      this.#nameWaits.set(session, { pins: [], nameWaitMs: LEGACY_NAME_MS, utcMs: 0, monotonicMs: 0, bound: false,
         withdrawn: true, pair: new ReadyPair(), continuity: new AbortController() });
       return;
     }
-    if (hint && monotonicMs > performance.now()) this.#nameWaits.set(session, {
-      pins: hint.slice(2), utcMs, monotonicMs, continuity: new AbortController(), bound,
+    if (!invalid && monotonicMs > performance.now()) this.#nameWaits.set(session, {
+      pins, nameWaitMs, utcMs, monotonicMs, continuity: new AbortController(), bound,
       pair: ready === READY_MODE ? new ReadyPair() : undefined
     });
   }
@@ -531,7 +544,7 @@ export class BffTransport {
       // Tracked products include root, strategy and language under their server
       // 30-minute boundary. The extra 30 seconds only receives the final status;
       // it never extends execution, session authorization or a provider lease.
-      // The two approved names have up to 180 seconds including handoff and
+      // Both names use the installed login's wait including handoff and
       // confirmation. Sources share at most 120 seconds. The extra 15 seconds
       // allow response transport only and cannot extend either deadline.
       const session = operation === "search" || operation === "prepareTrial" ? permit.session?.() : null;
@@ -572,7 +585,7 @@ export class BffTransport {
       } };
       const deadline = operation === "panelStart" ? this.panelStartMs : operation === "panelRead" ? panelWait :
         productId !== undefined ? 1_830_000 : pairedReading ? 180_000 :
-        operation === "search" ? (left > 0 ? Math.min(195_000, left) : 135_000) :
+        operation === "search" ? (hint && left > 0 ? Math.min(hint.nameWaitMs + NAME_REPLY_GRACE_MS, left) : 135_000) :
         operation === "exactLookup" ? 135_000 : operation === "prepareTrial" ? 315_000 :
         operation === "continueEventReview" || operation === "valleyQuoteStudy" ? 600_000 :
         ["reportStrategy", "reportNews", "reportCommercial", "marketComparison"].includes(operation) ? 30_000 : maxResponse === REPORT ? 600_000 : 30_000;
@@ -670,6 +683,7 @@ export class BffTransport {
       return await dispatch((response, bytes): BffReply<T> => {
           // Capture complete receipt before parsing. Neither validation nor confirmation renews it.
           const until = hint && left > 0 ? {
+            nameWaitMs: hint.nameWaitMs,
             scope: { utcMs: hint.utcMs, monotonicMs: hint.monotonicMs },
             utcMs: Math.min(hint.utcMs, Date.now() + 120_000),
             monotonicMs: Math.min(hint.monotonicMs, performance.now() + 120_000)

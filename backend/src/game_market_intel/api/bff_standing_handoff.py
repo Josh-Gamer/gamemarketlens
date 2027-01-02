@@ -262,13 +262,12 @@ class ChoiceRelay:
             not isinstance(b, ServiceRound)
             or b.wait is None
             or not self.matches(owner, b.trial, b.build)
-            or not b.wait.matches(session, b.contract)
         ):
             return None
         with self._lock:
             end = min(expires, self._window.ends)
             if self._slot and self._last <= self._now() < min(end, self._until):
-                return b.wait.hint(int(end.timestamp()))
+                return b.wait.hint(int(end.timestamp()), session, b.contract)
         return None
 
     def supports_readback(self, owner: UUID, session: UUID) -> bool:
@@ -362,20 +361,21 @@ class ChoiceRelay:
             ):
                 self._stop()
 
-    def tenth_name(self, session: UUID, intent: str) -> bool:
-        """Verify the configured pair both at submission and at commit."""
+    def tenth_name(self, session: UUID, intent: str) -> int | None:
+        """Resolve the outer wait for the verified login and exact next name."""
         b = self._binding
         if not isinstance(b, ServiceRound) or b.wait is None:
-            return False
+            return None
         with self._lock:
+            seconds = b.wait.name_seconds(session, b.contract)
             if (
-                not b.wait.matches(session, b.contract)
+                seconds is None
                 or self._slot not in (1, 3)
                 or intent != (b.wait.first if self._slot == 1 else b.wait.third)
                 or not self._last <= self._now() < self._until
             ):
                 raise Unconfirmed()
-        return True
+        return seconds
 
     def _bind(self, window: Window, session: UUID) -> None:
         b = self._binding

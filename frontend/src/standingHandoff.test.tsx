@@ -557,24 +557,27 @@ it.each([
 
 const selectionStart = Date.UTC(2027, 0, 1);
 
-it("starts both field and choice limits at submission after an 80-second wait", async () => {
+it.each([[180_000, 145_000], [240_000, 145_000], [240_000, 205_000]] as const)(
+  "keeps field and choice limits separate for a %i ms wait and %i ms response", async (nameWaitMs, delay) => {
   vi.useFakeTimers({ now: selectionStart });
   try {
     const { data, input } = qualifiedList(products[0]);
     const { account } = await setup(() => { throw Error("No request expected."); });
     const deliver = beginProfileSearch(account);
     const at = (seconds: number) => ({ utcMs: selectionStart + seconds * 1000, monotonicMs: seconds * 1000 });
-    vi.advanceTimersByTime(80_000 + 145_000);
+    vi.advanceTimersByTime(80_000 + delay);
     const bindChoice = vi.fn(() => ({ confirmed() {} }));
     await deliver(data.matches, namePin, input.game_name, ["n", "n", "n"],
-      { ...at(345), submitted: at(80), scope: at(900), bindChoice }, at(800));
+      { ...at(80 + delay / 1000 + 120), submitted: at(80), scope: at(900), bindChoice, nameWaitMs }, at(800));
     const offer = orderedProfileFor(account, data.matches);
     expect(bindChoice).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(34_999);
-    expect(offer?.relations?.read(account)).toEqual(["n", "n", "n"]);
-    vi.advanceTimersByTime(1);
+    if (delay < 180_000) {
+      vi.advanceTimersByTime(180_000 - delay - 1);
+      expect(offer?.relations?.read(account)).toEqual(["n", "n", "n"]);
+      vi.advanceTimersByTime(1);
+    }
     expect(offer?.relations?.read(account)).toBeUndefined();
-    vi.advanceTimersByTime(419_999);
+    vi.advanceTimersByTime(600_000 - Math.max(180_000, delay) - 1);
     expect(offer?.rows).toHaveLength(1);
     vi.advanceTimersByTime(1);
     expect(offer?.closed.aborted).toBe(true);

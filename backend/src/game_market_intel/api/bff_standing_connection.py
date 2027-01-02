@@ -158,13 +158,18 @@ class StandingConnection:
         return self.audience == names.owner_pin(host.build, host.trial, owner)
 
     def tenth_wait(self, owner: UUID, request: GameIdentityMatchResolveRequest) -> bool:
+        return self.name_wait_seconds(owner, request) is not None
+
+    def name_wait_seconds(
+        self, owner: UUID, request: GameIdentityMatchResolveRequest
+    ) -> int | None:
         """Extend only observation time for the installed login and next intent."""
         from .bff_lookup_exchange import name_pin
 
         relay = self.controller.choice_relay
         host = self.controller.controller
         if relay is None or host.contract not in WAIT_PROFILES:
-            return False
+            return None
         proof = current_authorization()
         if (
             not self.intake
@@ -176,14 +181,15 @@ class StandingConnection:
         ):
             raise Unconfirmed()
         search = Search(mode="name", **request.model_dump())
-        if relay.tenth_name(proof.session, name_pin(search)) is not True:
-            return False
+        seconds = relay.tenth_name(proof.session, name_pin(search))
+        if seconds is None:
+            return None
         if search.language != "en" or any(
             v is not None
             for v in (search.platform, search.region, search.release_or_edition)
         ):
             raise Unconfirmed()
-        return True
+        return seconds
 
     def accompanied(
         self, use: Literal["identity", "image"], *, owner: UUID | None = None

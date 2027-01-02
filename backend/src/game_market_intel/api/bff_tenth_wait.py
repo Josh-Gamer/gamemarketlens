@@ -18,6 +18,7 @@ WAIT_PROFILES = (SC184, SC185, SC186, SC187, SC188, SC189)
 SELECTION_PROFILES = (SC188, SC189)
 FORMAT = "standing-choice-z10-v1"
 WAIT_SECONDS = 180
+CONTINUATION_WAIT_SECONDS = 240
 SELECTION_SECONDS = 600
 # Frozen 29820 bounds are also used to verify the historical bookings.
 _LEGACY_SELECTION = range(24, 28)
@@ -27,6 +28,13 @@ SUCCESSOR_CYCLES = range(_LEGACY_SELECTION.stop, 34)
 CONTINUATION_CYCLES = range(SUCCESSOR_CYCLES.stop, 40)
 _READBACK_CYCLES = (*SUCCESSOR_CYCLES, *CONTINUATION_CYCLES)
 _SELECTION_CYCLES = (*_LEGACY_SELECTION, *_READBACK_CYCLES)
+
+
+def wait_seconds(cycle: int) -> int:
+    """Only new continuations get the longer name wait, never source time."""
+    if type(cycle) is not int or cycle not in _SELECTION_CYCLES:
+        raise ValueError("Invalid wait cycle.")
+    return CONTINUATION_WAIT_SECONDS if cycle in CONTINUATION_CYCLES else WAIT_SECONDS
 
 
 def selection_login(
@@ -62,25 +70,33 @@ class TenthWait:
         ):
             raise ValueError("Invalid receiver wait configuration.")
 
-    def matches(self, session: UUID, contract: str) -> bool:
+    def name_seconds(self, session: UUID, contract: str) -> int | None:
         if type(session) is not UUID or not session.int:
-            return False
+            return None
         original = sha256(str(session).encode("ascii")).hexdigest()
-        legacy = digest(["standing-z10-wait-login-v1", self.plan, original])
-        return self.login == legacy or self.retains(session, contract)
+        if self.login == digest(["standing-z10-wait-login-v1", self.plan, original]):
+            return WAIT_SECONDS
+        cycle = self._selection_cycle(original, contract)
+        return None if cycle is None else wait_seconds(cycle)
+
+    def matches(self, session: UUID, contract: str) -> bool:
+        return self.name_seconds(session, contract) is not None
+
+    def _selection_cycle(self, original: str, contract: str) -> int | None:
+        if contract in SELECTION_PROFILES:
+            cycles = _SELECTION_CYCLES if contract == SC189 else _LEGACY_SELECTION
+            for cycle in cycles:
+                if self.login == selection_login(
+                    self.plan, self.first, self.third, original, cycle
+                ):
+                    return cycle
+        return None
 
     def retains(self, session: UUID, contract: str) -> bool:
         if type(session) is not UUID or not session.int:
             return False
-        if contract not in SELECTION_PROFILES:
-            return False
         original = sha256(str(session).encode("ascii")).hexdigest()
-        cycles = _SELECTION_CYCLES if contract == SC189 else _LEGACY_SELECTION
-        return any(
-            self.login
-            == selection_login(self.plan, self.first, self.third, original, n)
-            for n in cycles
-        )
+        return self._selection_cycle(original, contract) is not None
 
     def supports_readback(self, session: UUID, contract: str) -> bool:
         """Only a successor's installed login can opt into a split response."""
@@ -111,5 +127,8 @@ class TenthWait:
         fields = [FORMAT, receiver, self.first, self.third, self.login]
         return digest(fields)
 
-    def hint(self, until: int) -> str:
-        return f"z10.{WAIT_SECONDS}.{until}.{self.first}.{self.third}"
+    def hint(self, until: int, session: UUID, contract: str) -> str | None:
+        seconds = self.name_seconds(session, contract)
+        if seconds is None:
+            return None
+        return f"z10.{seconds}.{until}.{self.first}.{self.third}"

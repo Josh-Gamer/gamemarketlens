@@ -37,7 +37,6 @@ from game_market_intel.api.bff_selected_product_identity import (
 from game_market_intel.api.bff_standing_connection import StandingConnection
 from game_market_intel.api.bff_standing_preparation import Preparation
 from game_market_intel.api.bff_standing_wait import WaitBudget
-from game_market_intel.api.bff_tenth_wait import WAIT_SECONDS
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import (
     IGDB_SOURCE_SECONDS,
@@ -269,8 +268,13 @@ class BffTrialResearch:
                     partial(self.admission.permissions, owner)
                 )
                 stage = "offer"
-                extended = serial.tenth_wait(owner, request) is True
-                offer_deadline = started + WAIT_SECONDS if extended else source_deadline
+                wait_seconds = serial.name_wait_seconds(owner, request)
+                extended = wait_seconds is not None
+                offer_deadline = (
+                    started + wait_seconds
+                    if wait_seconds is not None
+                    else source_deadline
+                )
                 handoff = await await_worker(
                     partial(
                         serial.stage,
@@ -324,7 +328,7 @@ class BffTrialResearch:
             waiting_for_offer = False
             if extended:
                 # Pin once for admission, both providers and aliases. No source
-                # inherits 180 seconds, and a slow offer cannot reset the clock.
+                # inherits the offer window or resets the shared source clock.
                 now = before.time()
                 source_deadline = min(
                     offer_deadline,

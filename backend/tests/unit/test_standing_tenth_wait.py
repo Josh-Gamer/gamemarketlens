@@ -139,15 +139,28 @@ def test_original_session_hint_before_heartbeat_and_no_authority(
         end = int(b.window.ends.timestamp())
         assert read(first) is None
         ready = True
-        assert read(first, bound=split) == f"z10.180.{end}.{wait.first}.{wait.third}"
+        seconds = 240 if cycle in (34, 39) else 180
+        assert read(first, bound=split) == (
+            f"z10.{seconds}.{end}.{wait.first}.{wait.third}"
+        )
         assert read(other) is None and read(foreign) is None
         assert not relay.waiting_allowed()
         receiver.close()
         assert read(first) is None
 
 
-def _install(run: Run, ordinal: int, contract: str) -> ChoiceRelay:
+def _install(
+    run: Run, ordinal: int, contract: str, cycle: int | None = None
+) -> ChoiceRelay:
+    from game_market_intel.api.bff_tenth_wait import selection_login
+
     b = _service(run.owner, run.session.session, run.trial, run.now, run.host.build)
+    if cycle is not None:
+        assert b.wait is not None
+        w = b.wait
+        original = sha256(str(run.session.session).encode("ascii")).hexdigest()
+        login = selection_login(w.plan, w.first, w.third, original, cycle)
+        b = replace(b, contract=contract, wait=replace(w, login=login))
     run.host.contract = contract
     relay = ChoiceRelay(
         b, stopped=Future(), now=lambda: run.now, current=lambda: run.allowed
@@ -198,14 +211,24 @@ def test_wait_requires_original_host_login_slot_and_intent(
     run.neither()
 
 
-@pytest.mark.parametrize("contract", [SC184, SC185, SC186, SC187, SC188, SC189])
+@pytest.mark.parametrize(
+    ("contract", "cycle", "outer"),
+    [
+        *((c, None, 180) for c in (SC184, SC185, SC186, SC187, SC188, SC189)),
+        (SC189, 33, 180),
+        (SC189, 34, 240),
+        (SC189, 39, 240),
+    ],
+)
 @pytest.mark.parametrize(
     ("slot", "elapsed", "earlier", "expected"),
-    [(1, 5, 210, 125), (3, 125, 210, 180), (1, 125, 161, 161), (3, 156, 210, None)],
+    [(1, 5, 270, 125), (3, 125, 270, 245), (1, 125, 161, 161), (3, 156, 210, 210)],
 )
 def test_post_offer_source_budget(
     monkeypatch: pytest.MonkeyPatch,
     contract: str,
+    cycle: int | None,
+    outer: int,
     slot: int,
     elapsed: int,
     earlier: int,
@@ -215,7 +238,11 @@ def test_post_offer_source_budget(
     from game_market_intel.identity.game_matches import GameIdentityMatchService
 
     run = Run(monkeypatch)
-    _install(run, slot, contract)
+    _install(run, slot, contract, cycle)
+    if outer == 180 and elapsed == 156:
+        expected = None
+    elif expected is not None:
+        expected = min(expected, outer)
     start = run.now
     run.session = replace(run.session, deadline=start + timedelta(seconds=earlier))
     clock = 1000.0
@@ -226,12 +253,12 @@ def test_post_offer_source_budget(
 
     def wait(job: Job, remaining: Callable[[], float]) -> Handoff:
         nonlocal clock
-        assert run.operation is None and remaining() == 180
-        assert job.deadline == start + timedelta(seconds=min(180, earlier))
+        assert run.operation is None and remaining() == outer
+        assert job.deadline == start + timedelta(seconds=min(outer, earlier))
         grants.append(job)
         clock += elapsed
         run.now += timedelta(seconds=elapsed)
-        assert remaining() == 180 - elapsed
+        assert remaining() == outer - elapsed
         return Handoff(Submitted(job, slot))
 
     monkeypatch.setattr(bridge, "await_offer", wait)
