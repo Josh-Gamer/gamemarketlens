@@ -42,6 +42,7 @@ _MAX = 2048
 SIGNED_SECONDS = presence.SIGNED_SECONDS
 CHOICE_SECONDS = 12
 PRESENCE_SECONDS = 16
+READY_SECONDS = 16
 # Preserve the original local scheduling cushion after the protocol minimum.
 _SIGNAL_SCHEDULING_MARGIN_SECONDS = 0.5
 
@@ -57,6 +58,13 @@ class Configuration:
     request_timeout_seconds: float | None = None
     presence_timeout_seconds: float | None = None
     recover_presence: bool = False
+    ready_timeout_seconds: float | None = None
+
+    @property
+    def ready_seconds(self) -> float:
+        """Only an explicit READY grant can enlarge this separate transport."""
+        total = self.ready_timeout_seconds
+        return self.request_seconds if total is None else total
 
     @property
     def presence_seconds(self) -> float:
@@ -416,6 +424,12 @@ class ChoiceClient:
                 or not signed <= config.request_seconds <= CHOICE_SECONDS
                 or type(config.presence_seconds) not in (float, int)
                 or not signed <= config.presence_seconds <= PRESENCE_SECONDS
+                or type(config.ready_seconds) not in (float, int)
+                or not signed <= config.ready_seconds <= READY_SECONDS
+                or (
+                    config.ready_timeout_seconds is not None
+                    and config.binding.cycle not in ready.READY_CYCLES
+                )
                 or type(config.recover_presence) is not bool
                 or (
                     config.recover_presence
@@ -804,14 +818,14 @@ class ChoiceClient:
 
     def notify_ready(
         self, receipt: str, step: int, until: datetime, live: Callable[[], bool]
-    ) -> None:
-        """One local reservation, one signed POST, no renewal or recovery."""
+    ) -> tuple[float, datetime]:
+        """Return the original monotonic and UTC limits only after a verified ACK."""
         self._parent()
         trace = _Attempt("ready", "authorize", self._record)
         cfg = self._config
         try:
             trace.started = trace.origin = monotonic()
-            end = trace.stop = min(self._end, trace.started + cfg.request_seconds)
+            end = trace.stop = min(self._end, trace.started + cfg.ready_seconds)
             require_utc(until)
             if (
                 type(step) is not int
@@ -926,7 +940,7 @@ class ChoiceClient:
                 if step == 1:
                     self._next_ready = 4
                 trace.stage = "accepted"
-            return
+            return end, cutoff
         except BaseException as exc:
             trace.failed(exc)
             self.close()

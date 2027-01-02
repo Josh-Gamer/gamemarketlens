@@ -2,9 +2,12 @@ import type { ChoiceDeadline } from "./bffTransport";
 import { isRequestId } from "./transportDiagnostics";
 
 export const READY_HEADER = "X-GML-Standing-Ready";
-export const READY_MODE = "pair-v1";
+export const READY_MODE = "pair-ms-v1";
 // The signed notification can permit submission only. It never extends a lease.
 const NOTIFICATION_MS = 8_000;
+// The deployment requires an independent UTC difference under two seconds.
+// Apply that uncertainty once to the server's absolute UTC deadline.
+const READY_CLOCK_UNCERTAINTY_MS = 2_000;
 type Step = 1 | 2 | 3 | 4;
 type Phase = "waiting" | "submitting";
 type ReadyStep = 1 | 4;
@@ -104,7 +107,7 @@ export function readyRequest(initial: RequestInit, step: ReadyStep, request: str
 }
 
 export function readyDeadline(response: Response, bytes: Uint8Array, step: ReadyStep,
-  request: string, started: number): ChoiceDeadline {
+  request: string, started: ChoiceDeadline): ChoiceDeadline {
   const { headers } = response;
   const date = headers.get("Date");
   if (!date || !Number.isFinite(Date.parse(date)) || new Date(date).toUTCString() !== date ||
@@ -114,12 +117,23 @@ export function readyDeadline(response: Response, bytes: Uint8Array, step: Ready
   // object to reject duplicate fields, extra values, alternate forms and BOMs.
   const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes).replace(/^ +/, "");
   const until = (JSON.parse(text) as { until: unknown }).until;
-  if (typeof until !== "number" || !/^[1-9]\d{9}$/.test(String(until)) ||
+  if (!Array.isArray(until) || until.length !== 2 ||
       text !== JSON.stringify({ step, request, until })) return reject();
-  const utcMs = until * 1000;
-  // Date belongs to the start of the stream. Include all elapsed time and
-  // its one-second rounding uncertainty even when this tab's UTC clock lags.
-  const monotonicMs = started + utcMs - Date.parse(date) - 1000;
+  const [wireUtcMs, remainingMs]: unknown[] = until;
+  if (typeof wireUtcMs !== "number" || !/^[1-9]\d{12}$/.test(String(wireUtcMs)) || wireUtcMs <= Date.parse(date) ||
+      typeof remainingMs !== "number" || !Number.isSafeInteger(remainingMs) ||
+      !(remainingMs > 0 && remainingMs <= NOTIFICATION_MS)) return reject();
+  // Project the absolute cutoff onto both pre-fetch and receipt clocks.
+  // Neither an expensive initial connection nor a later wall-clock rollback
+  // can create a fresh grant. The server rechecks the original wait on use.
+  const utcMs = wireUtcMs - READY_CLOCK_UNCERTAINTY_MS;
+  const received = performance.now();
+  if (!(received >= started.monotonicMs)) return reject();
+  const monotonicMs = Math.min(
+    started.monotonicMs + (utcMs - started.utcMs),
+    received + (utcMs - Date.now()),
+    received + remainingMs
+  );
   const left = timeLeft({ utcMs, monotonicMs });
   if (!(left > 0 && left <= NOTIFICATION_MS)) return reject();
   return { utcMs, monotonicMs };

@@ -7,7 +7,7 @@ import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from concurrent.futures import Future
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from threading import Lock
 from time import monotonic
@@ -26,6 +26,10 @@ from .bff_standing_requests import _identity
 
 if TYPE_CHECKING:
     from .bff_standing_handoff import ChoiceRelay
+
+READY_MODE = "pair-ms-v1"
+_MS = timedelta(milliseconds=1)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 @dataclass(slots=True, repr=False)
@@ -121,7 +125,7 @@ class Rendezvous:
                 raise Unconfirmed()
             item.signal.set_result(True)
 
-    def release(self, item: _Wait, until: datetime) -> int:
+    def release(self, item: _Wait, until: datetime) -> tuple[int, int]:
         with self._lock:
             if (
                 item is not self._wait
@@ -131,10 +135,18 @@ class Rendezvous:
             ):
                 raise Unconfirmed()
             now = self._now()
-            end = min(until, item.end).replace(microsecond=0)
+            # Project the original release bound, never the elapsed time
+            # before arming. Consumption still checks both original clocks.
+            utc_ms = (min(until, item.end) - _EPOCH) // _MS
+            end = _EPOCH + utc_ms * _MS
             item.narrow(now, end)
+            remaining_ms = min(
+                (end - now) // _MS, int((item.tick - monotonic()) * 1000)
+            )
+            if remaining_ms <= 0:
+                raise Unconfirmed()
             item.delivered = True
-            return int(end.timestamp())
+            return utc_ms, remaining_ms
 
     def consume(
         self,
@@ -181,9 +193,12 @@ class Rendezvous:
                 if isinstance(context, Response) or _identity(context) != item.login:
                     return
                 limit = await asyncio.to_thread(relay.ready_until, item.step)
-                end = self.release(item, min(limit, context.idle_expires_at))
+                utc_ms, remaining_ms = self.release(
+                    item, min(limit, context.idle_expires_at)
+                )
             yield (
-                f'{{"step":{item.step},"request":"{item.key}","until":{end}}}'
+                f'{{"step":{item.step},"request":"{item.key}",'
+                f'"until":[{utc_ms},{remaining_ms}]}}'
             ).encode("ascii")
             complete = True
         finally:
@@ -207,5 +222,5 @@ def wait_for_receiver(
     return StreamingResponse(
         gate.response(relay, item, verify),
         media_type="application/json",
-        headers={**SECURITY_HEADERS, "X-GML-Standing-Ready": "pair-v1"},
+        headers={**SECURITY_HEADERS, "X-GML-Standing-Ready": READY_MODE},
     )

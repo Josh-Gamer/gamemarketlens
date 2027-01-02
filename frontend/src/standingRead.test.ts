@@ -5,6 +5,7 @@ import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import { envelopeGuard, keys } from "./bffWire";
 import { isRequestId } from "./transportDiagnostics";
+import { readyDeadline, timeLeft } from "./standingReady";
 import { createReportWorkflow } from "./reportWorkflow";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
@@ -303,13 +304,62 @@ it("caps continued eight-second status reads at the original name transport dead
   bound(calls, search, first);
 });
 
+it.each([1, 4] as const)("does not debit time before the READY %i notice twice", async step => {
+  const request = randomUUID();
+  const start = { monotonicMs: performance.now(), utcMs: Date.now() };
+  const read = (until: unknown, date = start.utcMs + 8351) => readyDeadline(
+    new Response(null, { headers: { "Content-Type": "application/json", Date: new Date(date).toUTCString(),
+      "X-GML-Standing-Ready": "pair-ms-v1" } }),
+    new TextEncoder().encode(JSON.stringify({ step, request, until })), step, request, start);
+  // Hypothetical earlier parent cutoff. The receiver already used part of it.
+  await vi.advanceTimersByTimeAsync(78_354);
+  const end = start.utcMs + 82_633;
+  const granted = read([end, 4378]);
+  expect(timeLeft(granted)).toBe(2279);
+  expect(timeLeft(read([end, 4378], start.utcMs + 78_254))).toBe(2279);
+  expect(timeLeft(read([end, 57]))).toBe(57);
+  expect(timeLeft(read([Date.now() + 2001, 400]))).toBe(1);
+  expect(() => read([Date.now() + 2000, 400])).toThrow();
+  for (const bad of [Math.trunc(end / 1000), [end], [end, 0], [end, 8001], [end, 450.5],
+    [end, 400, 0], [end, "100"], [end, null], [Date.now(), 400]]) {
+    expect(() => read(bad)).toThrow();
+  }
+  vi.setSystemTime(start.utcMs - 1000);
+  expect(timeLeft(granted)).toBe(2279);
+  expect(timeLeft(read([end, 4378]))).toBe(2279);
+  await vi.advanceTimersByTimeAsync(2279);
+  expect(timeLeft(granted)).toBe(0);
+  expect(() => read([end, 4378])).toThrow();
+});
+it.each([1, 4] as const)("bounds READY %i when local UTC starts slow and the terminal frame is late", async step => {
+  const request = randomUUID();
+  const start = { monotonicMs: performance.now(), utcMs: Date.now() };
+  const service = start.utcMs + 1000;
+  const headers = { "Content-Type": "application/json", Date: new Date(service + 8434).toUTCString(),
+    "X-GML-Standing-Ready": "pair-ms-v1" };
+  const read = (until: number[]) => readyDeadline(new Response(null, { headers }),
+    new TextEncoder().encode(JSON.stringify({ step, request, until })), step, request, start);
+  // A 500 ms delivery starts at +78.254 s. A remaining duration on its own
+  // would admit the short lease after it had already expired in transit.
+  await vi.advanceTimersByTimeAsync(78_754);
+  expect(() => read([service + 78_600, 345])).toThrow();
+  const granted = read([service + 82_633, 4378]);
+  expect(timeLeft(granted)).toBe(2879);
+  vi.setSystemTime(start.utcMs - 1000);
+  expect(timeLeft(granted)).toBe(2879);
+  await vi.advanceTimersByTimeAsync(2879);
+  expect(timeLeft(granted)).toBe(0);
+  expect(() => read([service + 82_633, 4378])).toThrow();
+});
+
 function readyReply(id: string, date: number, fault = "") {
-  const until = Date.now() / 1000 + (fault === "expired" ? 0 : fault === "extended" ? 12 : 8);
+  const remaining = fault === "expired" ? 0 : fault === "extended" ? 12_000 : 8000;
+  const until = [Date.now() + remaining, remaining];
   const json = JSON.stringify({ step: fault === "wrong slot" ? 4 : 1,
     request: fault === "wrong id" ? randomUUID() : id, until });
   return new Response(fault === "duplicate" ? json.replace("{", '{"step":1,') : "   " + json, {
     headers: { "Content-Type": "application/json", Date: new Date(date).toUTCString(),
-      "X-GML-Standing-Ready": fault === "version" ? "pair-v2" : "pair-v1",
+      "X-GML-Standing-Ready": fault === "version" ? "pair-v1" : "pair-ms-v1",
       "Cloudflare-CDN-Cache-Control": "no-store", "CDN-Cache-Control": "no-store",
       "Cache-Control": fault === "cached" ? "public" : "no-store" }
   });
@@ -317,7 +367,7 @@ function readyReply(id: string, date: number, fault = "") {
 
 it.each(["expired", "extended", "wrong slot", "wrong id", "duplicate", "version", "cached", "lost", "late", "offline", "revoked"])(
   "stops the ready wait on %s without submitting, recovering, or resetting on a session refresh", async fault => {
-    const ready = { mode: "pair-v1" };
+    const ready = { mode: "pair-ms-v1" };
     const { account, transport, calls, permit } = await setup(async ({ id }) => {
       const start = Date.now();
       if (fault === "lost") throw new TypeError("Lost ready response");
@@ -339,7 +389,7 @@ it.each(["expired", "extended", "wrong slot", "wrong id", "duplicate", "version"
     if (fault === "offline" || fault === "revoked") expect(calls[0].init.signal?.aborted).toBe(true);
     await vi.advanceTimersByTimeAsync(89_000);
     expect((await result).ok).toBe(false);
-    ready.mode = "pair-v1";
+    ready.mode = "pair-ms-v1";
     await account.check();
     expect((await run()).ok).toBe(false);
     expect(calls).toHaveLength(1);
@@ -347,7 +397,7 @@ it.each(["expired", "extended", "wrong slot", "wrong id", "duplicate", "version"
 
 it("rejects a disconnected ready stream while its original session is still being checked", async () => {
   const { calls, account, transport, permit } = await setup(() => new Promise<Response>(() => undefined),
-    600, "bound-v1", { mode: "pair-v1" });
+    600, "bound-v1", { mode: "pair-ms-v1" });
   const result = transport.request("search", guard, permit, { body: first });
   await vi.advanceTimersByTimeAsync(1000);
   const original = globalThis.fetch;
@@ -368,7 +418,7 @@ it("rejects a disconnected ready stream while its original session is still bein
 
 it("refuses wrong order, mismatched inputs and a foreign selection before a ready request", async () => {
   const { transport, permit, calls, start } = await setup(() => { throw Error("unexpected"); },
-    600, "bound-v1", { mode: "pair-v1" });
+    600, "bound-v1", { mode: "pair-ms-v1" });
   for (const body of [third, { ...first, region: "US" }, { ...first, language: "zh-Hans" }]) {
     expect((await transport.request("search", guard, permit, { body })).ok).toBe(false);
   }
@@ -385,7 +435,7 @@ it("starts the original transport timer only after readiness and keeps one key b
     }
     if (n > 2) await new Promise(resolve => setTimeout(resolve, 8000));
     return response({ request: id, state: "registered" }, 202);
-  }, 600, "bound-v1", { mode: "pair-v1" });
+  }, 600, "bound-v1", { mode: "pair-ms-v1" });
   const result = transport.request("search", guard, permit, { body: first });
   await vi.advanceTimersByTimeAsync(79_999);
   expect(calls).toHaveLength(1);

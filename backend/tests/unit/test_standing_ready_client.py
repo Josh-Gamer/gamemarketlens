@@ -244,9 +244,27 @@ def test_notice_during_unconfirmed_renewal(
         assert heartbeat.result()[0] == 2
 
 
-def test_sign_after_connect(pair: Pair, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("grant", "dial_us", "cut_us"),
+    [
+        (None, 7_000_000, 12_000_000),
+        (16, 7_000_000, 15_000_000),
+        (16, 10_350_302, 16_000_000),
+    ],
+)
+def test_sign_after_connect(
+    pair: Pair,
+    monkeypatch: pytest.MonkeyPatch,
+    grant: int | None,
+    dial_us: int,
+    cut_us: int,
+) -> None:
     _install(pair)
-    pair.config = replace(pair.config, request_timeout_seconds=12)
+    pair.config = replace(
+        pair.config, request_timeout_seconds=12, ready_timeout_seconds=grant
+    )
+    assert pair.config.request_seconds == pair.config.presence_seconds == 12
+    assert pair.config.ready_seconds == (grant or 12)
     clock = [100.0]
     monkeypatch.setattr(local, "monotonic", lambda: clock[0])
     connection = MagicMock()
@@ -269,16 +287,31 @@ def test_sign_after_connect(pair: Pair, monkeypatch: pytest.MonkeyPatch) -> None
     client.heartbeat(lambda: True)
 
     def connect() -> None:
-        pair.batch.rig.at += timedelta(seconds=7)
-        clock[0] += 7
+        pair.batch.rig.at += timedelta(microseconds=dial_us)
+        clock[0] += dial_us / 1_000_000
 
     link.connect.side_effect = connect
     start = pair.now()
-    client.notify_ready(receipt, 1, pair.limit, lambda: True)
+    end, cutoff = client.notify_ready(receipt, 1, pair.limit, lambda: True)
+    assert end == pytest.approx(100 + cut_us / 1_000_000, rel=0, abs=0.000002)
     assert link.request.call_count == 2
     assert link.request.call_args.args == ("POST", wire.PATH)
     step, issued, until = ready.read(
         link.request.call_args.kwargs["body"], pair.public, receipt
     )
-    assert step == 1 and issued == start + timedelta(seconds=7)
-    assert until == start + timedelta(seconds=12)
+    assert step == 1 and issued == start + timedelta(microseconds=dial_us)
+    assert cutoff == until <= issued + timedelta(seconds=8)
+    # A fractional monotonic sample can tighten, never extend, by one us.
+    assert (
+        timedelta()
+        <= start + timedelta(microseconds=cut_us) - until
+        <= timedelta(microseconds=1)
+    )
+
+
+@pytest.mark.parametrize(("cycle", "grant"), [(30, 16), (31, 17), (31, 7)])
+def test_ready_grant_required(pair: Pair, cycle: int, grant: int) -> None:
+    _install(pair, cycle)
+    pair.config = replace(pair.config, ready_timeout_seconds=grant)
+    with pytest.raises(Unsettled):
+        pair.start(local.post_once)

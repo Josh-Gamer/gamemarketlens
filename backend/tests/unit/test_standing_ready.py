@@ -7,7 +7,7 @@ import json
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from typing import TYPE_CHECKING, Literal
 from unittest.mock import AsyncMock, Mock
@@ -21,6 +21,7 @@ from starlette.types import Message
 from game_market_intel.api import bff_choice_presence as presence
 from game_market_intel.api import bff_choice_ready as ready
 from game_market_intel.api import bff_direct_research_http as http
+from game_market_intel.api import bff_standing_ready as gate
 from game_market_intel.api.bff_choice_endpoint import Receiver
 from game_market_intel.api.bff_choice_qualification import CheckedRow, title_pin
 from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
@@ -43,6 +44,8 @@ else:
 )
 def test_prebound_service(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
     run = Run(monkeypatch)
+    anchor = run.now
+    monkeypatch.setattr(gate, "monotonic", lambda: (run.now - anchor).total_seconds())
     original, runtime, context = _bound(run, 1, 31)
     service = original._binding
     assert type(service) is ServiceRound and service.wait
@@ -124,14 +127,14 @@ def test_prebound_service(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
         ).encode()
         stream = await issue("ready-v1", wait)
         assert isinstance(stream, StreamingResponse)
-        assert stream.headers["X-GML-Standing-Ready"] == "pair-v1"
+        assert stream.headers["X-GML-Standing-Ready"] == "pair-ms-v1"
         assert stream.headers["Cache-Control"] == "no-store"
         iterator = aiter(stream.body_iterator)
         assert await anext(iterator) == b" "
         with pytest.raises(Unconfirmed):
             await issue("ready-v1", wait)
         if number == 1:
-            run.now += timedelta(seconds=80 if fault == "late" else 31)
+            run.now += timedelta(seconds=105 if fault == "late" else 31)
             pulse = presence.frame(observed, 1, run.now, run.now + presence.LIFE)
             await receiver.respond(signer.sign(pulse) + pulse, sent)
         lease = receiver._presence
@@ -141,7 +144,8 @@ def test_prebound_service(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
             await issue("submit-v1", body)
         if number == 1:
             requests.start.assert_not_called()
-        end = run.now + timedelta(seconds=8)
+        # Preserve the subsecond boundary even after a long prebound wait.
+        end = run.now + timedelta(seconds=7, microseconds=499_999)
         message = ready.message(observed, number, run.now, end)
         frame = signer.sign(message) + message
         if fault == "send":
@@ -167,17 +171,27 @@ def test_prebound_service(monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
             with pytest.raises((StopAsyncIteration, Unconfirmed)):
                 await anext(iterator)
             return
+        # The first wait can be long. Only the actual post-signing
+        # budget left after server checks may reach the original page.
+        run.now += timedelta(seconds=3, microseconds=250_000)
         encoded = await anext(iterator)
         assert isinstance(encoded, bytes)
-        assert json.loads(encoded) == {
+        ms = timedelta(milliseconds=1)
+        epoch = datetime(1970, 1, 1, tzinfo=UTC)
+        until = (end - epoch) // ms
+        cut = epoch + until * ms
+        payload = json.loads(encoded)
+        remaining = payload["until"][1]
+        assert type(remaining) is int and 0 <= (cut - run.now) // ms - remaining <= 1
+        assert payload == {
             "step": number,
             "request": str(key),
-            "until": int(end.timestamp()),
+            "until": [until, remaining],
         }
         with pytest.raises(StopAsyncIteration):
             await anext(iterator)
         if fault == "expired":
-            run.now = end
+            run.now = cut
         if fault in ("expired", "wrong"):
             with pytest.raises(Unconfirmed):
                 await issue("submit-v1", body + b" " if fault == "wrong" else body)

@@ -538,8 +538,10 @@ def build_bff_session_router(
                                         if relay.requires_ready(
                                             context.user_id, context.session_id
                                         ):
+                                            from .bff_standing_ready import READY_MODE
+
                                             response.headers["X-GML-Standing-Ready"] = (
-                                                "pair-v1"
+                                                READY_MODE
                                             )
                     return response
             except _RejectedRequest as error:

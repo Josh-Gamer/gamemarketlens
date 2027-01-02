@@ -130,7 +130,7 @@ def test_original_session_hint_before_heartbeat_and_no_authority(
                 "bound-v1" if bound else None
             )
             assert response.headers.get("X-GML-Standing-Ready") == (
-                "pair-v1" if bound and cycle == 33 else None
+                "pair-ms-v1" if bound and cycle == 33 else None
             )
             return response.headers.get(key)
 

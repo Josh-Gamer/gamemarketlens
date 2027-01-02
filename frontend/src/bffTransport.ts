@@ -616,7 +616,7 @@ export class BffTransport {
           continuity.addEventListener("abort", cancel, { once: true });
           window.addEventListener("offline", cancel, { once: true });
           control.signal = pending.signal;
-          const start = performance.now();
+          const start = { monotonicMs: performance.now(), utcMs: Date.now() };
           const confirmed = await exchange<ChoiceDeadline>(operation, path, control, permit, SMALL, room,
             (response, bytes) => ({ ok: true, data: readyDeadline(response, bytes, step, request, start), warnings: [] }),
             response => {

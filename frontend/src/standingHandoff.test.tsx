@@ -219,7 +219,10 @@ const readbackNotice = "This search supports a separate result check.";
 
 const bindNotice = "Search once to wait for the service. The search will start automatically when it is ready.";
 
-async function installedSearch(pair?: (step: number, release: (ms: number) => void) => Promise<void>) {
+async function installedSearch(
+  pair?: (step: number, release: (ms: number) => void, requestId: string) => Promise<void | Response>,
+  choiceSeconds = 450
+) {
   // The original page is already open when the temporary receiver comes up.
   const { account } = await setup(() => { throw Error("Unexpected legacy call."); });
   const session = account.snapshot().session;
@@ -247,18 +250,19 @@ async function installedSearch(pair?: (step: number, release: (ms: number) => vo
       if (body.challenge.startsWith("0")) {
         response.headers.set("Date", new Date().toUTCString());
         response.headers.set("X-GML-Selection-Until",
-          ["z24", body.challenge, Math.floor(Date.now() / 1000) + 450].join("."));
+          ["z24", body.challenge, Math.floor(Date.now() / 1000) + choiceSeconds].join("."));
       }
       return response;
     }
     if (!id) throw Error("Unexpected long request.");
     if (pair && step === "ready-v1") {
       const date = new Date(Date.now()).toUTCString();
-      await pair(body.step, ms => { tick += ms; });
-      const until = Math.floor(Date.now() / 1000) + 8;
+      const streamed = await pair(body.step, ms => { tick += ms; }, id);
+      if (streamed) return streamed;
+      const until = [Date.now() + 8000, 8000];
       return new Response("   " + JSON.stringify({ step: body.step, request: id, until }), {
         headers: { "Content-Type": "application/json", Date: date, "Cache-Control": "no-store",
-          "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store", "X-GML-Standing-Ready": "pair-v1" }
+          "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store", "X-GML-Standing-Ready": "pair-ms-v1" }
       });
     }
     if (step === "submit-v1") {
@@ -290,7 +294,7 @@ async function installedSearch(pair?: (step: number, release: (ms: number) => vo
   expect(screen.queryByText(readbackNotice)).toBeNull();
   const check = () => act(async () => { await account.check(); });
   capability.method = "bound-v1";
-  if (pair) capability.ready = "pair-v1";
+  if (pair) capability.ready = "pair-ms-v1";
   await check();
   expect(await screen.findByText(pair ? bindNotice : readbackNotice)).toBeVisible();
   return { calls, check, capability, account, change, timer };
@@ -376,6 +380,79 @@ it("prebinds only steps one and four across 31 s and 80 s waits, with one submis
     }
   } finally { timer.mockRestore(); now.mockRestore(); }
 });
+
+// The response stream opens after a slow connection and starts with a
+// keepalive. The two arrival times bracket a separate sender ACK. It is
+// never a browser input or a reason to renew the original deadline.
+it.each(["timely", "late first", "late fourth", "choice ended"] as const)(
+  "uses the original control stream at both READY steps with a slow clock (%s)", async fault => {
+    const first = deferred<void>(), fourth = deferred<void>();
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    const { calls, change, timer } = await installedSearch(async (step, advance, id) => {
+      const local = Date.now();
+      const service = local + 1000;
+      const at = (ms: number) => {
+        advance(ms);
+        now.mockReturnValue(Date.now() + ms);
+      };
+      at(8434);
+      const streamed = new ReadableStream<Uint8Array>({
+        start(controller) {
+          const bytes = new TextEncoder();
+          controller.enqueue(bytes.encode(" "));
+          return (step === 1 ? first : fourth).promise.then(() => {
+            const stale = fault === (step === 1 ? "late first" : "late fourth");
+            // Release at +78.254 s. Normal frames reach the page before
+            // and after +78.520 s. A short lease ends during delivery.
+            const lag = stale || step === 4 ? 500 : 100;
+            const until = stale ? [service + 78_600, 345] : [service + 82_633, 4378];
+            at(78_254 + lag - 8434);
+            controller.enqueue(bytes.encode(JSON.stringify({ step, request: id, until })));
+            controller.close();
+          });
+        }
+      });
+      return new Response(streamed, { headers: {
+        "Content-Type": "application/json", Date: new Date(service + 8434).toUTCString(),
+        "Cache-Control": "no-store", "CDN-Cache-Control": "no-store",
+        "Cloudflare-CDN-Cache-Control": "no-store", "X-GML-Standing-Ready": "pair-ms-v1"
+      } });
+    }, fault === "choice ended" ? 60 : 450);
+    try {
+      const searchOnce = screen.getByRole("button", { name: "Search games" });
+      fireEvent.click(searchOnce);
+      await screen.findByText("Waiting for the service. No search sent yet.");
+      await waitFor(() => expect(calls.map(c => c.step)).toEqual(["ready-v1"]));
+      await act(async () => first.resolve());
+      if (fault === "late first") {
+        await screen.findByText(/The match search failed safely/);
+        expect(calls.map(c => c.step)).toEqual(["ready-v1"]);
+        return;
+      }
+      fireEvent.click(await screen.findByRole("button", { name: /Check game details/ }));
+      await screen.findByText("Profile received.");
+      change(products[1].title);
+      await screen.findByText(readbackNotice);
+      fireEvent.click(searchOnce);
+      await screen.findByText("Choose once to wait for the service. The profile check will start automatically when it is ready.");
+      fireEvent.click(screen.getByRole("button", { name: /Check game details/ }));
+      await screen.findByText("Waiting for the service. No profile request sent yet.");
+      const before = ["ready-v1", "submit-v1", "read-v1", null, "submit-v1", "read-v1", null,
+        "submit-v1", "read-v1", null, "ready-v1"];
+      await waitFor(() => expect(calls.map(c => c.step)).toEqual(before));
+      expect(calls[0].id).toBe(calls[1].id);
+      await act(async () => fourth.resolve());
+      if (fault === "timely") {
+        await screen.findByText("Profile received.");
+        expect(calls.map(c => c.step)).toEqual([...before, "submit-v1", "read-v1", null]);
+        expect(calls[10].id).toBe(calls[11].id);
+        expect(new Set(calls.map(c => c.id).filter(Boolean)).size).toBe(4);
+      } else {
+        await screen.findByText(/Result unconfirmed. Do not resubmit/);
+        expect(calls.map(c => c.step)).toEqual(before);
+      }
+    } finally { first.resolve(); fourth.resolve(); timer.mockRestore(); now.mockRestore(); }
+  });
 
 it("uses one short submission, a bound read and one confirmation for each legacy form action", async () => {
   const { calls, change, check, timer } = await installedSearch();
