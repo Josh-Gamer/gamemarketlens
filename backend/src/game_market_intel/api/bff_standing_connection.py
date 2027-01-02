@@ -23,7 +23,12 @@ from game_market_intel.api.bff_lookup_store import Store
 from game_market_intel.api.bff_provider_window import Controller, Discovery, Window
 from game_market_intel.api.bff_search_admission import Key
 from game_market_intel.api.bff_standing_exchange import Job
-from game_market_intel.api.bff_standing_instance import instance_pin
+from game_market_intel.api.bff_standing_instance import (
+    INSTANCE_ID,
+    SERVICE_ID,
+    InvalidIdentity,
+    instance_pin,
+)
 from game_market_intel.api.bff_standing_wait import Handoff, WaitBudget, await_offer
 from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.api.bff_tenth_wait import (
@@ -465,90 +470,128 @@ def standing_boot(
     controller: Controller,
 ) -> StandingConnection:
     """The legacy serial and product controllers cannot consume these draws."""
-    build = keys.source.get(RELEASE, "")
-    audience = igdb_maintenance.issuance.audience()
-    window = controller.window
-    if (
-        len(profiles) != 1
-        or next(iter(profiles)) not in (CONTRACT, *DUAL_RISK)
-        or (controller.intake and next(iter(profiles)) not in INTAKE_PROFILES)
-        or audience is None
-        or not controller.require_product_claim
-        or not controller.active()
-        or window.purpose != "product"
-        or not window.names
-        or not window.scope_code
-        or not trial.int
-        or type(build) is not str
-        or not re.fullmatch("[0-9a-f]{40}", build)
-        or not keys.configured("igdb")
-        or parse_postgresql_url(authenticated) != engine.url
-        or not names.direct_session(engine)
-        or engine.echo
-        or not engine.hide_parameters
-    ):
-        raise Unconfirmed()
-    # Compare the independent operator's expected target before opening either
-    # transport. A stale audience must never silently select ordinary Wikidata.
-    stamp = digest(
-        [
-            "standing-name-boot-v1",
-            names.name_fence(window),
-            window.permission,
-            audience,
-            build,
-            str(trial),
-        ]
-    )
-    if controller.boot_pin != stamp:
-        raise Unconfirmed()
-    _limits()
-    bff_lookup_keeper.check_admission(authenticated)
-    (contract,) = profiles
-    relay = None
-    runtime_pin = None
-    if controller.receiver is not None:
-        from .bff_standing_handoff import ServiceRound
-
-        wait = controller.receiver.wait
-        if not controller.intake or (
-            wait is not None and contract not in WAIT_PROFILES
+    stage = "configuration"
+    try:
+        build = keys.source.get(RELEASE, "")
+        audience = igdb_maintenance.issuance.audience()
+        window = controller.window
+        if (
+            len(profiles) != 1
+            or next(iter(profiles)) not in (CONTRACT, *DUAL_RISK)
+            or (controller.intake and next(iter(profiles)) not in INTAKE_PROFILES)
+            or audience is None
+            or not controller.require_product_claim
+            or not controller.active()
+            or window.purpose != "product"
+            or not window.names
+            or not window.scope_code
+            or not trial.int
+            or type(build) is not str
+            or not re.fullmatch("[0-9a-f]{40}", build)
+            or not keys.configured("igdb")
+            or parse_postgresql_url(authenticated) != engine.url
+            or not names.direct_session(engine)
+            or engine.echo
+            or not engine.hide_parameters
         ):
             raise Unconfirmed()
-        if contract == SC189 and wait is not None:
-            try:
+        # Compare the independent operator's expected target before opening either
+        # transport. A stale audience must never silently select ordinary Wikidata.
+        stamp = digest(
+            [
+                "standing-name-boot-v1",
+                names.name_fence(window),
+                window.permission,
+                audience,
+                build,
+                str(trial),
+            ]
+        )
+        stage = "boot_pin"
+        if controller.boot_pin != stamp:
+            raise Unconfirmed()
+        stage = "limits"
+        _limits()
+        stage = "database_admission"
+        bff_lookup_keeper.check_admission(authenticated)
+        stage = "receiver_configuration"
+        (contract,) = profiles
+        relay = None
+        runtime_pin = None
+        if controller.receiver is not None:
+            from .bff_standing_handoff import ServiceRound
+
+            wait = controller.receiver.wait
+            if not controller.intake or (
+                wait is not None and contract not in WAIT_PROFILES
+            ):
+                raise Unconfirmed()
+            if contract == SC189 and wait is not None:
+                stage = "instance_pin"
                 runtime_pin = instance_pin(
-                    keys.source.get("RENDER_SERVICE_ID", ""),
+                    keys.source.get(SERVICE_ID),
                     build,
                     stamp,
-                    keys.source.get("RENDER_INSTANCE_ID"),
+                    keys.source.get(INSTANCE_ID),
                 )
-            except ValueError:
-                raise Unconfirmed() from None
-        relay = controller.receiver.bind(
-            ServiceRound(
-                window,
-                trial,
-                build,
-                audience,
-                stamp,
-                qualification=True,
-                wait=wait,
-                contract=contract,
-            ),
-            controller.active,
-        )
-    event: dict[str, str | bool] = {"event": "standing_name_boot", "pin": stamp}
-    if controller.intake:
-        event["intake"] = True
-    if controller.receiver is not None:
-        receipt = controller.receiver.receipt()
-        event["choice_receiver"] = receipt
-        if controller.receiver.wait is not None:
-            event["wait_receiver"] = controller.receiver.wait.receipt(receipt)
-            if runtime_pin is not None:
-                event["instance_pin"] = runtime_pin
-    print(json.dumps(event), flush=True)
+            stage = "receiver_binding"
+            relay = controller.receiver.bind(
+                ServiceRound(
+                    window,
+                    trial,
+                    build,
+                    audience,
+                    stamp,
+                    qualification=True,
+                    wait=wait,
+                    contract=contract,
+                ),
+                controller.active,
+            )
+        event: dict[str, str | bool] = {"event": "standing_name_boot", "pin": stamp}
+        if controller.intake:
+            event["intake"] = True
+        if controller.receiver is not None:
+            stage = "choice_receipt"
+            receipt = controller.receiver.receipt()
+            event["choice_receiver"] = receipt
+            if controller.receiver.wait is not None:
+                stage = "wait_receipt"
+                event["wait_receiver"] = controller.receiver.wait.receipt(receipt)
+                if runtime_pin is not None:
+                    event["instance_pin"] = runtime_pin
+        stage = "publish"
+        print(json.dumps(event), flush=True)
+    except Exception as exc:
+        # The outer lifespan strips exception detail. Emit only fixed labels.
+        cause = "rejected"
+        if (
+            stage == "instance_pin"
+            and isinstance(exc, InvalidIdentity)
+            and exc.field in ("service", "instance", "build", "boot")
+            and exc.reason in ("missing", "format")
+        ):
+            cause = f"{exc.field}_{exc.reason}"
+        if stage == "configuration":
+            cause = "invalid_inputs"
+        if stage == "boot_pin":
+            cause = "binding_mismatch"
+        try:
+            print(
+                json.dumps(
+                    {
+                        "event": "standing_start_rejected",
+                        "stage": stage,
+                        "reason": cause,
+                    }
+                ),
+                flush=True,
+            )
+        except (OSError, ValueError):
+            pass
+        if isinstance(exc, InvalidIdentity):
+            raise Unconfirmed() from None
+        raise
     host = Host(trial, build, keys, engine, authenticated, contract=contract)
     return StandingConnection(
         Discovery(

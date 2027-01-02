@@ -212,8 +212,19 @@ See the [acceptance index](#goal-3-acceptance-index) for remaining work.
   36345). Each closed with one expired first search, no IGDB dispatch,
   in-flight work or new unsettled charge (35689, 36361). Round 35 used
   the original grant and one approved takeover before registration.
-  Booked time is 3,490 minutes. The four requests remain unverified.
-  Decision 34450 conditionally covers the remaining rounds 36–39 for
+  Round 36 wrote the grant. Its first temporary service failed at
+  startup before registration. Normal service resumed (37510).
+  Both startup filters omitted the instance inputs. The original
+  runtime log did not identify the failing check. Independent
+  reconciliation on the original build (37515) confirmed no new
+  registration, dispatch, in-flight work or unsettled charge. Booked
+  time stayed at 3,490 minutes. The four requests remain unverified.
+  Decision 37520 permits one round 36 takeover on a compatible repair
+  after isolation, two reviews, CI, matching deployment and three fresh
+  reads. Use one successor marker, fresh identity, new plan and tickets,
+  and one temporary deployment. Keep the grant, failed attempt, spent
+  identity and original deadlines. Do not rewrite the grant.
+  Decision 34450 conditionally covers rounds 36–39 for
   account C only. Keep Hades II then Denshattack!, each name followed by
   its eligible profile. Book at most 100 minutes per round and 3,890
   minutes overall. Authorization alone does not register a successor.
@@ -676,7 +687,7 @@ owner's explicit scope and rationale.
 | --- | --- | --- |
 | 1 | Partial. Retain the Goal 2 freeze GML-G2-EVAL-20261213-B, CI 1172, five-stage default and six-stage candidate. SC188 and SC189 restoration passed (22380, 27980). | Reconcile Goals 1 and 2, subsequent amendments, [responsibilities](docs/project/responsibilities.md) and the actual delivery build before sign-off. |
 | 2 | Partial. SC161 readback 5871 sealed 46 A2 positions across both games, with 42 answers and four protocol skips. Lifecycle and rollback checks 5710 were isolated. All review windows through SC172 closed. | Verify both lanes' present rights, original seals, independent commitments and recovery against the frozen inputs. Keep the original failures and charges. Do not collect or generate again. |
-| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). Round 31 closed empty (33377). In rounds 32–35 the automatic first search expired without IGDB dispatch (33877, 34477, 35689, 36361). | Complete the seven parts of §21(3). Verify both readiness handoffs and same-request readback. Confirm both searches, eligible profiles, receipts and settlement in production. |
+| 3 | Partial. Rounds 22–23 and 26 stopped before submission (24278, 24978, 26405). After 25025, rounds 24 and 25 each left one expired first search without downstream activity (25478, 25978). Round 27 registered 90 minutes under the replacement. The receiver exited before READY. Original configuration and page restored (29400). Six ledgers were empty at closure (29406). Rounds 28 and 29 reached READY 1. Each first search expired without downstream activity (30932, 31732). Round 30 reached READY 1 with no submission and closed empty (32363). Round 31 closed empty (33377). In rounds 32–35 the automatic first search expired without IGDB dispatch (33877, 34477, 35689, 36361). The first round 36 attempt stopped before registration (37515). | Apply 37520 within the original window. Complete the seven parts of §21(3). Verify both readiness handoffs and same-request readback. Confirm both searches, eligible profiles, receipts and settlement in production. |
 | 4 | Open. A2 blind review of Return of the Obra Dinn and Against the Storm has one complete R4 English unit eligible for revalidation and eleven outstanding units. Checks 23973, 24821, 25042, 25203, the Web factory (26254), wheel (26258), alternative evidence (27172, 27473), startup and response checks (29339, 29352), witness checks (29689), source review (29710) and the physical install (29608) cover offline stages only. The original login check (31562) is isolated. Verify the temporary Web build and original sign-in before consuming any opportunity. | See the position 0 decision below. Establish measured feasibility and current paid-execution eligibility separately. Verify original signatures, independent ballots, omissions, objections, arbitration, sealing and aggregation before unblinding. |
 | 5 | Partial. Preserve the two charged failures at position 12, English recheck at 19 and the second game's citation failure at 8. Check 5649 found three unlocatable excerpts among 42 references. The replacement at 8 passed (5871). | Classify actual quality defects after scoring. Compare original and repaired outputs and regress each change on affected and unseen inputs without tuning to held-out games. |
 | 6 | Partial. Sealed research (5871) and individual repair records cover distinct stages. R1–R3 and late votes remain excluded. | Score the original final review, automatic revision, first visible delivery and later repairs separately for each game, arm and language. Keep first delivery primary and execution failures outside valid votes. |
@@ -827,10 +838,16 @@ independent journal commitments (34542), reuse verified results first.
 Check use and outstanding claims independently and read back each
 exclusive durable claim (36360). If prior use remains unknown and no
 result is reusable, 36363 permits at most one local successor per
-affected item. Both parties must first establish that every old path
-is disabled with no active work or outstanding claim. Never reopen a
-known use. Keep unknown history, local isolation, both reviews and
-all database, transfer, preflight and dispatch limits.
+affected item. Under 37020 the original controller and independent
+execution verifier may each check control metadata once during this
+preparation. Stop issuing and accepting the five old uses in the
+project only. Verify coverage of direct entry points, retirement, no
+active work or outstanding claims and durable storage independently.
+No process termination, system permission change or opening originals
+for this check. Offline tests (37532) verified cleanup exactly once
+across the handoff. They do not prove closure of live paths. Stop on
+any gap. Never reopen known use. Preserve unknown history, isolation,
+both reviews and all database, transfer, preflight and dispatch limits.
 Under 31045 and 31103 the dedicated
 same-site page may replace the single load only if necessary. Require
 the same approved build, original login evidence, readiness and request
@@ -1675,6 +1692,12 @@ Reconcile holds and complete pairs against one cap (34826, 35690,
 36362). Distinguish an unknown send count, cancellation before sending
 and two responses with failed instance verification (36344). Reject
 missing, repeated and misbound holds with the actual interfaces.
+For 37510 exercise the real Render and Web snapshots through startup
+and instance verification. Reject missing, malformed and misbound
+inputs with a redacted first failure. Check the original grant and
+empty registration independently before a one-use takeover (37515,
+37520). Test cleanup ownership on rejection before and after handoff
+(37532), separately from proof of live retirement.
 Recompute registration estimates from comparable stages (28956, 30900,
 36342). Test loss of time during validation and sealing before the
 exclusive offer marker, then lost acknowledgement and read-only recovery

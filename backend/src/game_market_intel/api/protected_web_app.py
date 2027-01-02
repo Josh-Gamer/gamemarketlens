@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
 from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
+from game_market_intel.api.bff_standing_instance import INSTANCE_ID, SERVICE_ID
 from game_market_intel.api.bff_study_config import RELEASE
 from game_market_intel.api.protected_app import create_protected_app
 from game_market_intel.api.request_diagnostics import RequestDiagnostics
@@ -27,6 +28,15 @@ from game_market_intel.api.web_cache import (
 )
 
 
+def startup_fields(factories: BffApplicationFactories | None) -> tuple[str, ...]:
+    """Carry platform identity through both snapshots only for a waiting receiver."""
+    standing = factories.standing_controller if factories is not None else None
+    if standing is not None and standing.intake and standing.receiver is not None:
+        if standing.receiver.wait is not None:
+            return (*BFF_CONFIGURATION_KEYS, SERVICE_ID, INSTANCE_ID)
+    return BFF_CONFIGURATION_KEYS
+
+
 def create_protected_web_app(
     inputs: Mapping[str, str] | None = None,
     *,
@@ -38,7 +48,7 @@ def create_protected_web_app(
     mode = source.get("GMI_BFF_MODE", "disabled")
     if mode == "disabled":
         return create_protected_app({"GMI_BFF_MODE": mode}, factories=factories)
-    snapshot = BffInputSnapshot(source, BFF_CONFIGURATION_KEYS)
+    snapshot = BffInputSnapshot(source, startup_fields(factories))
     root_value = source.get(WEB_BUNDLE_ROOT)
     app = create_protected_app(
         snapshot,

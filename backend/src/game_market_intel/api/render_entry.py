@@ -14,11 +14,13 @@ from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from game_market_intel import igdb_maintenance
-from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
 from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
 from game_market_intel.api.bff_session_runtime import canonical_origin
-from game_market_intel.api.protected_web_app import create_protected_web_app
+from game_market_intel.api.protected_web_app import (
+    create_protected_web_app,
+    startup_fields,
+)
 from game_market_intel.api.web_bundle import WEB_BUNDLE_ROOT
 from game_market_intel.api.web_cache import PRIVATE_CACHE_HEADERS
 from game_market_intel.research_reports.controlled_modes import CONTROLLED_MODES
@@ -198,7 +200,7 @@ def prepare_render_app(
             raise RenderPreparationError()
         fields = tuple(
             key
-            for key in (*BFF_CONFIGURATION_KEYS, WEB_BUNDLE_ROOT)
+            for key in (*startup_fields(factories), WEB_BUNDLE_ROOT)
             if key in inputs
             and (
                 not key.startswith("GMI_BFF_PASSWORD_")
@@ -264,9 +266,10 @@ def prepare_render_app(
 
 
 def main() -> None:
+    pin = os.environ.get("GMI_RENDER_IGDB_HOLD")
+    choice = pin is not None and pin.startswith("standing-choice")
     try:
         port = render_port(os.environ.get("PORT", "10000"))
-        pin = os.environ.get("GMI_RENDER_IGDB_HOLD")
         audience = None
         controller = None
         standing = None
@@ -325,6 +328,12 @@ def main() -> None:
             )
         print(policy, flush=True)
     except ValueError:
+        if choice:
+            print(
+                '{"event":"standing_start_rejected","stage":"render_configuration",'
+                '"reason":"invalid_inputs"}',
+                flush=True,
+            )
         print("Render preparation configuration invalid.", file=sys.stderr)
         raise SystemExit(2) from None
     uvicorn.run(
