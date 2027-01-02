@@ -24,6 +24,7 @@ type Phase = Literal["before", "after"]
 type Lane = Literal["name", "identity", "profile", "prepared", "web", "pdf"]
 type Fetch = Callable[[str], bytes]
 
+SAMPLE_SECONDS = 30
 _ALLOWED = (
     "created",
     "queued",
@@ -332,7 +333,7 @@ class Inventory:
                 or binding != digest([root, n, prior, proof, start, end, *anchor])
                 or not timedelta()
                 <= item.through - item.sampled
-                < timedelta(seconds=30)
+                < timedelta(seconds=SAMPLE_SECONDS)
                 or rows
                 and rows[-1][1] is not None
                 and rows[-1][1].through > item.sampled
@@ -602,7 +603,7 @@ class Inventory:
                     raise Unobserved()
                 now = self.now()
                 t.check(now)
-                if now < last or now - begin >= timedelta(seconds=30):
+                if now < last or now - begin >= timedelta(seconds=SAMPLE_SECONDS):
                     raise Unobserved()
                 last = now
                 return now

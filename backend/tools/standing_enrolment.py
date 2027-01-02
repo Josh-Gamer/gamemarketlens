@@ -16,7 +16,7 @@ from sqlalchemy import Connection, text
 from game_market_intel.api.bff_lookup_host import reviewed_scope_pin
 from game_market_intel.api.bff_standing_lanes import LANES
 from game_market_intel.api.bff_standing_monitor import Monitor
-from game_market_intel.api.bff_standing_observer import Installation
+from game_market_intel.api.bff_standing_observer import Installation, reviewing_history
 from game_market_intel.api.bff_standing_watch import PriorDelivery
 from game_market_intel.storage.postgresql.standing_history import (
     MAX_CYCLE,
@@ -423,6 +423,7 @@ class Admission:
             raise Denied
         return plan, record
 
+    @reviewing_history()
     def pin(self) -> str:
         plan, record = self._grant()
         prior = self.prior

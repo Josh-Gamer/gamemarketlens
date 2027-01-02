@@ -46,7 +46,7 @@ from .bff_provider_query import GameRead
 from .bff_provider_window import Discovery
 from .bff_search_admission import Key
 from .bff_standing_audit import _pin
-from .bff_standing_lanes import LANES, Lane, read_lane
+from .bff_standing_lanes import LANES, WRITE_MARGIN, Lane, read_lane
 from .bff_standing_preview import PreviewReadback, _delivery
 from .bff_standing_result import NameResult
 from .bff_standing_selection import Selection
@@ -259,7 +259,7 @@ class Job:
         )
 
     def _require_offer_room(self, remaining: Callable[[], float] | None) -> None:
-        # The receiver needs over 77 s to start the offer transaction.
+        # Reserve the receiver's full pre-write allowance.
         # Its 54 s in-transaction check applies only once writing has begun.
         if self.source.choice_relay is not None and self.source.controller.contract in (
             "gml-security-v180-standing-resume",
@@ -274,7 +274,7 @@ class Job:
             "gml-security-v189-standing-replacement",
         ):
             now = names._now()
-            reserve = 77
+            reserve = WRITE_MARGIN
             if (
                 remaining is None
                 or not remaining() > reserve

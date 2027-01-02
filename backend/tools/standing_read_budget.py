@@ -5,14 +5,14 @@ from datetime import UTC, datetime, timedelta
 from math import isfinite
 from typing import Literal
 
+from game_market_intel.api.bff_standing_lanes import WRITE_MARGIN as WRITE_MARGIN
 from tools.database_plan import Purpose
 
 READ_TICKET = timedelta(seconds=180)
 OPERATOR_TRANSACTION = 70
 PROTECTION = 12
-WRITE_MARGIN = 77
-# At READY allow the original sampling interval for arrival and a full
-# Operator cut including the rollback reserve. No polling deadline changes.
+# Arrival planning is independent of deployment observation freshness.
+# Allow a full Operator cut including rollback after arrival.
 ARRIVAL = 30
 Cut = Literal["ticket", "transaction", "task", "lease", "authority"]
 

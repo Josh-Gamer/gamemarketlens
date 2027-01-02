@@ -7,6 +7,9 @@ operator has no business transport. The service still owns the sole claim.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
@@ -48,10 +51,47 @@ def _distinct(*pins: str) -> bool:
     )
 
 
+# The same stopped interval occurs in every later predecessor's prefix.
+# Reuse only pure decoding and hashing, never the result of a live check.
+_history: ContextVar[dict[str, tuple[Interval, str]] | None] = ContextVar(
+    "standing_history", default=None
+)
+
+
+@contextmanager
+def reviewing_history() -> Iterator[None]:
+    """Bound the lifetime of detached interval proofs to one synchronous pass."""
+    proofs: dict[str, tuple[Interval, str]] = {}
+    token = _history.set(proofs)
+    try:
+        yield
+    finally:
+        proofs.clear()
+        _history.reset(token)
+
+
+def _stopped_image(previous: Interval) -> Interval:
+    proofs = _history.get()
+    if proofs is None:
+        return Interval.model_validate_json(previous.model_dump_json())
+    image = previous.model_dump_json(warnings="error")
+    proof = proofs.get(image)
+    if proof is None:
+        checked = Interval.model_validate_json(image)
+        proof = checked, checked.commitment
+        proofs[image] = proof
+    return proof[0]
+
+
 def _prior_pin(pair: tuple[UUID, Interval]) -> str:
     """Never send the original registration or history to the relay."""
     registration, previous = pair
-    return digest(["standing-empty-pair-v1", str(registration), previous.commitment])
+    proofs = _history.get()
+    proof = None
+    if proofs is not None and type(previous) is Interval:
+        proof = proofs.get(previous.model_dump_json(warnings="error"))
+    pin = proof[1] if proof and proof[0] == previous else previous.commitment
+    return digest(["standing-empty-pair-v1", str(registration), pin])
 
 
 def _tail_pins(cuts: tuple[tuple[UUID, Interval], ...]) -> tuple[str, ...]:
@@ -239,7 +279,7 @@ class Installation:
             and sorted(row.lane for row in previous.history)
             == ["name", "name", "profile", "profile"]
             and all(row.cycle == 1 and row.closed for row in previous.history)
-            and Interval.model_validate_json(previous.model_dump_json()) == previous
+            and _stopped_image(previous) == previous
         )
 
     def requires_client(self, lane: str) -> bool:

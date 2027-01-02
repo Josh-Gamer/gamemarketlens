@@ -25,6 +25,7 @@ PATH = "/api/v1/standing/profile-choice"
 MIME = "application/octet-stream"
 _VERSION = "gml-post-choice-v1"
 _MAX = 2048
+_INSTALLATION = TypeAdapter(Installation)
 
 
 def _pack(values: list[object]) -> bytes:
@@ -60,7 +61,7 @@ def commitment(binding: Installation) -> str:
         or w.period_seconds != 600
     ):
         raise Unconfirmed()
-    data = TypeAdapter(Installation).dump_json(binding, warnings="error")
+    data = _INSTALLATION.dump_json(binding, warnings="error")
     return sha256(b"gml-choice-receiver-v1\0" + data).hexdigest()
 
 

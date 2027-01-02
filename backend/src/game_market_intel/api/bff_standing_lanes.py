@@ -29,6 +29,9 @@ type CompanionCheck = Callable[[GameRead, UUID], bool]
 
 LANES = {lane: purpose for lane, purpose, *_ in UNITS}
 USES = frozenset(LANES.values())
+# Both the submitting Web service and the receiver must have more than
+# this many seconds left to begin the offer write.
+WRITE_MARGIN = 77
 
 
 def read_lane(query: GameRead) -> Lane:

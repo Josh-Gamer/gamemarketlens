@@ -498,6 +498,42 @@ def test_empty_tail_preserves_the_twelfth_review_pin(tmp_path: Path) -> None:
     batch.rig.clean()
 
 
+def test_one_pin_reuses_only_identical_stopped_images(tmp_path: Path) -> None:
+    from game_market_intel.api.bff_standing_observer import reviewing_history
+
+    batch = _batch(tmp_path, number=14)
+    item = batch.base.admission
+    binding = item.binding
+    pair = binding.pair_second
+    assert pair and item.prior
+    key, second = pair
+    images = len(binding.earlier_pairs) + 1
+    with patch.object(
+        Interval, "model_validate_json", wraps=Interval.model_validate_json
+    ) as decode:
+        assert item.pin() == batch.base.reviewed
+        assert decode.call_count == images
+        assert replace(item).pin() == batch.base.reviewed
+        assert decode.call_count == 2 * images
+
+    # An older registration is not a key for its contents. Recompute on
+    # change, and discard the detached proofs even on a failed pass.
+    changed = second.model_copy(update={"approval": digest("another approval")})
+    wrong = second.model_copy(update={"deadline": second.ends + timedelta(seconds=1)})
+    expected = commitment(binding)
+    with pytest.raises(ValueError, match="Invalid interval"), reviewing_history():
+        assert commitment(binding) == expected
+        assert commitment(replace(binding, pair_second=(key, changed))) != expected
+        assert commitment(replace(binding, pair_second=(uuid4(), second))) != expected
+        replace(binding, pair_second=(key, wrong)).check()
+    with patch.object(
+        Interval, "model_validate_json", wraps=Interval.model_validate_json
+    ) as fresh:
+        binding.check()
+        assert fresh.call_count == images
+    batch.rig.clean()
+
+
 def test_ordered_tail_requires_the_original_stopped_prefix(tmp_path: Path) -> None:
     batch = _batch(tmp_path, number=14)
     cycle, r = batch.base, batch.rig

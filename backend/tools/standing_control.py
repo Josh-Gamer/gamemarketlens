@@ -24,7 +24,14 @@ from game_market_intel.storage.postgresql.standing_history import Interval, Unse
 
 from . import standing_tasks
 from .database_diagnostics import Denied
-from .standing_inventory import Evidence, Phase, Target, Unobserved, _pin
+from .standing_inventory import (
+    SAMPLE_SECONDS,
+    Evidence,
+    Phase,
+    Target,
+    Unobserved,
+    _pin,
+)
 from .standing_render import Reader
 
 _RESERVES = ("access_ticket_reserve", "access_tx_reserve")
@@ -382,7 +389,7 @@ class Controller:
         return (
             evidence.through
             <= self.monitor.watch.now()
-            < evidence.sampled + timedelta(seconds=30)
+            < evidence.sampled + timedelta(seconds=SAMPLE_SECONDS)
         )
 
     def _match(self, intent: Intent, work: Work, cut: Evidence) -> None:

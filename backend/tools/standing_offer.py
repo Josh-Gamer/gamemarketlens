@@ -41,7 +41,7 @@ from game_market_intel.storage.postgresql.standing_history import MAX_CYCLE
 
 from . import standing_tasks
 from .standing_control import verify_cut
-from .standing_inventory import Evidence, Unobserved, _pin
+from .standing_inventory import SAMPLE_SECONDS, Evidence, Unobserved, _pin
 from .standing_session import EventTask
 
 
@@ -92,7 +92,7 @@ def _packet(
                 facts.identity,
             )
         )
-        or not sample.through <= at < cut.sampled + timedelta(seconds=30)
+        or not sample.through <= at < cut.sampled + timedelta(seconds=SAMPLE_SECONDS)
         or facts.original.evidence.incident != b.study
         or facts.joint.discovery.accounting != b.gap
         or interval.in_flight != 0

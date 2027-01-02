@@ -21,6 +21,7 @@ import certifi
 
 from .standing_inventory import (
     _DEPLOYS,
+    SAMPLE_SECONDS,
     Evidence,
     Inventory,
     Lane,
@@ -30,6 +31,8 @@ from .standing_inventory import (
 )
 
 _HOST = "api.render.com"
+SEND_SECONDS = 8
+RESPONSE_SECONDS = 14
 _MAX = 131072
 
 
@@ -137,7 +140,7 @@ class Reader:
         reserve: Callable[[], None] | None = None,
     ) -> Evidence:
         p, t = self._plan, self._plan.target
-        deadline = monotonic() + 30
+        deadline = monotonic() + SAMPLE_SECONDS
 
         def check_turn() -> None:
             if phase == "before" and p.turn_clock is not None:
@@ -162,7 +165,7 @@ class Reader:
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
             ctx.minimum_version = ssl.TLSVersion.TLSv1_2
             ctx.load_verify_locations(cafile=certifi.where())
-            link = HTTPSConnection(_HOST, timeout=8, context=ctx)
+            link = HTTPSConnection(_HOST, timeout=SEND_SECONDS, context=ctx)
             link.set_debuglevel(0)
             started = monotonic()
             try:
@@ -170,7 +173,10 @@ class Reader:
                 if not self._current(t, lane, job, phase) or self._key is None:
                     raise Unobserved()
                 t.check(self._clock())
-                if monotonic() >= min(deadline, started + 8) or link.sock is None:
+                if (
+                    monotonic() >= min(deadline, started + SEND_SECONDS)
+                    or link.sock is None
+                ):
                     raise Unobserved()
                 check_turn()
                 link.request(
@@ -205,7 +211,7 @@ class Reader:
                         len(data) > _MAX
                         or size is not None
                         and len(data) != int(size)
-                        or monotonic() - started > 14
+                        or monotonic() - started > RESPONSE_SECONDS
                     ):
                         raise Unobserved()
                     return data

@@ -4,10 +4,26 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from game_market_intel.api import bff_standing_exchange as web
+from tools import (
+    standing_control,
+    standing_inventory,
+    standing_offer,
+    standing_read_budget,
+    standing_render,
+)
 from tools.database_plan import Purpose
 from tools.standing_read_budget import Headroom, read_until
 
 _START = datetime(2026, 12, 31, 18, 30, 39, 143000, tzinfo=UTC)
+
+
+def test_submission_and_observation_limits_agree() -> None:
+    # Check the values actually loaded by each caller, including its private imports.
+    assert vars(web)["WRITE_MARGIN"] == standing_read_budget.WRITE_MARGIN == 77
+    assert (standing_render.SEND_SECONDS, standing_render.RESPONSE_SECONDS) == (8, 14)
+    for module in (standing_render, standing_offer, standing_control):
+        assert vars(module)["SAMPLE_SECONDS"] == standing_inventory.SAMPLE_SECONDS == 30
 
 
 def test_issue_at_most_180_seconds_only_for_new_standing_reads() -> None:
